@@ -1,8 +1,8 @@
 // Shared by the home page and the games: finds an Xbox or PlayStation controller
 // and always returns it in the standard button order.
 export const NAMES = {
-  xbox: { label: 'Xbox controller', a: 'A', b: 'B', x: 'X', y: 'Y', lt: 'LT', rt: 'RT', lb: 'LB', rb: 'RB', menu: 'Menu button' },
-  ps: { label: 'PlayStation controller', a: 'Cross', b: 'Circle', x: 'Square', y: 'Triangle', sign: { a: '✕', b: '○', x: '□', y: '△' }, lt: 'L2', rt: 'R2', lb: 'L1', rb: 'R1', menu: 'Options button' },
+  xbox: { label: 'Xbox controller', a: 'A', b: 'B', x: 'X', y: 'Y', lt: 'LT', rt: 'RT', lb: 'LB', rb: 'RB', menu: 'Menu button', view: 'View' },
+  ps: { label: 'PlayStation controller', a: 'Cross', b: 'Circle', x: 'Square', y: 'Triangle', sign: { a: '✕', b: '○', x: '□', y: '△' }, lt: 'L2', rt: 'R2', lb: 'L1', rb: 'R1', menu: 'Options button', view: 'Create' },
 };
 const isPS = id => /054c|dualsense|dualshock|playstation|ps[345]|^wireless controller/i.test(id);
 let last = -1;

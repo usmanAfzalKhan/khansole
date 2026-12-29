@@ -3,11 +3,19 @@
 //   2. Write its controls in  docs/games/<slug>/controls.js  (copy Voltball's and change it)
 //   3. Put two pictures in  docs/media/ : <slug>.webp (1920x1080) and <slug>-small.webp (960x540)
 //   4. Import the controls here and add the game to the TOP of the list. The first game gets the big picture.
+import { controls as flowercity } from './games/flowercity/controls.js';
 import { controls as nightjar } from './games/nightjar/controls.js';
 import { controls as shieldfall } from './games/shieldfall/controls.js';
 import { controls as voltball } from './games/voltball/controls.js';
 
 export const games = [
+  {
+    slug: 'flowercity',
+    title: 'Flower City',
+    line: 'Free roam all of Mount Pleasant, Brampton. Drive the real streets, visit the real plazas, and help the neighbours throw a block party.',
+    alt: 'Four neighbours and a small brown dog wave beside a red sports car on a street of brick houses',
+    controls: flowercity,
+  },
   {
     slug: 'nightjar',
     title: 'Nightjar',
