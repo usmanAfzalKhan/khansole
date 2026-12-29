@@ -19,7 +19,7 @@ const cards = games.map((g, i) => {
 $('#list').replaceChildren(...cards);
 
 // Controls: one block per game, shown for the device you pick
-const STICK = { ls: 'Left stick', rs: 'Right stick' };
+const STICK = { ls: 'Left stick', rs: 'Right stick', l3: 'Click left stick', r3: 'Click right stick' };
 let device = matchMedia('(hover:none) and (pointer:coarse)').matches ? 'touch' : 'xbox';
 function drawControls() {
   $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === device));
@@ -52,7 +52,7 @@ addEventListener('keyup', key(false));
 addEventListener('blur', () => $$('#blocks .on').forEach(n => n.classList.remove('on')));
 
 // Controller: D-pad left/right picks a game, A plays it, stick or up/down scrolls
-const ORDER = { a: 0, b: 1, x: 2, y: 3, lt: 6, rt: 7, menu: 9 }, state = $('#padstate'), idle = state.textContent;
+const ORDER = { a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, menu: 9, l3: 10, r3: 11 }, state = $('#padstate'), idle = state.textContent;
 let kind = '', prev = [], armed = false, pick = 0;
 function choose(n, scroll) {
   pick = (n + cards.length) % cards.length;
@@ -73,7 +73,7 @@ function poll() {
     for (const [name, i] of Object.entries(ORDER)) if (on[i] !== prev[i]) light(name, on[i]);
     [['ls', 0], ['rs', 2]].forEach(([name, i]) => {
       light(name, Math.hypot(p.axes[i], p.axes[i + 1]) > .3);
-      $$(`.pad [data-b=${name}]`).forEach(s => { s.style.translate = `${p.axes[i] * 14}px ${p.axes[i + 1] * 14}px`; });
+      $$(`.pad [data-b~=${name}]`).forEach(s => { s.style.translate = `${p.axes[i] * 14}px ${p.axes[i + 1] * 14}px`; });
     });
   }
   const sy = Math.abs(p.axes[1]) > .3 ? p.axes[1] : (on[13] ? 1 : on[12] ? -1 : 0);

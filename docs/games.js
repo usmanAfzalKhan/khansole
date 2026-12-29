@@ -3,9 +3,17 @@
 //   2. Write its controls in  docs/games/<slug>/controls.js  (copy Voltball's and change it)
 //   3. Put two pictures in  docs/media/ : <slug>.webp (1920x1080) and <slug>-small.webp (960x540)
 //   4. Import the controls here and add the game to the TOP of the list. The first game gets the big picture.
+import { controls as shieldfall } from './games/shieldfall/controls.js';
 import { controls as voltball } from './games/voltball/controls.js';
 
 export const games = [
+  {
+    slug: 'shieldfall',
+    title: 'Shieldfall',
+    line: 'A sci-fi shooter. Hold a canyon relay against eight waves of armoured aliens and their Colossus.',
+    alt: 'A golden armoured alien swings an energy blade while an explosion lights up the desert canyon',
+    controls: shieldfall,
+  },
   {
     slug: 'voltball',
     title: 'Voltball',
