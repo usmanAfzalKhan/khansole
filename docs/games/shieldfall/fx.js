@@ -25,7 +25,6 @@ a*=c.a;if(a<.003)discard;gl_FragColor=vec4(c.rgb*a,a*(1.-k.y));}` });
       aP.setXYZW(n, q.p.x, q.p.y, q.p.z, s); aV.setXYZW(n, q.v.x * q.st, q.v.y * q.st, q.v.z * q.st, q.r); aC.setXYZW(n, q.c.r, q.c.g, q.c.b, f); aK.setXY(n, q.k, q.add); n++; }
     g.instanceCount = n; for (const a of [aP, aV, aC, aK]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = true; }
     for (const l of lights) if (l.t > 0) { l.t -= dt; l.L.intensity = l.i * max(0, l.t / l.T); }
-    for (let i = bolts.count = 0; i < 0; i++);
   }
   /* ----- a few lights shared by all flashes ----- */
   const lights = [0, 1].map(() => { const L = new THREE.PointLight('#fff', 0, 14, 1.8); scene.add(L); return { L, t: 0, T: 1, i: 0 }; }); let li = 0;
@@ -43,14 +42,18 @@ a*=c.a;if(a<.003)discard;gl_FragColor=vec4(c.rgb*a,a*(1.-k.y));}` });
   /* ----- ready-made effects ----- */
   const C = { fire: new THREE.Color(5, 2.1, .6), hot: new THREE.Color(9, 5.5, 2.4), smoke: new THREE.Color(.13, .115, .11), dust: new THREE.Color(.42, .31, .24), spark: new THREE.Color(7, 3.6, 1.2), teal: new THREE.Color(.5, 5, 3.6), shield: new THREE.Color(1.2, 3.2, 5), blood: new THREE.Color(.3, .85, .62) };
   const rv = s => t2.set(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(s);
+  const rounds = []; C.round = new THREE.Color(9, 5.2, 1.7); C.brass = new THREE.Color(1.7, 1.05, .35);
   const fx = {
-    C, emit, light, decal, drawBolts, update(dt) { update(dt); cool(dt); }, rv,
-    tracer(a, b, c) { D.subVectors(b, a); const L = D.length(), l = min(L, 9); if (L < 2) return; D.divideScalar(L); const sp = 260; t1.copy(a).addScaledVector(D, l * .5); emit(2, t1, D.multiplyScalar(sp), { life: max(.02, (L - l) / sp), size: .014, c: c || C.spark, stretch: l / sp, a: .75, fade: .2 }); },
-    muzzle(p, d, c, s = 1) { emit(4, p, t1.copy(d).multiplyScalar(.5), { life: .045, size: .26 * s, c, fade: .5 }); emit(0, p, t1, { life: .06, size: .42 * s, c, a: .3 }); light(p, c, 5 * s, .06, 9); },
-    impact(p, n, kind, big = 1) { const metal = kind !== 'dirt' && kind !== 'rock'; for (let i = 0; i < (metal ? 6 : 3); i++) emit(2, p, rv(2.6).addScaledVector(n, R(2, 5)), { life: R(.12, .4), size: .008, c: C.spark, grav: 12, stretch: .035 }); for (let i = 0; i < 2; i++) emit(1, p, rv(.4).addScaledVector(n, R(.5, 1.6)), { life: R(.4, .9), size: .07 * big, grow: .5 * big, c: metal ? C.smoke : C.dust, add: 0, a: .5, drag: 2, spin: R(-1, 1) }); decal(p, n, R(.1, .16) * big, 1, metal ? .5 : 0); },
+    C, emit, light, decal, drawBolts(list) { drawBolts(rounds.length ? list.concat(rounds) : list); }, update(dt) { update(dt); cool(dt); for (const r of rounds) { r.l -= dt; r.p.addScaledVector(r.v, dt); r.d += dt * 95; r.r = (.018 + r.d * .0058) * r.b; r.long = min(3.6, .5 + r.d * .5) / r.r; } for (let i = rounds.length; i--;) if (rounds[i].l <= 0) rounds.splice(i, 1); }, rv,
+    // a glowing round that really flies, with a thin line of heat left behind it
+    tracer(a, b, c = C.spark, big = 1) { D.subVectors(b, a); const L = D.length(); if (L < .6) return; D.divideScalar(L); const sp = 95; rounds.push({ p: a.clone(), v: D.clone().multiplyScalar(sp), l: L / sp, r: .016 * big, b: big, d: 0, long: 22, hot: C.round }); if (rounds.length > 60) rounds.shift(); const T = min(L, 16); emit(2, t1.copy(a).addScaledVector(D, T * .5), D.multiplyScalar(.01), { life: .2, size: .034 * big, c, stretch: T / .01, a: .75, fade: 1.4 }); },
+    shell(p, v, s = 1) { emit(2, p, v, { life: .55, size: .011 * s, c: C.brass, grav: 11, stretch: .012, add: .1, fade: .3 }); },
+    blood(p, d, c, n = 14) { for (let i = 0; i < n; i++) emit(2, p, rv(2.6).addScaledVector(d, R(-1, 5)), { life: R(.25, .6), size: R(.016, .034), c, grav: 11, stretch: .035, add: .25 }); for (let i = 0; i < 3; i++) emit(1, p, rv(.6).addScaledVector(d, R(0, 1.6)), { life: R(.35, .6), size: .1, grow: .5, c, add: .1, a: .55, drag: 2 }); },
+    muzzle(p, d, c, s = 1) { emit(4, p, t1.copy(d).multiplyScalar(.5), { life: .045, size: .12 * s, c, fade: .5 }); emit(0, p, t1, { life: .05, size: .2 * s, c, a: .25 }); light(p, c, 5 * s, .06, 9); },
+    impact(p, n, kind, big = 1) { const metal = kind !== 'dirt' && kind !== 'rock'; for (let i = 0; i < (metal ? 12 : 7); i++) emit(2, p, rv(2.6).addScaledVector(n, R(2, 5)), { life: R(.12, .4), size: .014, c: C.spark, grav: 12, stretch: .035 }); for (let i = 0; i < 2; i++) emit(1, p, rv(.4).addScaledVector(n, R(.5, 1.6)), { life: R(.4, .9), size: .12 * big, grow: .75 * big, c: metal ? C.smoke : C.dust, add: 0, a: .5, drag: 2, spin: R(-1, 1) }); decal(p, n, R(.1, .16) * big, 1, metal ? .5 : 0); },
     burn(p, n, c) { for (let i = 0; i < 5; i++) emit(2, p, rv(2.5).addScaledVector(n, R(1, 4)), { life: R(.15, .4), size: .012, c, grav: 7, stretch: .04 }); emit(0, p, t1.set(0, 0, 0), { life: .16, size: .45, c, a: .7 }); emit(1, p, rv(.2).addScaledVector(n, .6), { life: .7, size: .06, grow: .4, c: C.smoke, add: 0, a: .4 }); decal(p, n, R(.22, .34), 0, 1); light(p, c, 4, .12, 6); },
     hitBody(p, d, c) { for (let i = 0; i < 7; i++) emit(2, p, rv(1.6).addScaledVector(d, R(-3, 2)), { life: R(.2, .45), size: .016, c, grav: 11, stretch: .03, add: .3 }); emit(1, p, rv(.3), { life: .4, size: .06, grow: .28, c, add: .1, a: .3 }); },
-    hitShield(p, d, c = C.shield) { emit(0, p, t1.set(0, 0, 0), { life: .14, size: .4, c, a: .7 }); for (let i = 0; i < 5; i++) emit(2, p, rv(3).addScaledVector(d, -2), { life: R(.1, .3), size: .01, c, grav: 5, stretch: .04 }); },
+    hitShield(p, d, c = C.shield) { emit(0, p, t1.set(0, 0, 0), { life: .16, size: .6, c, a: .9 }); emit(3, p, t1, { life: .22, size: .1, grow: .7, c, a: .8 }); for (let i = 0; i < 10; i++) emit(2, p, rv(3).addScaledVector(d, -2), { life: R(.1, .3), size: .016, c, grav: 5, stretch: .04 }); },
     pop(p, c = C.shield) { emit(3, p, t1.set(0, 0, 0), { life: .32, size: .4, grow: 2.2, c, a: .8 }); emit(0, p, t1, { life: .22, size: 1.8, c, a: .8 }); for (let i = 0; i < 26; i++) emit(2, p, rv(7), { life: R(.2, .6), size: .014, c, grav: 5, drag: 2, stretch: .05 }); light(p, c, 24, .25, 12); },
     boom(p, s = 1, c = C.fire) {
       emit(0, p, t1.set(0, 0, 0), { life: .16, size: 4.6 * s, c: C.hot, a: .9 }); emit(3, p, t1, { life: .34, size: .6, grow: 6.5 * s, c, a: .3 }); light(p, c, 130 * s, .45, 26 * s);
@@ -87,9 +90,9 @@ export function bladeMesh(color = '#38ffc8') {
 }
 // Last step of every frame: sun rays, tone, colour, edges, grain
 export const GRADE = {
-  uniforms: { tDiffuse: { value: null }, aa: { value: new THREE.Vector2(0, 0) }, t: { value: 0 }, sun: { value: new THREE.Vector3(.5, .5, 0) }, hurt: { value: 0 }, low: { value: 0 }, pop: { value: 0 }, dead: { value: 0 }, asp: { value: 1.6 }, expo: { value: .92 } },
+  uniforms: { tDiffuse: { value: null }, aa: { value: new THREE.Vector2(0, 0) }, hs: { value: 0 }, t: { value: 0 }, sun: { value: new THREE.Vector3(.5, .5, 0) }, hurt: { value: 0 }, low: { value: 0 }, pop: { value: 0 }, dead: { value: 0 }, asp: { value: 1.6 }, expo: { value: .92 } },
   vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform vec2 aa;uniform float t,hurt,low,pop,dead,asp,expo;uniform vec3 sun;
+  fragmentShader: `varying vec2 u;uniform sampler2D tDiffuse;uniform vec2 aa;uniform float hs,t,hurt,low,pop,dead,asp,expo;uniform vec3 sun;
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 vec3 aces(vec3 x){const mat3 a=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777),b=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);x=a*x;x=(x*(x+.0245786)-.000090537)/(x*(.983729*x+.4329510)+.238081);return clamp(b*x,0.,1.);}
 float lm(vec3 c){float l=dot(max(c,0.),vec3(.3,.59,.11));return sqrt(l/(l+.6));}
@@ -99,6 +102,6 @@ vec2 g=vec2(-((a+b)-(d+e)),(a+d)-(b+e));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a
 void main(){vec2 c=u-.5;float r2=dot(c,c);float ab=(.0012+hurt*.006+pop*.012)*r2*4.;vec3 k=texture2D(tDiffuse,u).rgb;if(aa.x>0.)k=soft(k);if(hurt+pop>.02)k=vec3(texture2D(tDiffuse,u-c*ab*2.).r,k.g,texture2D(tDiffuse,u+c*ab*2.).b);k=max(k,0.);
 if(sun.z>0.){vec2 d=(sun.xy-u)/8.;vec2 p=u+d*hh(gl_FragCoord.xy+t)*.9;vec3 s=vec3(0.);float w=1.;for(int i=0;i<7;i++){s+=max(vec3(0.),min(texture2D(tDiffuse,clamp(p,.002,.998)).rgb,vec3(6.))-1.15)*w;w*=.82;p+=d;}k+=s*vec3(1.,.72,.45)*.07*sun.z;}
 k*=expo;k=aces(k*1.55);float L=dot(k,vec3(.3,.59,.11));k=mix(vec3(L),k,1.1-dead*.85);k=mix(k,k*k*(3.-2.*k),.22);k+=vec3(-.004,.002,.012)*(1.-L);
-vec2 v=c*vec2(1.,.86);float vg=smoothstep(.3,.86,length(v));k*=1.-vg*.42;k=mix(k,vec3(.7,.05,.02),clamp(hurt*smoothstep(.22,.75,length(v)),0.,.75));k=mix(k,vec3(.75,.1,.03),low*(.5+.5*sin(t*7.))*smoothstep(.4,.8,length(v))*.42);k+=vec3(.25,.6,1.)*pop*smoothstep(.2,.8,length(v))*.4;
+vec2 v=c*vec2(1.,.86);float vg=smoothstep(.3,.86,length(v));k*=1.-vg*.42;k=mix(k,mix(vec3(.75,.04,.02),vec3(.25,.65,1.),hs),clamp(hurt*smoothstep(.22,.75,length(v)),0.,.75));k=mix(k,vec3(.75,.1,.03),low*(.5+.5*sin(t*7.))*smoothstep(.4,.8,length(v))*.42);k+=vec3(.25,.6,1.)*pop*smoothstep(.2,.8,length(v))*.4;
 k=mix(k*12.92,1.055*pow(max(k,1e-4),vec3(1./2.4))-.055,step(.0031308,k));k+=(hh(gl_FragCoord.xy+fract(t)*91.)-.5)*.022;gl_FragColor=vec4(k,1.);}`,
 };

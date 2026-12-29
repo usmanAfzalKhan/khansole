@@ -375,10 +375,10 @@ export function pose(R, s) {
   const lean = st * .16 * dirz + R.crouch * .22;
   R.b.hips.position.copy(J.hips); R.b.hips.position.y += bob - drop + idle; R.b.hips.position.x += sin(ph) * .018 * st;
   R.put('hips', eq(lean * .5, sin(ph) * .1 * st + s.twist * .18, -dirx * .06 * st + sin(ph) * .03 * st));
-  R.put('spine', eq(lean * .75 - s.pitch * .2 - R.flinch * .15, s.twist * .5, -dirx * .04 * st));
+  R.put('spine', eq(lean * .75 - s.pitch * .2 - R.flinch * .28, s.twist * .5 + R.flinch * (R.fs || 0) * .18, -dirx * .04 * st + R.flinch * (R.fs || 0) * .16));
   const throwing = R.throwT > 0 ? sin((1 - R.throwT) * PI) : 0, mel = R.meleeT > 0 ? sin((1 - R.meleeT) * PI) : 0;
-  R.put('chest', eq(lean * .6 - s.pitch * .55 - R.flinch * .35 + mel * .25, s.twist + sin(ph) * .05 * st + mel * .6 - throwing * .3, 0));
-  R.put('head', eq(-s.pitch * .9 - R.flinch * .5, s.twist, 0));
+  R.put('chest', eq(lean * .6 - s.pitch * .55 - R.flinch * .42 + mel * .25, s.twist + R.flinch * (R.fs || 0) * .4 + sin(ph) * .05 * st + mel * .6 - throwing * .3, 0));
+  R.put('head', eq(-s.pitch * .9 - R.flinch * .6, s.twist + R.flinch * (R.fs || 0) * .3, R.flinch * (R.fs || 0) * .3));
   // weapon sits against the shoulder, both hands reach for it
   qg.copy(eq(-s.pitch - R.kick * .1, s.twist, 0)); const gun = s.gun;
   if (gun) {
