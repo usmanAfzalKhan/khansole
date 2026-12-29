@@ -52,3 +52,4 @@
 #gr button[aria-pressed=true]{background:#f2f5f6;color:var(--ink)}#gm{font-size:26px;font-weight:800;color:#8fe07f}
 #help .cols{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:34px 60px}#help h3{color:var(--sun)}
 @media(max-height:560px){#touch [data-a=phone]{top:52px!important;right:76px!important;width:50px;height:50px;font-size:14px}#touch [data-a=b]{top:auto!important;bottom:12px!important;right:98px!important}#touch [data-a=use]{bottom:88px!important}.drive #touch [data-a=use]{display:none}}
+#lk .er.sel{background:var(--sun)}
