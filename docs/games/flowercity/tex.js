@@ -50,10 +50,12 @@ S.tonemapping_pars_fragment = S.tonemapping_pars_fragment.replace('vec3 CustomTo
   c *= toneMappingExposure; float l = dot( c, vec3( .2126, .7152, .0722 ) ); c = mix( vec3( l ), c, .86 );
   c = clamp( ( c * ( 2.51 * c + .03 ) ) / ( c * ( 2.43 * c + .59 ) + .14 ), 0., 1. ); l = dot( c, vec3( .2126, .7152, .0722 ) );
   c *= mix( vec3( .93, 1., 1.07 ), vec3( 1.045, 1., .93 ), smoothstep( .02, .55, l ) ); return c + vec3( .004, .005, .007 ) * ( 1. - l ); }`);
-// four smooth shadow reads instead of sixteen
+// nine shadow reads blended smoothly, so shadow edges have no steps
 { const s = S.shadowmap_pars_fragment, i = s.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), j = s.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )', i); if (i > 0 && j > i) S.shadowmap_pars_fragment = s.slice(0, i) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
- vec2 tx = 1. / shadowMapSize, uq = shadowCoord.xy * shadowMapSize - .5, fq = fract( uq ); uq = ( floor( uq ) + .5 ) * tx;
- shadow = mix( mix( texture2DCompare( shadowMap, uq, shadowCoord.z ), texture2DCompare( shadowMap, uq + vec2( tx.x, 0. ), shadowCoord.z ), fq.x ), mix( texture2DCompare( shadowMap, uq + vec2( 0., tx.y ), shadowCoord.z ), texture2DCompare( shadowMap, uq + tx, shadowCoord.z ), fq.x ), fq.y );
+ vec2 tx = 1. / shadowMapSize, uq = shadowCoord.xy * shadowMapSize, fq = fract( uq ); uq = ( floor( uq ) + .5 ) * tx;
+ #define SR( X, Y ) texture2DCompare( shadowMap, uq + tx * vec2( X, Y ), shadowCoord.z )
+ vec3 wx = vec3( 1. - fq.x, 1., fq.x ), r0 = vec3( SR( -1., -1. ), SR( 0., -1. ), SR( 1., -1. ) ), r1 = vec3( SR( -1., 0. ), SR( 0., 0. ), SR( 1., 0. ) ), r2 = vec3( SR( -1., 1. ), SR( 0., 1. ), SR( 1., 1. ) );
+ shadow = ( dot( wx, r0 ) * ( 1. - fq.y ) + dot( wx, r1 ) + dot( wx, r2 ) * fq.y ) * .25;
 ` + s.slice(j); }
 S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
 	#ifdef LAMBERT

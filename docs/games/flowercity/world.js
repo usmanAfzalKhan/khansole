@@ -172,7 +172,8 @@ const roadW = (c, l, o) => c <= 2 ? (l || (o ? 2 : c === 2 ? 2 : 4)) * 3.45 + (c
 export function buildWorld(d, step) {
   const scene = new THREE.Scene(), R = rng(7), H = 2.75;
   const segs = new Grid(20), posts = new Grid(20), roadG = new Grid(40), bG = new Grid(40);
-  setDecks(d.br || [], d.bumps || []); makeTextures(); const gmat = groundMat(), wmat = wallMat(), pmat = propMat(false), lmat = propMat(true);
+  setDecks(d.br || [], d.bumps || []); makeTextures(); const gmat = groundMat(), wmat = wallMat(), pmat = propMat(false), lmat = propMat(true); wmat.shadowSide = THREE.DoubleSide; // no slits of sun under the eaves
+ 
 
   /* roads and their graph */
   const edges = [], nodes = [], nk = new Map(), use = new Map();
