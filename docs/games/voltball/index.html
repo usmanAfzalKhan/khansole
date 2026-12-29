@@ -3,8 +3,8 @@
 <title>Voltball | Khansole</title>
 <link rel="icon" href="../../logo.svg" type="image/svg+xml">
 <meta name="claude:search" content="A 3D rocket car football game for one player against a computer opponent. You drive, boost, jump and flip a small car to knock a giant ball into the other goal inside a floodlit night stadium. Similar to car soccer arcade games. Works with an Xbox controller, a keyboard or touch.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../../fonts/saira.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=1"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voltball"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--blue:#35b6ff;--orange:#ff7b2e;--ink:#f3f8fa;--deep:#04131a}
@@ -46,16 +46,9 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:17px;margin:0}
 .keys dt{font-weight:700}.keys dd{margin:0}
 #stats{align-self:flex-start;border-collapse:collapse;font-size:20px}#stats td{padding:3px 20px 3px 0;font-variant-numeric:tabular-nums}
-#touch{position:fixed;inset:0;pointer-events:none}
-#stick,#touch button{position:absolute;pointer-events:auto;border-radius:50%;touch-action:none}
-#stick{left:20px;bottom:24px;width:138px;height:138px;background:#ffffff1f;border:2px solid #ffffff55}
-#nub{position:absolute;left:41px;top:41px;width:52px;height:52px;border-radius:50%;background:#ffffffb0}
-#touch button{background:#04131a99;border:2px solid #ffffff77;padding:0;font-size:17px}
-#tb{width:92px;height:92px;right:20px;bottom:150px;background:#c44d0ccc!important}#tj{width:80px;height:80px;right:122px;bottom:112px}#td{width:64px;height:64px;right:30px;bottom:256px}
-#tp{width:48px;height:48px;right:12px;top:78px}#tc{width:48px;height:48px;right:68px;top:78px;font-size:15px!important}
 .xb,.pad .kb{display:none!important}.pad .xb{display:grid!important}.pad span.xb{display:inline!important}.touch dl.kb{display:none}
 .pad button:focus{outline:3px solid #fff;outline-offset:2px}
-.touch #hint{display:none}.touch #gauge{width:96px;height:96px;right:18px;bottom:34px}
+.touch #hint{display:none}.touch #gauge{right:auto;bottom:auto}.touch #gauge text{display:none}.mobile .screen{padding-left:max(24px,var(--sl))}.mobile #menu .kb{display:none!important}
 @media(max-width:560px){#board .n{display:none}.screen{background:#04131ac9}#board div{padding:0 14px}}
 @media(max-height:560px){.screen{gap:9px;justify-content:flex-start}h1{font-size:58px}h2{font-size:44px}.keys{font-size:15px;grid-template-columns:auto 1fr auto 1fr}}
 @media(prefers-reduced-motion:reduce){#msg.pop{animation:none}}
@@ -69,7 +62,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
   <svg id="gauge" viewBox="0 0 124 124"><circle cx="62" cy="62" r="52" fill="#04131aa8" stroke="#ffffff2b" stroke-width="10"/><circle id="arc" cx="62" cy="62" r="52" fill="none" stroke="#ff7b2e" stroke-width="10" stroke-dasharray="326.7" transform="rotate(-90 62 62)"/><text id="bn" x="62" y="70">33</text><text class="s" x="62" y="90">Boost</text></svg>
   <div id="hint"><span class="kb">C ball camera &nbsp; M sound &nbsp; Esc pause</span><span class="xb" id="hintpad"></span></div>
 </div>
-<div id="touch" hidden><div id="stick"><div id="nub"></div></div><button id="tb">Boost</button><button id="tj">Jump</button><button id="td">Drift</button><button id="tc">Cam</button><button id="tp" aria-label="Pause">II</button></div>
+<div id="touch" hidden><div id="stick"><div id="nub"></div></div></div>
 <section class="screen" id="menu">
   <h1>Voltball</h1>
   <p id="lead">Loading the stadium…</p>
@@ -85,7 +78,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 <section class="screen" id="over" hidden><h2 id="result"></h2><table id="stats"></table><div class="row"><button class="go" id="again">Play again</button><button id="home">Main menu</button></div></section>
 <script type="module">
 import {readPad,NAMES} from '../../pad.js';
-import {controls} from './controls.js';
+import {controls} from './controls.js?v=2';
+import {phoneKit,thumbs,MOBILE} from '../../phone.js?v=1';
 const $=id=>document.getElementById(id);
 let THREE,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment;
 try{
@@ -458,7 +452,7 @@ function think(c,lv){const B=BOTS[lv],i=c.in,a=c.ai,d=c.dir;
 
 /* ---------- Input ---------- */
 const K={},stick={x:0,y:0},T={};let mouseB=false;
-function clearInput(){for(const k in K)K[k]=false;for(const k in T)T[k]=false;mouseB=false;stick.x=stick.y=0;$('nub').style.transform=''}
+function clearInput(){for(const k in K)K[k]=false;for(const k in T)T[k]=false;mouseB=false;stick.x=stick.y=0;pads2?.drop()}
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const live=['count','play','goal','replay'].includes(G.state);
   if(live&&/^(Arrow|Space|Tab)/.test(e.code)&&!G.paused)e.preventDefault();K[e.code]=true;if(e.repeat)return;
   if(e.code==='KeyC'&&live)ballCam=!ballCam;if(e.code==='KeyM')setOpt('snd');
@@ -467,16 +461,18 @@ addEventListener('keyup',e=>{K[e.code]=false});
 $('c').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0)mouseB=true});addEventListener('pointerup',e=>{if(e.pointerType==='mouse')mouseB=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('blur',()=>{clearInput();if(G.state!=='menu')pause(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-{const s=$('stick'),mv=e=>{const r=s.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/48,y=(e.clientY-r.top-r.height/2)/48;const l=Math.max(1,Math.hypot(x,y));stick.x=x/l;stick.y=y/l;$('nub').style.transform=`translate(${stick.x*42}px,${stick.y*42}px)`},up=()=>{stick.x=stick.y=0;$('nub').style.transform=''};
- s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);mv(e)};s.onpointermove=e=>{if(s.hasPointerCapture(e.pointerId))mv(e)};s.onpointerup=s.onpointercancel=up;
- for(const id of ['tb','tj','td']){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);T[id]=true};b.onpointerup=b.onpointercancel=()=>{T[id]=false}}
- $('tp').onclick=()=>pause(true);$('tc').onclick=()=>ballCam=!ballCam}
+const kit=phoneKit({live:()=>['count','play','goal','replay'].includes(G.state)&&!G.paused});
+const pads2=thumbs({btns:{boost:['boost','Boost','main'],jump:['jump','Jump'],drift:['drift','Drift'],back:['stop','Reverse'],cam:['eye','Ball camera'],pause:['pause','Pause']},
+  deck:{play:[['boost',14,14,98],['jump',126,12,84],['drift',22,128,68],['back',106,108,60]]},top:[['pause',8,8],['cam',62,8]],ctx:()=>'play',
+  down:n=>{if(n==='pause')pause(true);else if(n==='cam'){ballCam=!ballCam;toast(ballCam?'Camera follows the ball':'Camera follows your car',1.5)}else T[n]=true},up:n=>{T[n]=false},
+  move:(x,y)=>{stick.x=x;stick.y=-y},look:()=>{},
+  laid:(el)=>{const b=el.boost.getBoundingClientRect(),g=$('gauge').style,z=b.width*1.36;g.width=g.height=z+'px';g.left=b.x+b.width/2-z/2+'px';g.top=b.y+b.height/2-z/2+'px'}});
 function human(c){const i=c.in;i.thr=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0);i.steer=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0);
-  if(Math.hypot(stick.x,stick.y)>.18){i.steer=clamp(-stick.x*1.25,-1,1);i.thr=stick.y>.55?-1:1}
+  if(Math.hypot(stick.x,stick.y)>.18){i.steer=clamp(-stick.x*1.25,-1,1);i.thr=stick.y>.75?-1:1}if(T.back)i.thr=-1;
   if(pad.on){if(pad.x)i.steer=-pad.x;
     // on the ground the triggers drive; in the air the stick tilts and picks the flip direction
     if(c.ground){if(pad.gas)i.thr=pad.gas}else if(pad.y)i.thr=-pad.y}
-  i.jump=!!(K.Space||T.tj||pad.jump);i.boost=!!(K.ShiftLeft||K.ShiftRight||mouseB||T.tb||pad.boost);i.drift=!!(K.KeyQ||T.td||pad.drift)}
+  i.jump=!!(K.Space||T.jump||pad.jump);i.boost=!!(K.ShiftLeft||K.ShiftRight||mouseB||T.boost||pad.boost);i.drift=!!(K.KeyQ||T.drift||pad.drift)}
 
 /* ---------- Xbox controller ---------- */
 const pad={kind:'',names:NAMES.xbox,on:false,rx:0,ry:0,x:0,y:0,gas:0,jump:false,boost:false,drift:false,prev:[],gp:null};
@@ -559,14 +555,14 @@ function draw(dt){
   cam.position.copy(camP);shake=Math.max(0,shake-dt*1.6);if(shake>0){const s=shake*shake*1.1;cam.position.x+=rnd(-s,s);cam.position.y+=rnd(-s,s);cam.position.z+=rnd(-s,s)}
   cam.lookAt(look);if(Math.abs(cam.fov-fov)>.05){cam.fov=fov;cam.updateProjectionMatrix()}
   if(toastT>0&&(toastT-=dt)<=0)$('toast').textContent='';
-  if(!$('hud').hidden){const c=$('clock'),x=G.ot?Math.floor(G.time):Math.ceil(G.time),s=(G.ot?'+':'')+Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+  if(!touchy&&$('gauge').style.left)$('gauge').style.cssText='';if(!$('hud').hidden){const c=$('clock'),x=G.ot?Math.floor(G.time):Math.ceil(G.time),s=(G.ot?'+':'')+Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
     if(c.textContent!==s)c.textContent=s;c.classList.toggle('low',G.ot||G.time<=10);$('s0').textContent=G.score[0];$('s1').textContent=G.score[1];
     $('bn').textContent=Math.round(me.boost);$('arc').style.strokeDashoffset=326.7*(1-me.boost/100)}
   if(ac){const on=['count','play','goal','replay'].includes(G.state)&&!G.paused,n=ac.currentTime;eng.frequency.setTargetAtTime(48+me.v.length()*3.6,n,.06);engG.gain.setTargetAtTime(on?.09:0,n,.1);tyreG.gain.setTargetAtTime(on&&me.ground&&me.slip>3.5?Math.min(.34,me.slip*.03):0,n,.05);booG.gain.setTargetAtTime(on&&me.boosting?.3:0,n,.05);crowdG.gain.setTargetAtTime(.04+hype*.3,n,.2)}
   if(quality)composer.render(dt);else renderer.render(scene,cam);
 }
 let last=0,acc=0,slowT=0,nF=0;
-function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;pollPad();
+function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;pollPad();kit.step();pads2.step();pads2.word('boost',String(Math.round(cars[0].boost)));
   if(dt<.2){slowT+=dt;if(++nF===120){if(slowT/120>1/38&&quality>0){quality--;resize()}slowT=nF=0}} // drop graphics quality on slow machines
   dt=Math.min(dt,.05);
   if(!G.paused){slow=G.state==='goal'&&G.t>1.35&&!calm?.35:1;acc+=dt*slow;while(acc>=DT){acc-=DT;step()}stepParticles(dt*slow)}
@@ -580,6 +576,6 @@ const go=()=>{initAudio();document.activeElement?.blur();ball.m.visible=ball.sh.
 $('play').onclick=$('again').onclick=$('restart').onclick=go;$('resume').onclick=()=>{document.activeElement?.blur();pause(false)};
 $('quit').onclick=$('home').onclick=()=>{ball.m.visible=ball.sh.visible=ring.visible=true;menu()};
 $('exit').onclick=()=>{location.href='../../'};
-setDiff(G.diff);$('play').disabled=false;menu();padText();setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches);requestAnimationFrame(t=>{last=t;frame(t)});
+setDiff(G.diff);$('play').disabled=false;menu();padText();setTouch(MOBILE);requestAnimationFrame(t=>{last=t;frame(t)});
 window.voltball={BOTS,parts:stepParticles,G,cars,ball,pads,K,pad,pollPad,step,start,draw,arena,THREE,test(on){silent=on;autoPlay=on},hold(on){G.paused=on}};
 </script></body></html>

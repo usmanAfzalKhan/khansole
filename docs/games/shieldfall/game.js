@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { phoneKit, thumbs, MOBILE } from '../../phone.js?v=1';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -242,12 +243,16 @@ function pollPad(dt) {
 }
 function setTouch(on) { if (touch.on === on) return; touch.on = on; document.body.classList.toggle('touch', on); show(); }
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setTouch(true); else if (e.pointerType === 'mouse') setTouch(false); }, true);
-{ // thumbs: left half moves, right half looks
-  const ids = {}; const T2 = $('touch'); T2.addEventListener('contextmenu', e => e.preventDefault());
-  T2.addEventListener('pointerdown', e => { e.preventDefault(); const b = e.target.dataset?.a, L = !b && e.clientX < innerWidth * .42; ids[e.pointerId] = { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY, k: b ? b : L ? 'move' : 'look' }; try { T2.setPointerCapture(e.pointerId); } catch { } if (L) { $('stick').style.cssText = `left:${e.clientX}px;top:${e.clientY}px;display:block`; } if (!me.alive && b !== 'pause') return; if (b === 'fire') touch.fire = 1; if (b === 'jump') K.pj = 1; if (b === 'nade') nade(); if (b === 'melee') meleeHit(); if (b === 'swap') swapGun(); if (b === 'reload') { reload(gun()); reload(me.left); } if (b === 'take') take(near()) ; if (b === 'zoom') { if (me.left) touch.zoom = 1; else touch.aim = !touch.aim; } if (b === 'pause') pause(true); });
-  T2.addEventListener('pointermove', e => { const p = ids[e.pointerId]; if (!p) return; if (p.k === 'move') { let x = (e.clientX - p.ox) / 55, y = (e.clientY - p.oy) / 55; const l = max(1, hypot(x, y)); touch.mx = x / l; touch.my = y / l; touch.run = y < -1.5; $('nub').style.transform = `translate(${touch.mx * 40}px,${touch.my * 40}px)`; } else if (p.k === 'look' || p.k === 'fire') { mouse.dx += (e.clientX - p.x) * 2.3; mouse.dy += (e.clientY - p.y) * 2.3; } p.x = e.clientX; p.y = e.clientY; });
-  const up = e => { const p = ids[e.pointerId]; if (!p) return; delete ids[e.pointerId]; if (p.k === 'move') { touch.mx = touch.my = 0; touch.run = false; $('stick').style.display = 'none'; $('nub').style.transform = ''; } if (p.k === 'fire') touch.fire = 0; if (p.k === 'zoom') touch.zoom = 0; }; T2.addEventListener('pointerup', up); T2.addEventListener('pointercancel', up);
-}
+const kit = phoneKit({ live });
+const pads2 = thumbs({
+  btns: { fire: ['fire', 'Shoot', 'red'], jump: ['jump', 'Jump'], duck: ['duck', 'Duck'], zoom: ['aim', 'Aim'], reload: ['reload', 'Reload'], nade: ['nade', 'Throw'], melee: ['fist', 'Punch'], swap: ['swap', 'Swap'], pause: ['pause', 'Pause'] },
+  deck: { play: [['fire', 14, 14, 98], ['jump', 124, 12, 68], ['duck', 202, 12, 58], ['zoom', 20, 124, 68], ['melee', 102, 98, 62], ['swap', 26, 202, 56], ['reload', 98, 172, 54], ['nade', 172, 88, 56]], dead: [] }, top: [['pause', 122, 6]], lookOn: ['fire', 'zoom'],
+  ctx: () => me.alive ? 'play' : 'dead',
+  asks: () => { if (!me.alive) return []; const n = near(), n2 = !me.left && near('dual'), L = []; if (n) L.push([`Pick up ${WS[n.id].name}`, () => take(near())]); if (n2) L.push([`${WS[n2.id].name} in left hand`, () => take(near('dual'), true)]); return L; },
+  down: n => { if (n === 'pause') { pause(true); return; } if (!me.alive) return; if (n === 'fire') touch.fire = 1; if (n === 'jump') K.pj = 1; if (n === 'duck') { me.crouch = !me.crouch; } if (n === 'nade') nade(); if (n === 'melee') meleeHit(); if (n === 'swap') swapGun(); if (n === 'reload') { reload(gun()); reload(me.left); } if (n === 'zoom') { if (me.left) touch.zoom = 1; else touch.aim = !touch.aim; } },
+  up: n => { if (n === 'fire') touch.fire = 0; if (n === 'zoom') touch.zoom = 0; }, look: (x, y) => { mouse.dx += x * 2.4; mouse.dy += y * 2.2; }, move: (x, y, run) => { touch.mx = x; touch.my = -y; touch.run = run && y > .4; },
+});
+const stepPads = () => { kit.step(); pads2.step(); pads2.word('zoom', me.left ? 'Left gun' : 'Aim'); pads2.el.zoom.classList.toggle('set', !!touch.aim); pads2.el.duck.classList.toggle('set', !!me.crouch); };
 
 /* ================= your body, every step ================= */
 function stepMe(dt) {
@@ -384,7 +389,7 @@ function drawHud(dt) {
   { const R = 72 * u, x = 26 * u + R, y = touch.on ? 82 * u + R : h - 26 * u - R, rng = 26; hx.fillStyle = 'rgba(8,30,46,.5)'; hx.beginPath(); hx.arc(x, y, R, 0, 7); hx.fill(); hx.strokeStyle = CY + '.45)'; hx.lineWidth = 1.5; for (const k of [1, .55]) { hx.beginPath(); hx.arc(x, y, R * k, 0, 7); hx.stroke(); } hx.fillStyle = CY + '.1)'; hx.beginPath(); hx.moveTo(x, y); hx.arc(x, y, R, -PI / 2 - .62, -PI / 2 + .62); hx.fill(); hx.fillStyle = '#ffe07a'; hx.beginPath(); hx.arc(x, y, 3.6 * u, 0, 7); hx.fill(); const c = cos(me.yaw), s2 = sin(me.yaw); for (const a of actors) { if (!a.alive) continue; const dx = a.pos.x - me.pos.x, dz = a.pos.z - me.pos.z; let rx = -(dx * c - dz * s2), ry = -(dx * s2 + dz * c); const d = hypot(rx, ry); const far = d > rng; if (far) { if (!a.team) continue; rx *= rng / d; ry *= rng / d; } const mv = hypot(a.vel.x, a.vel.z) > .6 || a.left > 0; hx.globalAlpha = far ? .4 : a.team ? (mv ? 1 : .5) : 1; hx.fillStyle = a.team ? '#ff4630' : '#ffe07a'; hx.beginPath(); hx.arc(x + rx / rng * R, y + ry / rng * R, (a.type === 'boss' ? 7 : a.type === 'skitter' ? 3.6 : 4.8) * u, 0, 7); hx.fill(); hx.globalAlpha = 1; } }
   // score, wave, messages
   { const y = h - 30 * u, X = w - 26 * u, off = touch.on ? 9999 : 0; font(34, 800); text(G.score.toLocaleString('en'), X, y + off, '#fff', 'right'); font(18, 500); const left = actors.filter(a => a.team && a.alive).length + G.queue.reduce((a, b) => a + b.length, 0) + pods.filter(p => !p.down).reduce((s3, p) => s3 + p.units.length, 0); text(G.phase === 'rest' ? `Next wave in ${Math.ceil(G.next)}` : `Wave ${G.wave}. ${left} left. Lives ${G.lives}`, X, y - 36 * u + off, CY + '.9)', 'right'); let my = touch.on ? 110 * u : h - 200 * u; for (const m of msgs) { m.t -= dt; hx.globalAlpha = clamp(m.t * 2, 0, 1); font(19); const x = touch.on ? 190 * u : 28 * u; text(m.a, x, my, m.bad ? '#ff8a60' : '#e9f6ff'); if (m.b) { const mw = hx.measureText(m.a + '  ').width; text(m.b, x + mw, my, '#ffd75e'); } hx.globalAlpha = 1; my -= 24 * u * (touch.on ? -1 : 1); } msgs = msgs.filter(m => m.t > 0); }
-  const n = near(), n2 = near('dual'); $('take').hidden = !(n && touch.on); if ((n || n2) && !touch.on) { font(22); let y = cy + 112 * u; if (n) { text(`${pad.on ? 'Hold ' + pad.names.x : 'E'}: pick up ${WS[n.id].name}`, cx, y, '#fff', 'center'); y += 28 * u; } if (n2) text(`${pad.on ? pad.names.rb : 'Q'}: hold ${WS[n2.id].name} in left hand`, cx, y, '#ffd75e', 'center'); }
+  const n = near(), n2 = near('dual'); if ((n || n2) && !touch.on) { font(22); let y = cy + 112 * u; if (n) { text(`${pad.on ? 'Hold ' + pad.names.x : 'E'}: pick up ${WS[n.id].name}`, cx, y, '#fff', 'center'); y += 28 * u; } if (n2) text(`${pad.on ? pad.names.rb : 'Q'}: hold ${WS[n2.id].name} in left hand`, cx, y, '#ffd75e', 'center'); }
 }
 
 /* ================= screens ================= */
@@ -421,7 +426,7 @@ async function boot() {
     cam = new THREE.PerspectiveCamera(72, 1, .06, 1200); cam.right = V(); cam.up2 = V(); buildVm(); composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, stencilBuffer: true })); composer.addPass(new RenderPass(scene, cam)); const p2 = new RenderPass(vs, vcam); p2.clear = false; p2.clearDepth = true; composer.addPass(p2); bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .42, .55, 1.15); composer.addPass(bloom); grade = new ShaderPass(GRADE); composer.addPass(grade); quality(true); for (const k in WS) weaponDef(k);
     const R = new Rig('trooper', '#888'), d = weaponDef('rifle'), g = new THREE.Mesh(d.geo, armourMaterial('#888')); R.root.add(g); addShade(R); scene.add(R.root); hero = { R, g, p: { dt: .016, vx: 0, vz: 0, twist: 0, pitch: -.25, gun: { ...d, hold: [-.1, -.1, .3] }, mesh: g } }; R.root.position.set(-4.6, 4.0, 2.4); });
   await step('Warming up', () => { wireUi(); labels(); setColor(OPT.color); setDiff(OPT.diff); audio.volume(OPT.vol / 10); me.guns = [gunNew('rifle'), gunNew('smg')]; setVm(); const tmp = ['skitter', 'minor', 'bulwark', 'boss', 'lord', 'ally'].map((k, i) => { const a = new Actor(k, V(i * 2 - 5, 4, -3)); if (a.skin) a.skin.visible = true; return a; }); fx.boom(V(0, 6, 0)); G.state = 'warm'; view(.016); renderer.info.reset(); composer.render(); tmp.forEach(a => a.gone()); });
-  G.state = 'menu'; $('lead').textContent = 'Something is falling out of the sky. Hold the relay.'; $('play').disabled = false; setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches); show(); focusGo(); best0(); requestAnimationFrame(loop);
+  G.state = 'menu'; $('lead').textContent = 'Something is falling out of the sky. Hold the relay.'; $('play').disabled = false; setTouch(MOBILE); show(); focusGo(); best0(); requestAnimationFrame(loop);
 }
 const cq = new THREE.Vector3(), sp3 = V();
 function view(dt) {
@@ -437,7 +442,7 @@ function sim(dt) {
 }
 let resize = false, lastT = 0, ms = 16, slowT = 0, goodT = 0;
 function loop(t) {
-  if (!G.hold) requestAnimationFrame(loop); if (resize) { resize = false; quality(); } const raw = min(.25, (t - lastT) / 1000 || .016); lastT = t; const dt = min(.034, raw); pollPad(dt); if (!G.paused) { G.state === 'menu' ? (G.t += dt, fx.update(dt)) : sim(dt); } view(G.paused ? 0 : dt); renderer.info.reset(); composer.render(); drawHud(dt);
+  if (!G.hold) requestAnimationFrame(loop); if (resize) { resize = false; quality(); } const raw = min(.25, (t - lastT) / 1000 || .016); lastT = t; const dt = min(.034, raw); pollPad(dt); stepPads(); if (!G.paused) { G.state === 'menu' ? (G.t += dt, fx.update(dt)) : sim(dt); } view(G.paused ? 0 : dt); renderer.info.reset(); composer.render(); drawHud(dt);
   const near2 = actors.filter(a => a.team && a.alive).length; if (OPT.music) audio.music(G.state === 'menu' ? .05 : G.paused ? .02 : G.phase === 'fight' ? min(1, .35 + near2 * .09) : .18); else audio.music(-1);
   // auto picture: get smaller fast when frames are late, creep back up when there is room, remember what worked
   if (OPT.q === 0 && !document.hidden && raw < .2) { ms = lerp(ms, raw * 1000, .08); slowT = ms > 19.5 ? slowT + raw : 0; goodT = ms < 17.4 ? goodT + raw : 0; if (slowT > .5 && SCALE > .42) { top = min(top, SCALE * .97); SCALE = max(.42, SCALE * clamp(sqrt(16 / ms), .7, .93)); slowT = goodT = 0; ms = 16.7; resize = true; store.set('scale', SCALE); } else if (goodT > 8 && SCALE * 1.08 <= top) { SCALE *= 1.08; goodT = 0; resize = true; store.set('scale', SCALE); } }

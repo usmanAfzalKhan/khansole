@@ -1,6 +1,6 @@
 /* menus, tabs, button hints, the typing board and the big map */
 :root{--ink:#0b0f12;--sun:#ffc62e}
-.screen{justify-content:flex-start;gap:14px;padding:max(28px,env(safe-area-inset-top)) clamp(24px,5vw,84px) 84px;background:#0b0f12e6;scrollbar-width:none}
+.screen{justify-content:flex-start;gap:14px;padding:max(28px,var(--st)) clamp(24px,5vw,84px) 84px;background:#0b0f12e6;scrollbar-width:none}
 .tabbed .screen{padding-top:104px}
 .screen h2{font-size:clamp(38px,5vw,62px);margin-bottom:6px}
 #menu{justify-content:safe center;background:none}
@@ -24,7 +24,7 @@
 #tabs{position:fixed;left:0;right:0;top:0;z-index:2;height:72px;display:flex;align-items:center;gap:2px;padding:0 clamp(14px,4.4vw,74px);background:var(--ink);overflow-x:auto;scrollbar-width:none}#tabs[hidden]{display:none}
 #tabs button{background:none;font-size:25px;font-weight:800;color:#a4b0b7;min-height:72px;padding:0 20px;flex:none}#tabs button:hover{color:#fff}#tabs button[aria-current=page]{background:var(--sun);color:var(--ink);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);padding:0 26px}#tabs span{flex:none;padding:0 8px}
 /* what each button does, bottom right */
-#keys{position:fixed;right:0;bottom:0;left:0;z-index:6;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;padding:10px clamp(14px,4.4vw,74px) max(10px,env(safe-area-inset-bottom));pointer-events:none}#keys[hidden]{display:none}
+#keys{position:fixed;right:0;bottom:0;left:0;z-index:6;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;padding:10px clamp(14px,4.4vw,74px) max(10px,var(--sb));pointer-events:none}#keys[hidden]{display:none}
 #keys button{pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:44px;padding:0 12px;background:#0b0f12d9;font-size:19px}
 .gp,.gk{display:inline-grid;place-items:center;font-style:normal;font-weight:800;font-size:16px;color:#fff;height:28px;min-width:28px}.gp{border-radius:50%}.gk{background:#f2f5f6;color:var(--ink);border-radius:5px;padding:0 8px;white-space:nowrap}.gd{width:29px;height:29px}
 /* the game tab */
@@ -58,13 +58,12 @@
 #touch button svg{width:44%;height:44%;flex:none}#touch button span{margin-top:1px;pointer-events:none}#touch svg{pointer-events:none}
 #touch button:hover{background:#0b0f128c}#touch button.on{background:#f2f5f6;color:var(--ink)}#touch button.set{background:var(--sun);color:var(--ink)}
 #touch [data-b=main],#touch [data-b=gas],#touch [data-b=thr],#touch [data-b=chute],#touch [data-b=hit]{background:#ffc62ed9;color:var(--ink);font-size:15px}#touch [data-b=fire]{background:#d63a2ed9;font-size:15px}#touch [data-b=main]:hover,#touch [data-b=gas]:hover{background:#ffc62ed9}
-#touch .top{top:max(78px,env(safe-area-inset-top));width:46px;height:46px}#touch .top svg{width:24px;height:24px}#touch .top span{display:none}#touch [data-n]::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;border-radius:10px;background:#d63a2e;color:#fff;font-size:13px;line-height:19px;padding:0 4px}
+#touch .top{top:max(78px,var(--st));width:46px;height:46px}#touch .top svg{width:24px;height:24px}#touch .top span{display:none}#touch [data-n]::after{content:attr(data-n);position:absolute;right:-3px;top:-3px;min-width:19px;height:19px;border-radius:10px;background:#d63a2e;color:#fff;font-size:13px;line-height:19px;padding:0 4px}
 #touch #ask{border-radius:30px;height:48px;padding:0 22px;background:#f2f5f6;color:var(--ink);font-size:19px;font-weight:800;white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis;display:block}#touch #ask:active{background:var(--sun)}
 #touch #tmap{left:50%;top:0;width:120px;height:112px;margin-left:-60px;background:none;border-radius:0}
-#stick{position:absolute;left:calc(max(12px,env(safe-area-inset-left)) + 86px);top:calc(100% - max(8px,env(safe-area-inset-bottom)) - 84px);width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:#0b0f1259;pointer-events:none;opacity:.7}#stick.on{opacity:1}#nub{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#f2f5f6d0}#stick.run #nub{background:var(--sun)}
-#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-/* a phone held upright while playing */
-#turn{display:none;position:fixed;inset:0;z-index:20;background:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px}.turn.live #turn{display:flex}#turn b{font-size:36px;font-weight:800;line-height:1}#turn p{font-size:19px;max-width:20em}#turn svg{width:130px;height:130px;animation:turnp 2.6s ease-in-out infinite}@keyframes turnp{0%,25%{transform:none}60%,100%{transform:rotate(-90deg)}}@media(prefers-reduced-motion:reduce){#turn svg{animation:none;transform:rotate(-90deg)}}
+#stick{position:absolute;left:calc(max(12px,var(--sl)) + 86px);top:calc(100% - max(8px,var(--sb)) - 84px);width:128px;height:128px;margin:-64px 0 0 -64px;border-radius:50%;background:#0b0f1259;pointer-events:none;opacity:.7}#stick.on{opacity:1}#nub{position:absolute;left:36px;top:36px;width:56px;height:56px;border-radius:50%;background:#f2f5f6d0}#stick.run #nub{background:var(--sun)}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+
 .padb{display:none}.mobile .padb{display:block}#pads{font-size:23px;font-weight:800;color:var(--sun)}#pads[data-on="1"]{color:#8fe07f}#padp ol{padding-left:1.2em;display:grid;gap:7px}#padp h3{color:var(--sun)}#padp p+h3,#padp ol+h3{margin-top:18px}#padp .cols p{margin-top:12px}#padp{touch-action:pan-y}
-@media(max-height:560px){.mobile #menu .credit{display:none}.mobile .ml{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}.mobile .ml button{font-size:21px;padding:0 14px}.mobile #menu::before{clip-path:polygon(0 0,640px 0,560px 100%,0 100%)}.mobile .screen{padding-left:max(24px,env(safe-area-inset-left))}.mobile #pause .two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}#card h3{font-size:30px}#card .cash{font-size:38px}}
+@media(max-height:560px){.mobile #menu .credit{display:none}.mobile .ml{width:min(560px,100%);display:grid;grid-template-columns:1fr 1fr;gap:3px 6px}.mobile .ml button{font-size:21px;padding:0 14px}.mobile #menu::before{clip-path:polygon(0 0,640px 0,560px 100%,0 100%)}.mobile .screen{padding-left:max(24px,var(--sl))}.mobile #pause .two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}#card h3{font-size:30px}#card .cash{font-size:38px}}
 @media(max-height:560px){.mobile #ban{top:47%}.mobile #ban b{font-size:40px}.mobile #ban span{font-size:19px}}

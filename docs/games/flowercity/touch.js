@@ -32,7 +32,7 @@ const TOP = ['pause', 'phone', 'view'], R = 52;
 export function makeTouch(X) {
   const { G, me, TI, MO } = X, T = document.querySelector('#touch'), st = document.querySelector('#stick'), nub = document.querySelector('#nub'), ids = {}, el = {}; let ctx = '', sig = '', askT = 0, asked = '', askK = '', face = '', unread = -1, word = '';
   const mk = (n, cls = '') => { const b = document.createElement('button'), [i, w] = B[n]; b.dataset.b = n; b.className = cls; b.innerHTML = `${ICON[i]}<span>${w}</span>`; b.setAttribute('aria-label', w || { pause: 'Pause', phone: 'Phone', view: 'Change the view' }[n]); T.append(b); return el[n] = b; };
-  for (const n in B) mk(n, TOP.includes(n) ? 'top' : ''); TOP.forEach((n, i) => el[n].style.left = `calc(max(12px, env(safe-area-inset-left)) + ${i * 52}px)`);
+  for (const n in B) mk(n, TOP.includes(n) ? 'top' : ''); TOP.forEach((n, i) => el[n].style.left = `calc(max(12px, var(--sl)) + ${i * 52}px)`);
   const ask = document.createElement('button'); ask.id = 'ask'; ask.hidden = true; T.append(ask); const map = document.createElement('button'); map.id = 'tmap'; map.setAttribute('aria-label', 'Open the map'); T.append(map);
   const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
   const where = () => {
@@ -64,8 +64,8 @@ export function makeTouch(X) {
   const lay = () => {
     const on = new Set(DECK[ctx].map(q => q[0])); if (ctx === 'car' && X.armed()) on.add('shoot'); if (ctx === 'gun' && X.scope() && TI.aim) on.add('zoom'); const k = max(.86, min(1.3, min(innerWidth / 812, innerHeight / 375)));
     const L = [...DECK[ctx]]; if (on.has('shoot')) L.push(['shoot', 170, 98, 54]); if (on.has('zoom')) L.push(['zoom', 172, 82, 50]);
-    for (const n in el) { const q = L.find(o => o[0] === n), top = TOP.includes(n); el[n].hidden = top ? ctx === 'off' || ctx === 'skip' : !q; if (q) { const s = el[n].style; s.right = `calc(max(8px, env(safe-area-inset-right)) + ${q[1] * k}px)`; s.bottom = `calc(max(6px, env(safe-area-inset-bottom)) + ${q[2] * k}px)`; s.width = s.height = q[3] * k + 'px'; } }
-    ask.style.right = `calc(max(8px, env(safe-area-inset-right)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, env(safe-area-inset-bottom)) + ${96 * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
+    for (const n in el) { const q = L.find(o => o[0] === n), top = TOP.includes(n); el[n].hidden = top ? ctx === 'off' || ctx === 'skip' : !q; if (q) { const s = el[n].style; s.right = `calc(max(8px, var(--sr)) + ${q[1] * k}px)`; s.bottom = `calc(max(6px, var(--sb)) + ${q[2] * k}px)`; s.width = s.height = q[3] * k + 'px'; } }
+    ask.style.right = `calc(max(8px, var(--sr)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, var(--sb)) + ${96 * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
   };
   return {
     // a question on the screen ("Get in", "Talk") becomes a button you can press

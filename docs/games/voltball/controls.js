@@ -23,11 +23,11 @@ export const controls = {
     [[['Esc', 'Escape']], 'Pause'],
   ],
   touch: [
-    ['Left thumb', 'Drive and steer'],
+    ['Left thumb', 'Push up to drive, sideways to steer. In the air it tilts the car'],
+    ['Boost', 'Hold for speed. The number is how much you have left'],
     ['Jump', 'Jump. Tap again in the air to flip'],
-    ['Boost', 'Speed boost'],
-    ['Drift', 'Drift. Hold it while turning'],
-    ['Cam', 'Ball camera on or off'],
-    ['II', 'Pause'],
+    ['Drift', 'Hold it while turning'],
+    ['Reverse', 'Drive backwards'],
+    ['Eye', 'Camera follows the ball or your car'],
   ],
 };
