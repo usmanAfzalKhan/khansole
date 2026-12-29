@@ -66,6 +66,22 @@ S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rg
 	fogFactor = max( fogFactor, .42 * ( 1. - exp( - vFogDepth * .0052 * min( 1., 800. / fogFar ) ) ) );
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogC, fogFactor );`);
 
+/* ---------- one beam of light shared by everything: your headlights, or the torch in your hand ---------- */
+// [place xyz, strength] [direction xyz, edge] [fall-off, warmth, 0, 0], as the camera sees it. A typed array is passed on by reference, so every material reads this one
+export const BEAM = new Float32Array(12);
+for (const k of ['lambert', 'standard', 'physical', 'phong']) THREE.ShaderLib[k].uniforms.uBm = { value: BEAM };
+for (const k of ['lights_lambert_pars_fragment', 'lights_physical_pars_fragment']) S[k] = 'uniform vec4 uBm[ 3 ];\n' + S[k];
+S.opaque_fragment = `
+	#if defined( LAMBERT ) || defined( STANDARD )
+	if ( uBm[ 0 ].w > 0. ) {
+	 vec3 bV = - vViewPosition - uBm[ 0 ].xyz; float bD = length( bV ); bV /= max( bD, .01 );
+	 float bC = dot( bV, uBm[ 1 ].xyz ), bE = uBm[ 1 ].w;
+	 if ( bC > bE ) { float bS = smoothstep( bE, mix( bE, 1., .6 ), bC ); bS *= bS * uBm[ 0 ].w * smoothstep( .5, 1.7, bD ) / ( 1. + bD * bD * uBm[ 2 ].x );
+	  outgoingLight += diffuseColor.rgb * mix( vec3( .92, .97, 1. ), vec3( 1., .88, .68 ), uBm[ 2 ].y ) * bS * ( .25 + .75 * abs( dot( normal, bV ) ) ); }
+	}
+	#endif
+` + S.opaque_fragment;
+
 /* ---------- trees made of leaf cards ---------- */
 export function leafMat() {
   const m = new THREE.MeshLambertMaterial({ map: TX.leaf, alphaTest: .36, side: THREE.DoubleSide });

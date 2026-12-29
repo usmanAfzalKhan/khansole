@@ -212,6 +212,33 @@ export const missions = [
     },
   },
   {
+    id: 'mills', who: 'Dev', title: 'Boston Mills', sub: 'Do not look at the upstairs window', win: 'You got the camera back', pay: 250,
+    look: { parts: ['hair', 'glasses', 'pack'], top: '#2b2f3a', bot: '#1c1d22', sk: 2, tall: 1.02 }, at: M => { const k = M.kerb(-1010, -1330); return [k.x + Math.cos(k.yaw) * 4, k.z - Math.sin(k.yaw) * 4]; },
+    ask: 'You ever hear of Boston Mills? I run a ghost channel. Forty one subscribers. My camera guy, Cheese, dropped the camera in the old farmhouse and ran. I need somebody brave. Or somebody who needs $250.', yes: 'Same thing. Get in',
+    async go(M, a) {
+      const H = M.haunt, G = M.G, me = M.me, k = M.kerb(-6880, -11375); H.reset();
+      await M.lines(a, ['Okay so. The camera is on the kitchen table. You go in, you grab it, you leave. Easy.', ['You', 'Why did Cheese run?'], 'He says there was a woman in the hallway. But Cheese also says pigeons work for the government.', ['You', '...Do they?'], 'Focus. One rule. If the light upstairs is on, do not look at it. I am serious, bro.']);
+      G.hour = 22.4; await M.ride(a); const c = await M.say('Dev', 'It is a long drive up there. It gets dark, and then it gets darker.', ['Drive there', 'Skip the drive']);
+      if (c === 1) { await M.jump(k.x, k.z); } else { M.radio('Dev', 'Take Chinguacousy north. All the way. Until the street lights stop.'); M.radio('Dev', 'I have not been back there in a long time.'); M.radio('Dev', 'Is it cold in here? You do not feel that? Okay.'); await M.go('Drive to Boston Mills Road', k.x, k.z, { car: 1, r: 14 }); }
+      const mist = setInterval(() => { if (H.mist < .85) H.mist += .012; else clearInterval(mist); }, 60); G.score = 0; M.audio.play('drone'); const need = { fail: () => me.hp <= 0 && 'She got you' };
+      await M.talk('Dev', ['This is it. I will stay with the car.', ['You', 'You are not coming?'], 'I do not go in there.', 'Take the torch. If it starts to flicker, turn around.']); H.torch = 1; M.flag('torch'); M.toast('You have a torch now. It points where you look', 6);
+      const at = (u, v) => { const p = H.P(u, v); return { x: p[0], z: p[1] }; }; let q = at(0, 13.5); await M.go('Go through the gate', q.x, q.z, { foot: 1, r: 3.5, ...need }); M.audio.play('creak');
+      M.radio('You', 'There is no wind. Why is that swing moving?'); q = at(-10.6, 4.6); await M.pickUp('Look at the gravestones', q.x, q.z, 'Read the stones', { bare: 1 }); M.toast('Nine stones. Nine names. All rubbed out by the same hand', 6); await M.wait(3.5);
+      q = at(-8.4, 4.1); await M.pickUp('One stone looks new', q.x, q.z, 'Read the new stone', { bare: 1 }); M.audio.play('sting', .9); H.lampOn = false; G.shake = .4; M.toast(M.name === 'bro' ? 'The new stone has today\'s date on it' : `The new stone says "${M.name}". The date is today`, 7); await M.wait(2.5); M.radio('You', 'Nope. Nope, nope, nope. That is a different guy.'); M.radio('You', 'The light upstairs just went off.');
+      q = at(0, 2.6); await M.go('Go inside', q.x, q.z, { foot: 1, r: 1.5, ...need }); H.front(0); G.shake = .5; H.flick = 1; H.rockOn = 1; await M.wait(1.6); M.radio('You', 'Dev! That is not funny! Open the door!');
+      q = at(-2.9, .6); await M.go('Something is moving in the front room', q.x, q.z, { foot: 1, r: 1.7, ...need }); M.audio.play('static'); H.rockOn = 0; await M.wait(1.4); M.radio('You', 'The chair is warm. Why did I touch it? Why is it warm?');
+      q = at(3.4, -3); await M.pickUp('Get the camera from the kitchen', q.x, q.z, 'Take the camera', { bare: 1 }); H.rec = false; M.audio.play('static');
+      await M.talk('Cheese', ['Clip one. We are at the farmhouse. Dev is in the car, because Dev is a coward.', 'Clip two. Okay, I hear somebody walking upstairs. Dev, is that you? Tell me that is you.', 'Clip three. She only moves when I look away. Do not turn around. Do not turn around.']);
+      await M.talk('You', ['There is one more clip.', 'It is me. It is me, at the gravestones. Somebody filmed me from behind.', 'It was recorded four minutes ago.']);
+      const s = at(0, 1.2); H.her = { x: s.x, z: s.z, yaw: Math.atan2(me.x - s.x, me.z - s.z), hunt: 1, v: 1.9, wait: 2.2 }; H.flick = 1.4; M.audio.play('sting', 1.2); G.score = 2; H.back(1); M.toast('She only moves when you are not looking. Keep the light on her and walk backwards', 8);
+      q = at(2.5, -7); await M.go('Get out through the kitchen door', q.x, q.z, { foot: 1, r: 2.4, ...need }); H.back(0); const b = at(-9, -8); Object.assign(H.her, { x: b.x, z: b.z, v: 3.7, t: 0, wait: 1.5 }); M.radio('You', 'Dev! Start the car! START THE CAR!');
+      const car = M.car; G.obj = 'Run to the car'; G.goal = { x: car.x, z: car.z, r: 3, car: 1 }; while (!me.car) { if (me.hp <= 0) throw { fail: 'She got you' }; await M.wait(.1); } G.goal = null; M.audio.play('door'); H.her = null; H.torch = 0; M.gone(a); G.score = 1;
+      const f = M.kerb(-7290, -10863); await M.go('Get out of here', f.x, f.z, { car: 1, r: 16 }); G.score = 0; H.mist = 0; M.audio.play('drone'); await M.wait(1.2); M.radio('You', 'Dev? Dev, where did you go? Your seat is soaking wet.'); await M.wait(4);
+      M.audio.play('buzz'); await M.talk('Dev', ['Yo! Bro, I am so sorry. I fell asleep. Are you still coming to pick me up?', ['You', '...What do you mean, pick you up?'], 'For Boston Mills. I am at home. I have been at home all night. Why? Who is that breathing?']); M.audio.play('breath', 1); await M.wait(1.5);
+    },
+    after: () => [['Dev', 'Bro I just watched the last clip. Who is that sitting beside you?'], ['Dev', 'I got four hundred subscribers. We have to go back. I am not going back.']],
+  },
+  {
     id: 'dinger', again: 1, who: 'Coach Mike', title: 'Going, Going, Gone', sub: 'Ten pitches. Hit something', win: '',
     look: { parts: ['cap', 'beard'], top: '#e8e6df', bot: '#8d9296', hair: '#12304f', sk: 0, wide: 1.2 }, at: M => { const b = plateAt(M); return [b.x - 4, b.z + 3]; },
     ask: 'Ten pitches off my best arm. Home run is three points, a base hit is one. $8 a point. You ever hold a baseball bat? It is like cricket, but round.', yes: 'Throw it',
