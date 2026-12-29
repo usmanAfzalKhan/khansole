@@ -117,6 +117,7 @@ void ry(inout vec3 p,inout vec3 n,vec3 o,float a){float c=cos(a),s=sin(a);p-=o;p
 // iP: place and heading. iA: step phase, stride, pose, pose time
 void person(inout vec3 p,inout vec3 n){
   float b=aI.x,part=aI.y,ph=iA.x,A=iA.y,ps=iA.z,t=iA.w;if(t>999.)t=10.;
+  bool seat=ps>17.5&&ps<18.5&&ph>-5.;if(seat&&b>5.5){p=vec3(0.,-9.,0.);return;} // in a car the legs are down in the footwell, out of sight
   if(part>.5&&mod(floor((part>24.5?iS.w/exp2(part-25.):iS.x/exp2(part))+.001),2.)<.5){p=vec3(0.,-9.,0.);return;}
   if(part<.5){float sg=p.x>0.?1.:-1.;
     if(has2(10.)&&b>1.5&&b<5.5&&(abs(aI.z-1.)<.5&&p.y<1.2||aI.z>10.5&&aI.z<11.5)){float k=p.y<.9?.62:p.y<1.?.6:.68;p.x=sg*.212+(p.x-sg*.212)*k;p.z*=k;}
@@ -167,7 +168,7 @@ void person(inout vec3 p,inout vec3 n){
   if(rd){if(b>5.5)p.x+=(b>7.5?1.:-1.)*.075*smoothstep(.98,.8,position.y);p.y-=.9;}
   if(ps>11.5&&ps<12.5){float k=smoothstep(0.,.55,t);k*=k;rx(p,n,vec3(0.),k*1.5);p.y+=.15*k;}else if(ps>15.5&&ps<16.5){rx(p,n,vec3(0.),1.5);p.y+=.15;}
   if(ps>24.5&&ps<26.5){float k=smoothstep(0.,.42,t),g=ps>25.5?1.:-1.;rz(p,n,vec3(0.,.1,0.),g*k*1.38);p.x-=0.*g;p.y+=k*.16+sin(clamp(t/.5,0.,1.)*3.14)*.35;}
-  if(rd){p*=iS.z;p.y+=iS.w>-1.?0.:0.;}else{p.y+=dy;p*=iS.z;}
+  if(rd){p*=iS.z;p.y+=iS.w>-1.?0.:0.;}else{p.y+=dy;p*=iS.z;if(seat)p.y=max(p.y,ph);}
   float C=cos(iP.w),S=sin(iP.w);if(rd){float sy=ps<27.5?.84:ps<28.5?1.04:ps<29.5?.8:.88;p.y+=sy;p.z-=.3;rx(p,n,vec3(0.),-rp);rz(p,n,vec3(0.),-rl);}p=vec3(p.x*C+p.z*S,p.y,-p.x*S+p.z*C)+iP.xyz;n=vec3(n.x*C+n.z*S,n.y,-n.x*S+n.z*C);
 }`;
 // the same body from far away: corners closer together than c metres become one, and triangles that vanish are left out

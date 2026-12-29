@@ -316,6 +316,7 @@ export function buildWorld(d, step) {
   { const keep = shrubs.filter(s => { let ok = true; walkG.near(s[0], s[1], 2, o => { if (o.w.k === 1 && segD(s[0], s[1], o.w.p[o.j - 1], o.w.p[o.j]) < 1.3) ok = false; }); return ok; }); shrubs.length = 0; shrubs.push(...keep); }
   const shrubG = new Grid(40); for (const t of shrubs) shrubG.add(t[0], t[1], t[0], t[1], t);
   for (const e of edges) if (e.r.c < 4 && e.len > 30) { for (let s = 14 + hash(e.i) * 20; s < e.len - 8; s += 62 + hash(s) * 30) { const q = along(e, s), o = (hash(s + e.i) - .5) * e.r.w * .5, x = q[0] - q[3] * o, z = q[1] + q[2] * o, C8 = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [x + sin(i * PI / 4) * .36, z + cos(i * PI / 4) * .36]), LID = col('#4d463e', 4); F.mark.quad(C8[0], C8[1], C8[2], C8[3], LID); F.mark.quad(C8[0], C8[3], C8[4], C8[7], LID); F.mark.quad(C8[4], C8[5], C8[6], C8[7], LID); } if (e.len > 60) for (let s = 30 + hash(e.i * 3) * 30; s < e.len - 15; s += 135) { const q = along(e, s), o = e.r.w / 2 + 1.3, x = q[0] - q[3] * o, z = q[1] + q[2] * o; if (offRoad(x, z, .8) && !inBld(x, z)) { hyd.push([x, z, 0, 1]); posts.add(x, z, x, z, { x, z, r: .18 }); } } }
+  { let m = 0; for (const t of trees) if (![[0, 0], [.7, 0], [-.7, 0], [0, .7], [0, -.7]].some(o => soaked(t[0] + o[0], t[1] + o[1]))) trees[m++] = t; trees.length = m; }
   const treeG = new Grid(60); for (const t of trees) { treeG.add(t[0], t[1], t[0], t[1], t); posts.add(t[0], t[1], t[0], t[1], { x: t[0], z: t[1], r: .28 * t[3] }); }
 
   /* street lamps and street name signs */

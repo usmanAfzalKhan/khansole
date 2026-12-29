@@ -44,9 +44,18 @@ export function makeCritters(X) {
       if (c.play > 0) { c.play -= dt; c.v = 0; c.roll += (1.45 * c.side - c.roll) * min(1, dt * 6); if (c.play <= 0 && d < 7) c.play = 1; continue; } c.roll *= exp(-dt * 6);
       const near = me.car ? 13 : me.crouch ? 3.2 : 6.5; let want = 0; if (d < near && !(c.brave > G.t)) { if (c.crit === 'possum' && !me.car && random() < .5 && !c.did) { c.did = 1; c.play = 5 + random() * 3; c.side = random() < .5 ? 1 : -1; audio.play('squeak', .3); continue; } if (c.crit === 'skunk' && !me.car && d < 3) { if (!c.did) { c.did = 1; c.yaw = atan2(c.x - me.x, c.z - me.z); stink(c); audio.play('hiss', .5); } } if (!c.run) { c.run = 1; if (random() < .5) audio.play(c.crit === 'raccoon' ? 'chitter' : 'squeak', .3); } const a = atan2(c.x - me.x, c.z - me.z) + sin(c.ph) * .3; c.tx = c.x + sin(a) * 9; c.tz = c.z + cos(a) * 9; want = c.crit === 'raccoon' ? 4.6 : 3; } else c.run = 0;
       if (!want) { if (c.wait > 0) { c.wait -= dt; c.up += ((c.crit === 'raccoon' && c.sit ? 1 : 0) - c.up) * min(1, dt * 4); } else { want = c.crit === 'raccoon' ? .9 : .6; c.up *= exp(-dt * 6); if (hypot(c.tx - c.x, c.tz - c.z) < .5 || (c.stuck = (c.stuck || 0) + dt) > 14) { c.stuck = 0; c.wait = 1 + random() * 5; c.sit = random() < .5; const a = random() * 6.28, r = 3 + random() * 9; c.tx = c.x + sin(a) * r; c.tz = c.z + cos(a) * r; } } } else { c.up *= exp(-dt * 9); c.wait = 0; }
-      c.v += (want - c.v) * min(1, dt * 6); if (c.v > .05) { c.yaw += wrap(atan2(c.tx - c.x, c.tz - c.z) - c.yaw) * min(1, dt * (c.run ? 9 : 4)); c.x += sin(c.yaw) * c.v * dt; c.z += cos(c.yaw) * c.v * dt; const x0 = c.x, z0 = c.z; X.world().push(c, .2, 0); if (hypot(c.x - x0, c.z - z0) > .02) c.stuck = (c.stuck || 0) + dt * 6; c.ph += c.v * dt * (c.crit === 'raccoon' ? 13 : 17); }
+      if (c.turn > 0) { c.turn -= dt; const a = c.way; c.tx = c.x + sin(a) * 6; c.tz = c.z + cos(a) * 6; }
+      c.v += (want - c.v) * min(1, dt * 6); if (c.v > .05) { c.yaw += wrap(atan2(c.tx - c.x, c.tz - c.z) - c.yaw) * min(1, dt * (c.run ? 9 : 4)); c.x += sin(c.yaw) * c.v * dt; c.z += cos(c.yaw) * c.v * dt; c.ph += c.v * dt * (c.crit === 'raccoon' ? 13 : 17); }
+      if (bump(c) > .012 && c.v > .05 && !(c.turn > 0)) { c.turn = .7 + random() * .6; c.way = atan2(c.nx, c.nz) + (sin(c.yaw - atan2(c.nx, c.nz)) > 0 ? 1.2 : -1.2); } // something is in the way: go along it
     }
   }
+  // nose, middle and rump all stop at walls, fences, trees, cars and people
+  function bump(c) {
+    let hit = 0; const L = M[c.crit].d.len, W = X.world(), s = sin(c.yaw), q = cos(c.yaw), r = L * .42;
+    for (const o of [L * .75, 0, -L * .55]) { P.x = c.x + s * o; P.z = c.z + q * o; const x = P.x, z = P.z; W.push(P, r, 0); X.solid(P, r); for (const p of [me, ...X.peds]) { if (p === me && me.car || p.dead) continue; const dx = P.x - p.x, dz = P.z - p.z, d = hypot(dx, dz), R = r + .24; if (d < R && d > .001) { P.x += dx / d * (R - d); P.z += dz / d * (R - d); } } const mx = P.x - x, mz = P.z - z, m = hypot(mx, mz); if (m > .001) { c.x += mx; c.z += mz; if (m > hit) { hit = m; c.nx = mx / m; c.nz = mz / m; } } }
+    return hit;
+  }
+  const P = { x: 0, z: 0 };
   function draw() {
     for (const n of NAMES) M[n].b.count = M[n].l.count = 0; let e = 0; for (const c of all) {
       const m = M[c.crit], d = m.d, s = max(.001, 1 - c.fade), i = m.b.count; if (i >= CAP) continue; m.b.count++; const amp = min(1, c.v * .9) * (c.run ? .85 : .5), wob = abs(sin(c.ph)) * .012 * min(1, c.v); o.position.set(c.x, abs(c.roll) * .055 - c.fade * .12, c.z); o.rotation.set(0, c.yaw, 0); o.scale.setScalar(s); q.position.set(0, wob, 0); q.rotation.set(-c.up * .75, 0, c.roll); o.updateMatrixWorld(); m.b.setMatrixAt(i, q.matrixWorld);
