@@ -16,7 +16,7 @@ void main(){vec3 k=aa(v);vec4 q=texture2D(g,v);k+=q.rgb*gl;if(s.z>0.){vec2 d=(s.
 float e=length((v-.5)*vec2(1.05,.95));k*=1.-.32*smoothstep(.42,.86,e);gl_FragColor=vec4(k,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.022;}`);
+gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.007;}`);
   const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(sc, cam2); };
   const mc = new THREE.PerspectiveCamera(), p = new THREE.Vector3(), q = new THREE.Vector3(), L = new THREE.Vector3(); mc.layers.set(4); const wet = WET, M = WET.mat.value; WET.tex.value = mir.texture;
   return { wet, level: 2, scale: 1, get samples() { return rt.samples; }, set samples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },

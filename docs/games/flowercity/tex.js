@@ -63,7 +63,7 @@ S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rg
 	#else
 	 vec3 fogC = fogColor;
 	#endif
-	fogFactor = max( fogFactor, .3 * ( 1. - exp( - vFogDepth * .0042 ) ) );
+	fogFactor = max( fogFactor, .42 * ( 1. - exp( - vFogDepth * .0052 ) ) );
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogC, fogFactor );`);
 
 /* ---------- trees made of leaf cards ---------- */
