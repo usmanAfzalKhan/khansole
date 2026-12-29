@@ -58,7 +58,7 @@ S.tonemapping_pars_fragment = S.tonemapping_pars_fragment.replace('vec3 CustomTo
  shadow = ( dot( wx, r0 ) * ( 1. - fq.y ) + dot( wx, r1 ) + dot( wx, r2 ) * fq.y ) * .25;
 ` + s.slice(j); }
 S.fog_fragment = S.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `
-	#ifdef LAMBERT
+	#if defined( LAMBERT ) && NUM_DIR_LIGHTS > 0
 	 vec3 fogC = fogColor + directionalLights[ 0 ].color * .1 * pow( max( dot( normalize( - vViewPosition ), directionalLights[ 0 ].direction ), 0. ), 7. );
 	#else
 	 vec3 fogC = fogColor;
