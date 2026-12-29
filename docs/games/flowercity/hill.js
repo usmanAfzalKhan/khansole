@@ -2,9 +2,12 @@
 // Heights come from the City of Brampton's half metre contour lines, stored every 8 m as centimetres.
 import * as THREE from 'three';
 const { floor, min, max, hypot, abs, sin, cos, PI } = Math;
-const X0 = -2840, Z0 = -2560, C = 8, NX = 568, NZ = 624; let D = new Float32Array(NX * NZ);
-export const UC = { value: 0 }, tex = { value: null };
-export async function loadHill(url) { const a = new Int16Array(await (await fetch(url)).arrayBuffer()); for (let i = 0; i < D.length; i++) D[i] = a[i] / 100; const h = new Uint16Array(D.length); for (let i = 0; i < D.length; i++) h[i] = THREE.DataUtils.toHalfFloat(D[i]); const t = new THREE.DataTexture(h, NX, NZ, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; tex.value = t; }
+const X0 = -2840, Z0 = -2800, C = 8, NX = 632, NZ = 664; let D = new Float32Array(NX * NZ);
+export const UC = { value: 0 }, tex = { value: null }, texLow = { value: null };
+export async function loadHill(url) { const a = new Int16Array(await (await fetch(url)).arrayBuffer()); for (let i = 0; i < D.length; i++) D[i] = a[i] / 100; const h = new Uint16Array(D.length); for (let i = 0; i < D.length; i++) h[i] = THREE.DataUtils.toHalfFloat(D[i]); const t = new THREE.DataTexture(h, NX, NZ, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; tex.value = t;
+  // the same heights for the hidden depth layer, pulled down wherever the ground bends sharply so it can never poke through
+  const g = h.slice(); for (let j = 1; j < NZ - 2; j++) for (let i = 1; i < NX - 2; i++) { const k = j * NX + i, tw = abs(D[k] + D[k + NX + 1] - D[k + 1] - D[k + NX]), bx = abs(D[k - 1] + D[k + 1] - 2 * D[k]), bz = abs(D[k - NX] + D[k + NX] - 2 * D[k]); if (tw < .3 && bx < .5 && bz < .5) continue; for (let b = -1; b <= 2; b++) for (let a = -1; a <= 2; a++) { const q = k + b * NX + a; let m = 1e9; for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const r = q + y * NX + x; if (r >= 0 && r < D.length) m = min(m, D[r]); } g[q] = THREE.DataUtils.toHalfFloat(m - .5); } }
+  const u = new THREE.DataTexture(g, NX, NZ, THREE.RedFormat, THREE.HalfFloatType); u.minFilter = u.magFilter = THREE.LinearFilter; u.needsUpdate = true; texLow.value = u; }
 // bare ground
 export function H(x, z) { const u = min(max((x - X0) / C, 0), NX - 1.001), v = min(max((z - Z0) / C, 0), NZ - 1.001), i = floor(u), j = floor(v), a = u - i, b = v - j, k = j * NX + i; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + NX] * (1 - a) + D[k + NX + 1] * a) * b; }
 export const decks = [], bumps = [];
@@ -36,7 +39,7 @@ const done = new WeakSet();
 export function hillify(m, mode = 'land') {
   if (!m || done.has(m)) return m; done.add(m); const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m), add = mode === 'abs' ? 'if(W.y>-20.||W.y<-90.)W.y-=uHill;' : 'W.y+=hillAt(W.xyz);';
   m.onBeforeCompile = (s, r) => {
-    old?.call(m, s, r); s.uniforms.tHill = tex; s.uniforms.uHill = UC; let v = s.vertexShader;
+    old?.call(m, s, r); s.uniforms.tHill = m.userData.low ? texLow : tex; s.uniforms.uHill = UC; let v = s.vertexShader;
     if (m.isShaderMaterial) v = GL + v.replace('w=p.xyz;', 'p.y+=hillAt(p.xyz);w=p.xyz;');
     else {
       v = v.replace('#include <common>', '#include <common>\n' + GL).replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmvPosition=instanceMatrix*mvPosition;\n#endif\n{vec4 W=modelMatrix*mvPosition;${add}mvPosition=viewMatrix*W;}gl_Position=projectionMatrix*mvPosition;`)
@@ -44,7 +47,7 @@ export function hillify(m, mode = 'land') {
       if (m.userData.slope) v = v.replace('#include <defaultnormal_vertex>', 'objectNormal=normalize(vec3(hillAt((modelMatrix*vec4(position,1.)).xyz-vec3(6.,0.,0.))-hillAt((modelMatrix*vec4(position,1.)).xyz+vec3(6.,0.,0.)),12.,hillAt((modelMatrix*vec4(position,1.)).xyz-vec3(0.,0.,6.))-hillAt((modelMatrix*vec4(position,1.)).xyz+vec3(0.,0.,6.))));\n#include <defaultnormal_vertex>');
     } s.vertexShader = v;
   };
-  m.customProgramCacheKey = () => key + '|' + mode; m.needsUpdate = true; return m;
+  m.customProgramCacheKey = () => key + '|' + mode + (m.userData.low ? 'l' : ''); m.needsUpdate = true; return m;
 }
 export const landDepth = hillify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), absDepth = hillify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'abs');
 export function hillScene(scene, skip = []) { scene.traverse(o => { if (!o.material || skip.includes(o)) return; const abs1 = o.userData.abs; for (const m of [].concat(o.material)) hillify(m, abs1 ? 'abs' : 'land'); if (o.customDepthMaterial) hillify(o.customDepthMaterial, abs1 ? 'abs' : 'land'); else if (o.castShadow) o.customDepthMaterial = abs1 ? absDepth : landDepth; }); }
@@ -55,7 +58,7 @@ export function splitMats(scene) {
   const seen = new Map(); for (const o of many) { const k = kind(o); for (const p of ['material', 'customDepthMaterial']) { const m = o[p]; if (!m) continue; const alone = !plain.has(m) && (!seen.has(m) || seen.get(m) === k) && m !== landDepth && m !== absDepth; if (alone) seen.set(m, k); else o[p] = pick(m, k); } }
 }
 // an invisible copy of the land that hides whatever is behind a hill
-export function landMask(scene) { const n = 150, g = new THREE.PlaneGeometry(n * C, n * C, n, n).rotateX(-PI / 2), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }));  m.position.y = -.4; m.frustumCulled = false; m.renderOrder = -40; scene.add(m); return (x, z) => { m.position.x = X0 + Math.round((x - X0) / C) * C + (n % 2 ? C / 2 : 0); m.position.z = Z0 + Math.round((z - Z0) / C) * C + (n % 2 ? C / 2 : 0); }; }
+export function landMask(scene) { const n = 150, g = new THREE.PlaneGeometry(n * C, n * C, n, n).rotateX(-PI / 2), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }));  m.material.userData.low = true; m.position.y = -.4; m.frustumCulled = false; m.renderOrder = -40; scene.add(m); return (x, z) => { m.position.x = X0 + Math.round((x - X0) / C) * C + (n % 2 ? C / 2 : 0); m.position.z = Z0 + Math.round((z - Z0) / C) * C + (n % 2 ? C / 2 : 0); }; }
 // cut big ground pieces until they follow the land; neighbours always agree on where a shared edge is cut
 export function drape(p, c) { const g = drapeG(p, c); for (;;) { const r = g.next(); if (r.done) return r.value; } }
 export function* drapeG(p, c) {
