@@ -132,6 +132,7 @@ void person(inout vec3 p,inout vec3 n){
   if(ps>.5&&ps<1.5){ar=.45+sin(t*2.3)*.22;fr=1.25+sin(t*3.1)*.45;or_=.16;al=.12+sin(t*1.7+1.)*.12;fl=.5+sin(t*2.7)*.3;hx=sin(t*2.6)*.06;}
   else if(ps<2.5&&ps>1.5){tl=1.5;tr=1.5;kl=-1.45;kr=-1.45;dy=-.42;al=.45;ar=.45;fl=.5;fr=.5;}
   else if(ps<3.5&&ps>2.5){al=2.7+sin(t*9.)*.25;ar=2.7-sin(t*9.)*.25;fl=.35;fr=.35;ol=.25;or_=.25;dy=abs(sin(t*7.))*.09;}
+  else if(ps<4.45&&ps>4.15){float k=smoothstep(0.,.15,t)*(1.-smoothstep(.55,.95,t));yw=mix(.5,-1.15,k);ar=mix(.95,1.45,k);al=mix(1.05,1.5,k);fr=mix(1.85,.12,k);fl=mix(1.5,.3,k);or_=mix(.3,-.1,k);ol=-.5;tl=mix(.3,.42,k);tr=mix(-.18,-.3,k);kl=-.4;kr=mix(-.3,-.55,k);hy=-yw*.9;lean=-.12;dy=-.05;} // baseball: the bat waits up by the shoulder and comes round level
   else if(ps<4.5&&ps>3.5){float k=smoothstep(0.,.13,t)*(1.-smoothstep(.5,.9,t));yw=mix(1.15,-.35,k);ar=mix(.3,1.9,k);al=mix(.62,2.1,k);fr=mix(.25,.3,k);fl=mix(.7,.45,k);or_=mix(.12,-.12,k);ol=-.45;tl=.22;tr=-.12;kl=-.35;kr=-.2;hy=-yw*.75;lean=-.18;dy=-.03;}
   else if(ps<5.5&&ps>4.5){ar=.62;fr=1.6;hx=-.32;or_=-.05;}
   else if(ps<6.5&&ps>5.5){al=1.3;ar=1.1;fl=.8;fr=1.;ol=.5;or_=.5;tl=.7;tr=-.3;kl=-1.2;kr=-.6;}
