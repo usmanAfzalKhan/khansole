@@ -1,3 +1,4 @@
+import { mine } from './mymusic.js';
 // All sound in Flower City is made here from scratch, including the three radio stations.
 let ac, out, mus, nz, eng, amb;
 const V = { vol: .7, music: true };
@@ -30,7 +31,7 @@ const FX = {
   whee(t) { osc('sine', 700, t, .05, .9, .05, out, 2100); },
 };
 /* radio: 0 off, then lo-fi, dhol and bass, night drive. Patterns are my own. */
-const ST = ['Radio off', '93.1 Slow Sunday', '101.9 Dhol Street', '88.8 Night Bus', '104.7 Drip FM', '99.9 Uncle Talk'];
+const ST = ['Radio off', '93.1 Slow Sunday', '101.9 Dhol Street', '88.8 Night Bus', '104.7 Drip FM', '99.9 Uncle Talk', 'My music'];
 let st = 0, bar = 0, next = 0;
 function kick(t, v = .5) { osc('sine', 130, t, .002, .22, v, mus, 42); } function hat(t, v = .05, d = .04) { nse(t, .001, d, v, 8200, .8, 'highpass', mus); } function snare(t, v = .17) { nse(t, .001, .13, v, 1900, .7, 'bandpass', mus); osc('triangle', 210, t, .001, .08, v * .7, mus, 150); }
 function chord(ns, t, d, v, type = 'triangle', cut = 1200) { for (const n of ns) { osc(type, mtof(n), t, .03, d, v, mus, 0, cut); } }
@@ -69,7 +70,7 @@ export const audio = {
   start() { if (ac) { ac.resume?.(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); const c = ac.createDynamicsCompressor(); c.threshold.value = -20; c.knee.value = 8; c.ratio.value = 14; c.attack.value = .002; c.release.value = .18; out = ac.createGain(); out.connect(c).connect(ac.destination); mus = ac.createGain(); mus.gain.value = 0; mus.connect(out); smus = ac.createGain(); smus.gain.value = 0; smus.connect(out); nz = noise(); this.vol();
     const o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o1.type = 'sawtooth'; o2.type = 'square'; f.type = 'lowpass'; g.gain.value = 0; o1.connect(f); o2.connect(f); f.connect(g).connect(out); o1.start(); o2.start(); const s = ac.createBufferSource(), sf = ac.createBiquadFilter(), sg = ac.createGain(); s.buffer = nz; s.loop = true; sf.type = 'bandpass'; sf.frequency.value = 900; sg.gain.value = 0; s.connect(sf).connect(sg).connect(out); s.start(); eng = { o1, o2, f, g, sg, sf };
     const a = ac.createBufferSource(), af = ac.createBiquadFilter(), ag = ac.createGain(); a.buffer = nz; a.loop = true; af.type = 'lowpass'; af.frequency.value = 340; ag.gain.value = .025; a.connect(af).connect(ag).connect(out); a.start(); amb = { t: 0 }; },
-  rest(on) { if (ac) on ? ac.suspend?.() : ac.resume?.(); }, // silent and idle while you are away
+  rest(on) { if (on) mine.tick(0); if (ac) on ? ac.suspend?.() : ac.resume?.(); }, // silent and idle while you are away
   vol() { if (ac) out.gain.setTargetAtTime(V.vol, ac.currentTime, .05); },
   play(n, a) { if (ac && FX[n]) FX[n](ac.currentTime + .005, a); },
   // engine note climbs through gears; slide is the tyres
@@ -77,7 +78,7 @@ export const audio = {
   park(v) { if (!ac) return; const t = ac.currentTime; if (!pkm) { if (v < .02) return; pkm = ac.createGain(); pkm.gain.value = 0; pkm.connect(out); } pkm.gain.setTargetAtTime(V.music ? v * .5 : 0, t, .15); if (v > .01 && V.music && t > pkn - .25) { if (pkn < t) pkn = t + .05; pkn += bhangra(pkn); } },
   // 0 nothing, 1 something is about to happen, 2 it is happening
   score(l) { if (!ac) return; const t = ac.currentTime; if (l !== lv) { if (l === 2) fightN++; if (snext > t + .3 || !l || l === 2) snext = 0; sbar = 0; if (l === 2) FX.boom2(t); lv = l; } smus.gain.setTargetAtTime(l && V.score !== false ? (l === 2 ? .62 : .45) : 0, t, l ? .12 : .8); if (l && t > snext - .2) { if (snext < t) snext = t + .04; snext += scoreBar(snext); } },
-  set station(n) { st = n; bar = 0; next = 0; }, get level() { if (!ac) return 0; const a = this.an ??= (() => { const n = ac.createAnalyser(); mus.connect(n); return n; })(), d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }, tune(d) { st = (st + d + ST.length) % ST.length; bar = 0; next = 0; return ST[st]; }, get station() { return st; },
+  set station(n) { st = n; bar = 0; next = 0; }, get level() { if (!ac) return 0; const a = this.an ??= (() => { const n = ac.createAnalyser(); mus.connect(n); return n; })(), d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }, tune(d) { st = (st + d + ST.length) % ST.length; if (st === 6 && !mine.n) st = (st + d + ST.length) % ST.length; bar = 0; next = 0; return ST[st]; }, get station() { return st; },
   // inCar 0..1 decides how loud the radio is
-  tick(inCar, night) { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(V.music ? .68 * (st === 4 ? 1.15 : st === 5 ? .9 : 2.3) * inCar * (lv === 2 ? .12 : lv ? .45 : 1) * (V.duck || 1) : 0, t, .25); if (st && inCar > .01 && t > next - .25) { if (next < t) next = t + .06; next += playBar(next); } if (t > amb.t) { amb.t = t + (night ? .5 + rnd() * .5 : 1.4 + rnd() * 4); if (inCar < .5) { if (night) for (let i = 0; i < 3; i++) osc('sine', 4300, t + i * .06, .005, .03, .008); else { const f = 2300 + rnd() * 1600; for (let i = 0; i < 2 + rnd() * 3; i++) osc('sine', f * (1 + rnd() * .2), t + i * .11, .01, .07, .012, out, f * .8); } } } },
+  tick(inCar, night) { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(V.music ? .68 * (st === 4 ? 1.15 : st === 5 ? .9 : 2.3) * inCar * (lv === 2 ? .12 : lv ? .45 : 1) * (V.duck || 1) : 0, t, .25); mine.tick(st === 6 && V.music && ac.state === 'running' ? V.vol * inCar * (lv === 2 ? .3 : 1) * (V.duck || 1) : 0); if (st && st < 6 && inCar > .01 && t > next - .25) { if (next < t) next = t + .06; next += playBar(next); } if (t > amb.t) { amb.t = t + (night ? .5 + rnd() * .5 : 1.4 + rnd() * 4); if (inCar < .5) { if (night) for (let i = 0; i < 3; i++) osc('sine', 4300, t + i * .06, .005, .03, .008); else { const f = 2300 + rnd() * 1600; for (let i = 0; i < 2 + rnd() * 3; i++) osc('sine', f * (1 + rnd() * .2), t + i * .11, .01, .07, .012, out, f * .8); } } } },
 };
