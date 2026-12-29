@@ -2,7 +2,7 @@
 import { makeHands } from './hands.js';
 import { mine } from './mymusic.js';
 import * as THREE from 'three';
-import { buildWorld, U, along, rng, hash, segDist } from './world.js';
+import { buildWorld, pack, U, along, rng, hash, segDist } from './world.js';
 import { People, Fleet, CARS, PAINT, SKIN, PART, mask, hex, randomLook, makeTrain, makeDog } from './people.js';
 import { audio } from './sound.js';
 import { controls } from './controls.js';
@@ -20,7 +20,7 @@ import { HOSTS } from './radio.js';
 import { makePhone } from './phone.js';
 import { voice } from './voice.js';
 import { makeFx } from './fx.js';
-import { loadHill, S as hillS, H as hillH, rel, bump, railY, UC, hillScene, decks } from './hill.js';
+import { loadHill, S as hillS, H as hillH, rel, bump, railY, UC, hillScene, splitMats, decks } from './hill.js';
 import { loadFences } from './land.js';
 
 const { PI, sin, cos, abs, min, max, hypot, atan2, floor, round, random, exp, sqrt } = Math;
@@ -349,7 +349,7 @@ function dress() {
 void main(){vec3 r=normalize(v);float y=max(r.y,0.);vec3 c=mix(b,a,pow(clamp(y*1.7,0.,1.),.6));float k=max(dot(r,d),0.);c+=s*(pow(k,7.)*.16+pow(k,90.)*.35)*(1.-n);c=mix(c,vec3(1.,.97,.88)*2.2,smoothstep(.9994-n*.0003,.9997,k));if(r.y>.015){vec2 p=r.xz/(r.y+.12)*1.3+t*.006;float q=N(p)*.55+N(p*2.3)*.28+N(p*5.1)*.17;float m=smoothstep(.5,.82,q)*smoothstep(.015,.2,r.y)*.75;c=mix(c,mix(b*1.12+s*.16*(1.-n),b*.75,smoothstep(.6,.95,q)),m);vec2 g=floor(r.xz/(r.y+.3)*170.);c+=step(.9965,h(g))*n*(1.-m)*.7*h(g+3.);}gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}` })); sky.frustumCulled = false; sky.renderOrder = -50; scene.add(sky);
+}` })); sky.frustumCulled = false; sky.renderOrder = 40; { const m = sky.material; /* last, and only where nothing else is */ m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1; } scene.add(sky);
   crowd = new People(scene, 90, cam); fleet = new Fleet(scene, 30); still = new Fleet(scene, 60, true); train = makeTrain(scene); dog = makeDog(scene);
   const cs = new THREE.Shape([[-1.1, -.7], [0, .5], [1.1, -.7], [1.1, 0], [0, 1.2], [-1.1, 0]].map(p => new THREE.Vector2(...p))); chev = new THREE.InstancedMesh(new THREE.ShapeGeometry(cs).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc62e', side: THREE.DoubleSide, depthWrite: false, fog: true }), 16); chev.renderOrder = -8; chev.frustumCulled = false; scene.add(chev);
   ring = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: '#ffc62e', depthWrite: false })); ring.renderOrder = -7; beam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 60, 24, 1, true).translate(0, 30, 0), new THREE.MeshBasicMaterial({ color: '#ffc62e', transparent: true, opacity: .25, side: THREE.DoubleSide, depthWrite: false, fog: false })); scene.add(ring, beam);
@@ -529,14 +529,14 @@ const useFx = n => { FX = n; store.set('fx', n); const z = n < 1 ? 1024 : step >
 const STEPS = [[1, 2, 4], [.9, 2, 4], [.8, 2, 4], [.8, 2, 4], [.72, 2, 4], [.72, 2, 4], [.64, 2, 4], [.64, 2, 4], [.54, 2, 4], [.54, 1, 4], [.5, 1, 2], [.46, 0, 2]];
 let tried = null, step = clamp(store.get('step3', WEAK ? 6 : 0), 0, STEPS.length - 1);
 const setStep = n => { step = n; store.set('step3', n); SCALE = STEPS[n][0]; useFx(STEPS[n][1]); fx.samples = STEPS[n][2]; const far = n > 5 ? 480 : 700; W.set(far); scene.fog.far = far + 90; const an = n > 2 ? 2 : 8; for (const k of ['grass', 'hard', 'wear']) if (TX[k] && TX[k].anisotropy !== an) { TX[k].anisotropy = an; TX[k].needsUpdate = true; } resize = true; };
-const goal = () => OPT.cool ? 24 : OPT.sharp ? 16 : 11.1;
+const goal = () => OPT.cool ? 24 : OPT.sharp ? 12.5 : 8.3;
 function warm() { const h = G.hour, g = R.getContext(); for (const q of [22, 14]) { G.hour = q; for (let i = 0; i < 3; i++) { view(1 / 60); draw(); } } g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); G.hour = h; }
 function speedTest(first) {
   const g = R.getContext(), px = new Uint8Array(4), wait = () => g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px), T = goal(); let n = WEAK ? 3 : 0;
   // draw day and night once before you play, so nothing has to be prepared in the middle of it
   if (first && store.get('warm', 0) !== 1) { warm(); store.set('warm', 1); } else if (first) setTimeout(warm, 400); // after the first visit the browser remembers most of this, so it can wait until the menu is up
   // the same computer, window and settings as last time: use last time's answer
-  const sig = ['b1', round(innerWidth / 160), round(innerHeight / 160), devicePixelRatio, T].join(), old = store.get('test', null); if (first && old?.sig === sig) { setStep(old.n); fit(); speed = old.v; return; }
+  const sig = ['b2', round(innerWidth / 160), round(innerHeight / 160), devicePixelRatio, T].join(), old = store.get('test', null); if (first && old?.sig === sig) { setStep(old.n); fit(); speed = old.v; return; }
   W.near(me.x, me.z, true); const seen = []; for (;;) { setStep(n); fit(); W.near(me.x, me.z, true); view(1 / 60); for (let i = 0; i < 4; i++) draw(); wait(); const a = performance.now(); for (let i = 0; i < 12; i++) { draw(); g.flush(); } wait(); const v = (performance.now() - a) / 12 + 1.2; speed = v; seen.push([n, v]); if (v <= T) break; if (n >= 8) { const g = seen.find(q => q[1] <= 16); if (g && g[0] !== n) { setStep(g[0]); fit(); speed = g[1]; } break; } n = min(8, n + (v > T * 1.7 ? 2 : 1)); }
   store.set('test', { sig, n: step, v: speed });
 }
@@ -568,7 +568,7 @@ function tick(dt) { stepCard(dt); stepTheme(dt); if (G.slow > 0) { G.slow -= dt;
   crash = makeCrash({ G, me, car, cars, peds, audio, rumble, toast, W: () => W, at, heat: n => fight.heat(n), calm: () => fight.calm(true), foes: () => fight.foes, raiders: () => fight.raiders, smoke: (...a) => fight.smoke(...a), puff: (...a) => fight.sparks(...a), clean: t => voice.clean(t), speak: (n, t, v) => voice.speak(n, t, { vol: v }), look: () => randomLook(random), name: () => 'Driver', money: () => SV.money, pay });
   yard = makeKids({ G, me, car, scene, voice, along, W: () => W }); park = makePark({ G, me, car, scene, audio, voice, W: () => W });
   spots = makePlaces({ G, me, I, C, audio, toast, scene, key, W: () => W, look: r => randomLook(r), menu: t => /cafe|fast_food|restaurant|bakery|ice_cream|convenience|supermarket|butcher|greengrocer|variety/.test(t) ? chat.menu[/cafe/.test(t) ? 'cafe' : /ice/.test(t) ? 'ice' : /bakery/.test(t) ? 'bakery' : /restaurant|fast/.test(t) ? 'food' : 'shop'] : null });
-  hillScene(scene, [sky, ...crowd.meshes(), ...train, ...Object.values(fleet.m), fleet.w, ...Object.values(still.m), still.w]); fx = makeFx(R, scene, U); hands = makeHands(scene, cam); for (const o of [sky, hemi, sun]) o.layers.enable(4); for (const m of [...Object.values(fleet.m), fleet.w]) m.layers.enable(4);
+  hillScene(scene, [sky, ...crowd.meshes(), ...train, ...Object.values(fleet.m), fleet.w, ...Object.values(still.m), still.w]); splitMats(scene); { const s = new Set(); scene.traverse(o => { if (o.isInstancedMesh && o.geometry.attributes.aC && !o.geometry.index && !s.has(o.geometry)) { s.add(o.geometry); pack(o.geometry); } }); } fx = makeFx(R, scene, U); hands = makeHands(scene, cam); for (const o of [sky, hemi, sun]) o.layers.enable(4); for (const m of [...Object.values(fleet.m), fleet.w]) m.layers.enable(4);
   phone = makePhone({ goods: GOODS, SV, G, D, audio, save, key, keyPic, rumble, answer, loose: () => free2(), lock: () => lock() }); placeEggs(); placeSuns(); setStep(step); fit(); menu(); W.near(me.x, me.z, 190); speedTest(true); // get everything ready now so nothing hitches the first time it shows up
   { const v = []; scene.traverse(o => { if (!o.visible) { v.push(o); o.visible = true; } for (const m of [o.material].flat()) if (m) for (const k of ['map', 'emissiveMap', 'alphaMap']) if (m[k]) R.initTexture(m[k]); }); R.compile(scene, cam); for (const o of v) o.visible = false; }
   songs.init(); $('#lead').textContent = 'Free roam Mount Pleasant, Brampton. Real streets, real plazas, and people who could use a hand.'; $('#play').disabled = false; $('#play').focus({ preventScroll: true }); addEventListener('resize', () => resize = true); requestAnimationFrame(frame);
