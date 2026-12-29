@@ -22,6 +22,11 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #msg{position:absolute;top:27%;left:0;right:0;text-align:center;font:italic 800 clamp(56px,13vw,150px)/.95 'Saira Condensed',sans-serif;text-shadow:0 6px 30px #0009}
 #msg.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(1.7);opacity:0}}
+#rep{display:none}.rep #rep{display:block}.rep #board,.rep #gauge,.rep #hint,.rep #touch{display:none}
+#rep::before,#rep::after{content:'';position:absolute;left:0;right:0;height:13vh;background:#000}#rep::before{top:0}#rep::after{bottom:0}
+#rep b{position:absolute;z-index:1;top:0;height:13vh;left:28px;display:flex;align-items:center;font:italic 800 clamp(34px,6.5vh,60px) 'Saira Condensed',sans-serif;color:#ffd21f}
+#rep span{position:absolute;z-index:1;bottom:0;height:13vh;right:28px;display:flex;align-items:center;font-size:22px;font-weight:700}
+#help .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 44px;max-width:1000px}#help h3{font-size:24px;margin:0 0 8px}#help p{max-width:62ch}#help{background:#04131af5}
 #toast{position:absolute;top:84px;left:0;right:0;text-align:center;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000}
 .opts button{background:none;padding:0 14px 0 0;font-size:18px;font-weight:500;text-decoration:underline;text-underline-offset:5px}.opts button:hover{background:none;color:#ffd21f}
 .xbi{display:none}.pad .xbi{display:inline-block}
@@ -48,7 +53,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 #touch button{background:#04131a99;border:2px solid #ffffff77;padding:0;font-size:17px}
 #tb{width:92px;height:92px;right:20px;bottom:150px;background:#c44d0ccc!important}#tj{width:80px;height:80px;right:122px;bottom:112px}#td{width:64px;height:64px;right:30px;bottom:256px}
 #tp{width:48px;height:48px;right:12px;top:78px}#tc{width:48px;height:48px;right:68px;top:78px;font-size:15px!important}
-.xb,.pad .kb{display:none!important}.pad .xb{display:grid!important}.pad span.xb{display:inline!important}.touch #tip,.touch dl.kb{display:none}
+.xb,.pad .kb{display:none!important}.pad .xb{display:grid!important}.pad span.xb{display:inline!important}.touch dl.kb{display:none}
 .pad button:focus{outline:3px solid #fff;outline-offset:2px}
 .touch #hint{display:none}.touch #gauge{width:96px;height:96px;right:18px;bottom:34px}
 @media(max-width:560px){#board .n{display:none}.screen{background:#04131ac9}#board div{padding:0 14px}}
@@ -60,9 +65,9 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 <canvas id="c" aria-label="Voltball game view"></canvas>
 <div id="hud" hidden>
   <div id="board"><div class="b"><span class="n">You</span><b id="s0">0</b></div><div id="clock">3:00</div><div class="o"><b id="s1">0</b><span class="n">Bot</span></div></div>
-  <div id="msg" aria-live="polite"></div><div id="toast" role="status"></div>
+  <div id="msg" aria-live="polite"></div><div id="toast" role="status"></div><div id="rep"><b>Replay</b><span id="skip"></span></div>
   <svg id="gauge" viewBox="0 0 124 124"><circle cx="62" cy="62" r="52" fill="#04131aa8" stroke="#ffffff2b" stroke-width="10"/><circle id="arc" cx="62" cy="62" r="52" fill="none" stroke="#ff7b2e" stroke-width="10" stroke-dasharray="326.7" transform="rotate(-90 62 62)"/><text id="bn" x="62" y="70">33</text><text class="s" x="62" y="90">Boost</text></svg>
-  <div id="hint"><span class="kb">C ball camera &nbsp; M sound &nbsp; Esc pause</span><span class="xb">Y ball camera &nbsp; Menu button pause</span></div>
+  <div id="hint"><span class="kb">C ball camera &nbsp; M sound &nbsp; Esc pause</span><span class="xb" id="hintpad"></span></div>
 </div>
 <div id="touch" hidden><div id="stick"><div id="nub"></div></div><button id="tb">Boost</button><button id="tj">Jump</button><button id="td">Drift</button><button id="tc">Cam</button><button id="tp" aria-label="Pause">II</button></div>
 <section class="screen" id="menu">
@@ -70,14 +75,16 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
   <p id="lead">Loading the stadium…</p>
   <div class="row" id="diff" role="group" aria-label="Bot difficulty"><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button></div>
   <div><button class="go" id="play" disabled>Play match</button> <button id="exit" style="min-height:62px">All games</button></div>
-  <div class="row opts"><button data-o="snd"></button><button data-o="cam"></button><button data-o="vib" class="xbi"></button></div>
-  <p class="kb" id="tip">Xbox controller: connect it, then press any button.</p>
-  <dl class="keys xb"><dt>Right / left trigger</dt><dd>Drive / reverse</dd><dt>Left stick</dt><dd>Steer, and tilt in the air</dd><dt>A</dt><dd>Jump. Press again in the air to flip</dd><dt>B</dt><dd>Boost</dd><dt>X</dt><dd>Drift for tight turns</dd><dt>Right stick</dt><dd>Look around</dd></dl>
-  <dl class="keys kb"><dt>W A S D / arrows</dt><dd>Drive and steer</dd><dt>Shift / left click</dt><dd>Boost</dd><dt>Space</dt><dd>Jump. Press again in the air to flip</dd><dt>Q</dt><dd>Drift for tight turns</dd></dl>
+  <div class="row opts"><button class="helpb">Controls and controller help</button><button data-o="snd"></button><button data-o="cam"></button><button data-o="vib" class="xbi"></button></div>
+  <p id="tip"></p>
+  <dl class="keys xb" id="mpad"></dl>
+  <dl class="keys kb"><dt>W A S D / arrows</dt><dd>Drive and steer</dd><dt>Shift / left click</dt><dd>Boost</dd><dt>Space</dt><dd>Jump. Press again in the air to flip</dd><dt>Q</dt><dd>Hold while turning to drift</dd></dl>
 </section>
-<section class="screen" id="pause" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="restart">Restart</button><button id="quit">Main menu</button></div><div class="row opts"><button data-o="snd"></button><button data-o="cam"></button><button data-o="vib" class="xbi"></button></div></section>
+<section class="screen" id="pause" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="restart">Restart</button><button id="quit">Main menu</button></div><div class="row opts"><button class="helpb">Controls and controller help</button><button data-o="snd"></button><button data-o="cam"></button><button data-o="vib" class="xbi"></button></div></section>
+<section class="screen" id="help" hidden><h2>Controls</h2><p id="padinfo"></p><div class="cols"><div><h3>Controller</h3><dl class="keys" id="hpad"></dl></div><div><h3>Keyboard</h3><dl class="keys"><dt>W A S D</dt><dd>Drive and steer</dd><dt>Shift</dt><dd>Boost</dd><dt>Space</dt><dd>Jump, twice to flip</dd><dt>Q</dt><dd>Hold while turning to drift</dd><dt>C</dt><dd>Ball camera</dd><dt>Esc</dt><dd>Pause</dd></dl></div><div><h3>Connect a controller</h3><p>USB: plug it in and press any button.</p><p>Bluetooth: hold the pairing buttons until the light flashes, then add it in Windows Settings, Bluetooth. Xbox: the small button on top. PS5: Create and the PS button together.</p><p>Nothing happens? Click the game once, press a button, and close Steam if it is open.</p></div></div><div class="row"><button class="go" id="hback">Back</button></div></section>
 <section class="screen" id="over" hidden><h2 id="result"></h2><table id="stats"></table><div class="row"><button class="go" id="again">Play again</button><button id="home">Main menu</button></div></section>
 <script type="module">
+import {readPad,NAMES} from '../../pad.js';
 const $=id=>document.getElementById(id);
 let THREE,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment;
 try{
@@ -89,7 +96,7 @@ try{
 /* ---------- Tuning: change these numbers to change how the game feels ---------- */
 const HW=32,HL=48,TOP=21,CUT=12,GW=9.5,GH=8,GD=7;           // arena half width, half length, height, corner cut, goal
 const R=2.1,BALL_G=15,BALL_MAX=62,BOUNCE=.72,WALL=.45;               // ball
-const CAR={g:27,max:25,boostMax:40,accel:30,boost:34,jump:11.5,turn:2.9,grip:9,drift:1.7,rest:.72,trickle:4,trickleTo:20};
+const CAR={g:27,max:25,boostMax:40,accel:30,boost:34,jump:11.5,turn:2.9,grip:9,drift:2.3,rest:.72,trickle:4,trickleTo:20};
 const MATCH=180;
 // bot skill: driving speed, boost use, reading the ball, aiming error, jumping, steering, reaction delay (seconds)
 const BOTS=[{thr:.62,boost:0,look:.4,err:4,jump:.1,turn:1.3,lag:.45},{thr:.7,boost:.1,look:.6,err:3.2,jump:.35,turn:1.6,lag:.38},{thr:1,boost:.5,look:.85,err:.25,jump:1,turn:3.6,lag:0}];
@@ -236,20 +243,24 @@ function carModel(t){
   const under=new THREE.Mesh(new THREE.PlaneGeometry(4.2,6),new THREE.MeshBasicMaterial({map:canvasTex(64,64,c=>{const q=c.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'#fff');q.addColorStop(1,'#000');c.fillStyle=q;c.fillRect(0,0,64,64)}),color:COL[t],transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false}));under.rotation.x=-Math.PI/2;under.position.y=-.66;g.add(under);
   scene.add(g);return {g,wheels,flame};
 }
-function makeCar(t){return {t,dir:t?-1:1,p:V(),v:V(),q:new THREE.Quaternion(),yaw:0,ground:true,jumps:0,jt:0,flip:0,fa:V(1,0,0),boost:33,boosting:false,steer:0,drift:false,wasJump:false,...carModel(t),sh:shadow(3.6,5.6),ai:{stuck:0,rev:0,ex:0,et:0},st:{goals:0,shots:0,touches:0,saves:0},hit:0,in:{thr:0,steer:0,jump:false,boost:false,drift:false}}}
+function makeCar(t){return {t,dir:t?-1:1,p:V(),v:V(),q:new THREE.Quaternion(),yaw:0,ground:true,jumps:0,jt:0,slide:0,slip:0,flip:0,fa:V(1,0,0),boost:33,boosting:false,steer:0,drift:false,wasJump:false,...carModel(t),sh:shadow(3.6,5.6),ai:{stuck:0,rev:0,ex:0,et:0},st:{goals:0,shots:0,touches:0,saves:0},hit:0,in:{thr:0,steer:0,jump:false,boost:false,drift:false}}}
 const cars=[makeCar(0),makeCar(1)];
+// Tyre marks left by drifting
+const SMOKE=new THREE.Color('#4c5c5f'),SKN=300,skids=new THREE.InstancedMesh(new THREE.PlaneGeometry(.34,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#04100e',transparent:true,opacity:.42,depthWrite:false}),SKN),skM=new THREE.Object3D();
+skids.frustumCulled=false;skM.scale.setScalar(0);skM.updateMatrix();for(let i=0;i<SKN;i++)skids.setMatrixAt(i,skM.matrix);scene.add(skids);let skI=0;
+function skid(c){c.sk=(c.sk||0)+1;if(c.sk%5)return;for(const x of [-1,1]){skM.position.set(x,0,-1.2).applyQuaternion(c.q).add(c.p);skM.position.y=.035;skM.rotation.set(0,Math.atan2(c.v.x,c.v.z),0);skM.scale.set(1,1,Math.max(.5,Math.hypot(c.v.x,c.v.z)*DT*5.5));skM.updateMatrix();skids.setMatrixAt(skI=(skI+1)%SKN,skM.matrix)}skids.instanceMatrix.needsUpdate=true}
 const pads=[];
 for(const [x,z,big] of [[-26,0,1],[26,0,1],[-23,-34,1],[23,-34,1],[-23,34,1],[23,34,1],[0,-17,0],[0,17,0],[-13,-9,0],[13,-9,0],[-13,9,0],[13,9,0],[-12,-28,0],[12,-28,0],[-12,28,0],[12,28,0]]){
   const r=big?2:1,b=new THREE.Mesh(new THREE.CylinderGeometry(r,r*1.15,.12,big?6:20),new THREE.MeshStandardMaterial({color:'#1b3a42',metalness:.7,roughness:.35}));b.position.set(x,.06,z);scene.add(b);
   const o=new THREE.Mesh(big?new THREE.OctahedronGeometry(.85):new THREE.CylinderGeometry(.62,.62,.12,20),glow('#ffc93c',big?1.5:1.2));o.position.set(x,big?1.5:.16,z);scene.add(o);pads.push({x,z,big,o,cd:0})}
 
 /* ---------- Sound (all made in code) ---------- */
-let ac,master,noise,eng,engG,booG,crowdG,muted=false;
+let ac,master,noise,eng,engG,booG,tyreG,crowdG,muted=false;
 function initAudio(){if(ac){ac.resume();return}try{
   ac=new AudioContext();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);
   noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const loop=(f,type,v)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;b.type=type;b.frequency.value=f;g.gain.value=v;s.connect(b).connect(g).connect(master);s.start();return g};
-  booG=loop(900,'lowpass',0);crowdG=loop(620,'bandpass',.05);
+  booG=loop(900,'lowpass',0);tyreG=loop(2100,'bandpass',0);crowdG=loop(620,'bandpass',.05);
   eng=ac.createOscillator();eng.type='sawtooth';const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=420;engG=ac.createGain();engG.gain.value=0;eng.connect(f).connect(engG).connect(master);eng.start()}catch(e){ac=null}}
 function tone(f0,f1,t,v,type='sine',when=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f1,n+t);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(g).connect(master);o.start(n);o.stop(n+t)}
 function hiss(t,v,f){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain(),n=ac.currentTime;s.buffer=noise;b.type='lowpass';b.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+t);s.connect(b).connect(g).connect(master);s.start(n,Math.random());s.stop(n+t)}
@@ -273,26 +284,31 @@ function kickoff(){
   for(const c of cars){c.p.set(off*c.dir,CAR.rest,-c.dir*(off?28:34));c.v.set(0,0,0);c.yaw=Math.atan2(-c.p.x,-c.p.z);c.q.setFromAxisAngle(V(0,1,0),c.yaw);c.ground=true;c.jumps=0;c.flip=0;c.boost=33;c.boosting=false;c.ai.stuck=c.ai.rev=0;c.ai.ex=0;c.ai.et=0}
   for(const p of pads)p.cd=0;camInit=true;REC.length=0}
 let camInit=true;
-function start(){toast('');G.score=[0,0];G.time=MATCH;G.ot=false;G.paused=false;for(const c of cars)c.st={goals:0,shots:0,touches:0,saves:0};count();show()}
+function start(){toast('');document.body.classList.remove('rep');G.score=[0,0];G.time=MATCH;G.ot=false;G.paused=false;for(const c of cars)c.st={goals:0,shots:0,touches:0,saves:0};count();show()}
 function count(){kickoff();G.state='count';G.t=3;G.lastCount=4}
-function menu(){G.state='menu';G.paused=false;say('');kickoff();show();$('play').focus({preventScroll:true})}
+function menu(){document.body.classList.remove('rep');G.state='menu';G.paused=false;say('');kickoff();show();$('play').focus({preventScroll:true})}
 function finish(){G.state='over';say('');const [a,b]=G.score;$('result').textContent=a>b?'You win!':'Bot wins';$('result').style.color=a>b?'var(--blue)':'var(--orange)';
   const s=cars.map(c=>c.st);$('stats').innerHTML=[['','You','Bot'],['Goals',a,b],['Shots',s[0].shots,s[1].shots],['Saves',s[0].saves,s[1].saves],['Touches',s[0].touches,s[1].touches]].map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('');show();$('again').focus({preventScroll:true})}
 function pause(on){if(!['count','play','goal','replay'].includes(G.state))return;G.paused=on;clearInput();show();if(on)$('resume').focus({preventScroll:true})}
-const touchy=matchMedia('(pointer:coarse)').matches;if(touchy)document.body.classList.add('touch');
+let touchy=false;
+function setTouch(on){if(on===touchy)return;touchy=on;document.body.classList.toggle('touch',on);show()}
+addEventListener('pointerdown',e=>setTouch(e.pointerType==='touch'),true);
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&(e.movementX||e.movementY))setTouch(false)},true);
+addEventListener('keydown',()=>setTouch(false),true);
 function show(){const live=G.state!=='menu';$('menu').hidden=live;$('over').hidden=G.state!=='over';$('pause').hidden=!G.paused;$('hud').hidden=!live||G.state==='over';$('touch').hidden=!touchy||$('hud').hidden||G.paused}
 /* ---------- Goal replay ---------- */
 const REC=[];let recN=0;
 function record(){if(silent||++recN%4)return;REC.push({b:ball.p.clone(),bq:ball.m.quaternion.clone(),vis:ball.m.visible,c:cars.map(c=>{const q=c.q.clone();if(c.flip>0)q.multiply(new THREE.Quaternion().setFromAxisAngle(c.fa,(1-c.flip/.62)*Math.PI*2));return{p:c.p.clone(),q,f:c.boosting,s:c.steer}})});if(G.state==='play'&&REC.length>95)REC.shift()}
-function startReplay(){G.state='replay';G.rt=0;G.boom=false;G.side=Math.sign(REC[Math.max(0,G.goalAt-30)].b.x)||1;say('');toast(document.body.classList.contains('pad')?'Replay. Press A to skip':touchy?'Replay. Tap Jump to skip':'Replay. Press Space to skip',9);cars[0].wasJump=true;camInit=true}
+function startReplay(){G.state='replay';document.body.classList.add('rep');G.rt=0;G.boom=false;G.side=Math.sign(REC[Math.max(0,G.goalAt-30)].b.x)||1;say('');toast('');$('skip').textContent=pad.on?`Press ${pad.names.a} to skip`:touchy?'Tap to skip':'Press Space to skip';cars[0].wasJump=true;camInit=true}
 function stepReplay(){G.rt+=DT;const x=Math.max(0,G.rt*30*(G.rt*30>G.goalAt-24?.7:.95)+(G.rt*30>G.goalAt-24?(G.goalAt-24)*.25:0)),k=Math.min(REC.length-2,Math.floor(x)),a=REC[k],b=REC[k+1],t=clamp(x-k,0,1),me=cars[0];
-  human(me);const skip=me.in.jump&&!me.wasJump;me.wasJump=me.in.jump;
+  human(me);const skip=G.skip||me.in.jump&&!me.wasJump;G.skip=false;me.wasJump=me.in.jump;
   ball.p.lerpVectors(a.b,b.b,t);ball.m.quaternion.slerpQuaternions(a.bq,b.bq,t);ball.m.visible=ball.sh.visible=ring.visible=a.vis;
   cars.forEach((c,i)=>{const A=a.c[i],B=b.c[i];c.p.lerpVectors(A.p,B.p,t);c.q.slerpQuaternions(A.q,B.q,t);c.v.subVectors(B.p,A.p).multiplyScalar(30);c.flip=0;c.boosting=A.f;c.steer=A.s;c.yaw=Math.atan2(2*(c.q.x*c.q.z+c.q.w*c.q.y),1-2*(c.q.x**2+c.q.y**2));
     if(A.f&&Math.random()<.4){fwd.set(0,0,1).applyQuaternion(c.q);n2.copy(c.p).addScaledVector(fwd,-2.4);tv.copy(fwd).multiplyScalar(-6);puff(n2,tv,COL[i],.38,.95)}});
   if(!a.vis&&!G.boom){G.boom=true;burst(a.b,COL[G.scorer],200,26,1.5,1.4,10)}
   if(skip||x>=Math.min(REC.length-2,G.goalAt+34)){toast('');afterGoal()}}
-function afterGoal(){ball.m.visible=ball.sh.visible=ring.visible=true;if(G.ot||G.time<=0)finish();else{say('');count()}}
+addEventListener('pointerdown',()=>{if(G.state==='replay'&&!G.paused)G.skip=true});
+function afterGoal(){document.body.classList.remove('rep');ball.m.visible=ball.sh.visible=ring.visible=true;if(G.ot||G.time<=0)finish();else{say('');count()}}
 let toastT=0;
 function toast(t,secs=1.6){if(silent)return;$('toast').textContent=t;toastT=secs}
 function goal(team){ // team that scored
@@ -300,7 +316,7 @@ function goal(team){ // team that scored
   if(!calm)shake=1.1;hype=1;sfx.goal();rumble(600,1);
   for(const c of cars){tv.copy(c.p).sub(ball.p);const d=tv.length();if(d<26){tv.y=Math.abs(tv.y)+4;c.v.addScaledVector(tv.normalize(),(26-d)*1.1);c.ground=false;c.p.y+=.1}}
   ball.m.visible=ball.sh.visible=ring.visible=false;
-  if(G.state==='play'){G.score[team]++;cars[team].st.goals++;say(team?'Bot scores':'Goal!',team?'#ff9a5c':'#7fd2ff');G.state='goal';G.t=silent?3:2.5;G.scorer=team;G.goalAt=REC.length}else{G.menuT=2;}
+  if(G.state==='play'){G.score[team]++;cars[team].st.goals++;say(team?'Bot scores':'Goal!',team?'#ff9a5c':'#7fd2ff');G.state='goal';G.t=silent?3:1.7;G.scorer=team;G.goalAt=REC.length}else{G.menuT=2;}
 }
 
 /* ---------- Physics (fixed 120 steps per second) ---------- */
@@ -332,19 +348,26 @@ function stepCar(c){const i=c.in;
   c.boosting=i.boost&&c.boost>0;if(c.boosting)c.boost=Math.max(0,c.boost-30*DT);
   const press=i.jump&&!c.wasJump;c.wasJump=i.jump;c.jt+=DT;c.drift=false;
   if(c.ground){
-    fwd.set(Math.sin(c.yaw),0,Math.cos(c.yaw));let f=c.v.dot(fwd);n1.copy(c.v).addScaledVector(fwd,-f);n1.y=0;
+    const spIn=Math.hypot(c.v.x,c.v.z);fwd.set(Math.sin(c.yaw),0,Math.cos(c.yaw));let f=c.v.dot(fwd);n1.copy(c.v).addScaledVector(fwd,-f);n1.y=0;
     c.drift=i.drift&&Math.abs(f)>5;
     const thr=c.boosting?1:i.thr;
     if(c.boosting&&f<CAR.boostMax)f+=CAR.boost*DT;
     if(thr){const top=CAR.max*Math.abs(thr);if(f*thr<0)f+=Math.sign(thr)*58*DT;else if(Math.abs(f)<(thr<0?top*.65:top))f+=thr*CAR.accel*DT;else if(!c.boosting)f-=Math.sign(f)*7*DT}
     else f-=Math.sign(f)*Math.min(Math.abs(f),11*DT);
-    const sp=Math.abs(f),tr=CAR.turn*lerp(1,.62,Math.min(1,sp/CAR.boostMax))*Math.min(1,sp/7)*(c.drift?1.55:1);
+    const sp=Math.abs(f),tr=CAR.turn*lerp(1,.62,Math.min(1,sp/CAR.boostMax))*Math.min(1,sp/7)*(c.drift?1.5:1);
     c.yaw+=c.steer*tr*Math.sign(f)*DT;
-    fwd.set(Math.sin(c.yaw),0,Math.cos(c.yaw));n1.multiplyScalar(Math.exp(-(c.drift?CAR.drift:CAR.grip)*DT));
-    const vy=c.v.y;c.v.copy(fwd).multiplyScalar(f).add(n1);c.v.y=vy;
+    const vy=c.v.y;
+    if(c.drift||c.slide>.02){ // sliding: speed carries on where it was going while the nose swings round
+      c.slide=c.drift?1:Math.max(0,c.slide-DT*2.6);n2.copy(fwd).multiplyScalar(f).add(n1);n2.y=0;const sp0=n2.length();
+      fwd.set(Math.sin(c.yaw),0,Math.cos(c.yaw));const along=n2.dot(fwd);n1.copy(n2).addScaledVector(fwd,-along).multiplyScalar(Math.exp(-lerp(CAR.grip,CAR.drift,c.slide)*DT));
+      c.v.copy(fwd).multiplyScalar(along).add(n1);const now=Math.hypot(c.v.x,c.v.z);if(now>.1)c.v.multiplyScalar(lerp(1,sp0/now,.55));
+      const cap=Math.max(CAR.max,spIn),sp=Math.hypot(c.v.x,c.v.z);if(!c.boosting&&sp>cap)c.v.multiplyScalar(cap/sp); // no free speed from sliding
+    }else{fwd.set(Math.sin(c.yaw),0,Math.cos(c.yaw));n1.multiplyScalar(Math.exp(-CAR.grip*DT));c.v.copy(fwd).multiplyScalar(f).add(n1)}
+    c.v.y=vy;c.slip=Math.abs(c.v.x*fwd.z-c.v.z*fwd.x);
+    if(c.slip>3.5)skid(c);
     qa.setFromAxisAngle(UP,c.yaw);c.q.slerp(qa,1-Math.exp(-16*DT));
     if(press){c.v.y=CAR.jump;c.ground=false;c.jumps=1;c.jt=0;c.p.y+=.03;sfx.jump()}
-    if(c.drift&&Math.random()<.25){tv.set(rnd(-1,1),rnd(.5,2),rnd(-1,1));n2.copy(c.p).addScaledVector(fwd,-1.4);n2.y=.25;puff(n2,tv,new THREE.Color('#5f7f86'),.5,.9)}
+    if(c.slip>3.5&&Math.random()<.8){tv.set(rnd(-1.5,1.5),rnd(.8,2.6),rnd(-1.5,1.5));n2.set(Math.random()<.5?1:-1,-.4,-1.3).applyQuaternion(c.q).add(c.p);puff(n2,tv,SMOKE,.8,rnd(1.6,2.6))}
   }else{
     c.v.y-=CAR.g*DT;
     if(c.boosting){c.v.addScaledVector(fwd,CAR.boost*1.05*DT);const s=c.v.length();if(s>CAR.boostMax)c.v.multiplyScalar(CAR.boostMax/s)}
@@ -355,6 +378,7 @@ function stepCar(c){const i=c.in;
       if(a){fwd.set(0,0,1).applyQuaternion(c.q);fwd.y=0;fwd.normalize();n1.set(fwd.z,0,-fwd.x);const L=Math.hypot(i.thr,i.steer);c.v.addScaledVector(fwd,i.thr/L*13).addScaledVector(n1,i.steer/L*13);c.v.y=Math.max(c.v.y,2.5);c.flip=.62;c.fa.set(i.thr/L,0,-i.steer/L)}
       else c.v.y=Math.max(c.v.y,0)+CAR.jump*.85}
   }
+  if(!c.ground)c.slip=c.slide=0;
   c.flip=Math.max(0,c.flip-DT);
   c.p.addScaledVector(c.v,DT);
   if(c.p.y<=CAR.rest){if(!c.ground&&c.v.y<=0){fwd.set(0,0,1).applyQuaternion(c.q);if(Math.hypot(fwd.x,fwd.z)>.15)c.yaw=Math.atan2(fwd.x,fwd.z);c.ground=true;c.jumps=0;c.flip=0}
@@ -454,24 +478,32 @@ function human(c){const i=c.in;i.thr=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDow
   i.jump=!!(K.Space||T.tj||pad.jump);i.boost=!!(K.ShiftLeft||K.ShiftRight||mouseB||T.tb||pad.boost);i.drift=!!(K.KeyQ||T.td||pad.drift)}
 
 /* ---------- Xbox controller ---------- */
-const pad={on:false,rx:0,ry:0,x:0,y:0,gas:0,jump:false,boost:false,drift:false,prev:[],gp:null};
+const pad={kind:'',names:NAMES.xbox,on:false,rx:0,ry:0,x:0,y:0,gas:0,jump:false,boost:false,drift:false,prev:[],gp:null};
 const dead=v=>Math.abs(v)<.16?0:Math.sign(v)*(Math.abs(v)-.16)/.84;
-function pollPad(){let g=null;try{g=[...navigator.getGamepads()].find(x=>x&&x.connected&&x.mapping==='standard')||null}catch(e){}
-  if(!!g!==pad.on){pad.on=!!g;pad.prev=[];document.body.classList.toggle('pad',pad.on);if(!g){Object.assign(pad,{x:0,y:0,gas:0,jump:false,boost:false,drift:false});if(G.state!=='menu')pause(true)}}
-  pad.gp=g;if(!g)return;
-  const b=g.buttons.map(q=>q.value>.4),hit=n=>b[n]&&!pad.prev[n]&&pad.prev.length>0,live=['count','play','goal','replay'].includes(G.state);
+function pollPad(){const g=readPad();
+  const changed=(g?g.kind:'')!==pad.kind;if(changed){pad.kind=g?g.kind:'';if(g)pad.names=g.names}
+  if(!!g!==pad.on){pad.on=!!g;if(g){setTouch(false);toast(g.names.label+' connected',2.5)}pad.prev=[];document.body.classList.toggle('pad',pad.on);if(!g){Object.assign(pad,{x:0,y:0,gas:0,jump:false,boost:false,drift:false});if(G.state!=='menu')pause(true)}}
+  if(changed)padText();
+  pad.gp=g&&g.raw;if(!g)return;
+  const b=g.v.map(q=>q>.4),hit=n=>b[n]&&!pad.prev[n]&&pad.prev.length>0,live=['count','play','goal','replay'].includes(G.state);
   const nx=g.axes[0]||0,ny=g.axes[1]||0,dir=ny<-.6||nx<-.6?-1:ny>.6||nx>.6?1:0;
-  if(live&&hit(9))pause(!G.paused);
+  if(live&&hit(9)&&$('help').hidden)pause(!G.paused);
   else if(live&&!G.paused){if(hit(3))ballCam=!ballCam}
   else{ // menus: stick or d-pad moves, A selects, Menu button starts
-    const root=G.paused?$('pause'):G.state==='over'?$('over'):$('menu'),bs=[...root.querySelectorAll('button:not(:disabled)')];
+    const root=!$('help').hidden?$('help'):G.paused?$('pause'):G.state==='over'?$('over'):$('menu'),bs=[...root.querySelectorAll('button:not(:disabled)')];
     let m=0;if(hit(12)||hit(14))m=-1;if(hit(13)||hit(15))m=1;if(dir&&!pad.dir)m=dir;
     let at=bs.indexOf(document.activeElement);if(at<0){at=bs.findIndex(q=>q.classList.contains('go'));bs[at]?.focus()}
     if(m){at=(at+m+bs.length)%bs.length;bs[at].focus()}
-    if(hit(0)){bs[at].click();pad.lock=true}else if(hit(1)&&G.paused){$('resume').click();pad.lock=true}else if(hit(9))root.querySelector('.go').click()}
+    if(hit(0)){bs[at].click();pad.lock=true}else if(hit(1)&&!$('help').hidden){$('hback').click();pad.lock=true}else if(hit(1)&&G.paused){$('resume').click();pad.lock=true}else if(hit(9))root.querySelector('.go').click()}
   pad.dir=dir;if(!b[0]&&!b[1])pad.lock=false; // the press that picked a menu item must not also jump
-  pad.x=Math.sign(nx)*Math.abs(dead(nx))**1.35;pad.rx=dead(g.axes[2]||0);pad.ry=dead(g.axes[3]||0);if(Math.hypot(pad.rx,pad.ry)<.35)pad.rx=pad.ry=0;pad.y=dead(ny);const tr=(g.buttons[7]?.value||0)-(g.buttons[6]?.value||0);pad.gas=Math.abs(tr)<.08?0:tr;
+  pad.x=Math.sign(nx)*Math.abs(dead(nx))**1.35;pad.rx=dead(g.axes[2]||0);pad.ry=dead(g.axes[3]||0);if(Math.hypot(pad.rx,pad.ry)<.35)pad.rx=pad.ry=0;pad.y=dead(ny);const tr=g.v[7]-g.v[6];if(touchy&&b.some(Boolean))setTouch(false);pad.gas=Math.abs(tr)<.08?0:tr;
   pad.jump=b[0]&&!pad.lock;pad.boost=(b[1]||b[5])&&!pad.lock;pad.drift=b[2]||b[4];pad.prev=b}
+const both=k=>pad.on?pad.names[k]:`${NAMES.xbox[k]} / ${NAMES.ps[k]}`;
+function padText(){const rows=[[both('rt'),'Drive'],[both('lt'),'Brake and reverse'],['Left stick','Steer, and tilt in the air'],[both('a'),'Jump, twice to flip'],[both('b'),'Boost'],[both('x'),'Hold while turning to drift'],[both('y'),'Ball camera'],['Right stick','Look around'],[pad.on?pad.names.menu:'Menu / Options','Pause']],html=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  $('hpad').innerHTML=html;$('mpad').innerHTML=rows.slice(0,6).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  $('hintpad').textContent=`${pad.names.y} ball camera   ${pad.names.menu} pause`;$('tip').textContent=pad.on?pad.names.label+' connected.':'Xbox or PS5 controller? Connect it, then press any button.';$('padinfo').textContent=pad.on?pad.names.label+' connected and ready.':'No controller found yet. Connect one and press any button on it.'}
+function help(on){$('help').hidden=!on;(on?$('hback'):document.querySelector(G.paused?'#pause .go':'#menu .go')).focus({preventScroll:true})}
+for(const q of document.querySelectorAll('.helpb'))q.onclick=()=>help(true);$('hback').onclick=()=>help(false);addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('help').hidden){e.stopImmediatePropagation();help(false)}},true);
 function rumble(ms,p){if(!OPT.vib||silent||G.state==='menu')return;try{pad.gp?.vibrationActuator?.playEffect('dual-rumble',{duration:ms,strongMagnitude:p,weakMagnitude:p*.7})?.catch?.(()=>{})}catch(e){}}
 
 /* ---------- One game step ---------- */
@@ -528,14 +560,14 @@ function draw(dt){
   if(!$('hud').hidden){const c=$('clock'),x=G.ot?Math.floor(G.time):Math.ceil(G.time),s=(G.ot?'+':'')+Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
     if(c.textContent!==s)c.textContent=s;c.classList.toggle('low',G.ot||G.time<=10);$('s0').textContent=G.score[0];$('s1').textContent=G.score[1];
     $('bn').textContent=Math.round(me.boost);$('arc').style.strokeDashoffset=326.7*(1-me.boost/100)}
-  if(ac){const on=['count','play','goal','replay'].includes(G.state)&&!G.paused,n=ac.currentTime;eng.frequency.setTargetAtTime(48+me.v.length()*3.6,n,.06);engG.gain.setTargetAtTime(on?.09:0,n,.1);booG.gain.setTargetAtTime(on&&me.boosting?.3:0,n,.05);crowdG.gain.setTargetAtTime(.04+hype*.3,n,.2)}
+  if(ac){const on=['count','play','goal','replay'].includes(G.state)&&!G.paused,n=ac.currentTime;eng.frequency.setTargetAtTime(48+me.v.length()*3.6,n,.06);engG.gain.setTargetAtTime(on?.09:0,n,.1);tyreG.gain.setTargetAtTime(on&&me.ground&&me.slip>3.5?Math.min(.34,me.slip*.03):0,n,.05);booG.gain.setTargetAtTime(on&&me.boosting?.3:0,n,.05);crowdG.gain.setTargetAtTime(.04+hype*.3,n,.2)}
   if(quality)composer.render(dt);else renderer.render(scene,cam);
 }
 let last=0,acc=0,slowT=0,nF=0;
 function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;pollPad();
   if(dt<.2){slowT+=dt;if(++nF===120){if(slowT/120>1/38&&quality>0){quality--;resize()}slowT=nF=0}} // drop graphics quality on slow machines
   dt=Math.min(dt,.05);
-  if(!G.paused){slow=G.state==='goal'&&G.t>2.1&&!calm?.35:1;acc+=dt*slow;while(acc>=DT){acc-=DT;step()}stepParticles(dt*slow)}
+  if(!G.paused){slow=G.state==='goal'&&G.t>1.35&&!calm?.35:1;acc+=dt*slow;while(acc>=DT){acc-=DT;step()}stepParticles(dt*slow)}
   draw(G.paused?0:dt)}
 
 /* ---------- Menus ---------- */
@@ -546,6 +578,6 @@ const go=()=>{initAudio();document.activeElement?.blur();ball.m.visible=ball.sh.
 $('play').onclick=$('again').onclick=$('restart').onclick=go;$('resume').onclick=()=>{document.activeElement?.blur();pause(false)};
 $('quit').onclick=$('home').onclick=()=>{ball.m.visible=ball.sh.visible=ring.visible=true;menu()};
 $('exit').onclick=()=>{location.href='../../'};
-setDiff(G.diff);$('play').disabled=false;menu();requestAnimationFrame(t=>{last=t;frame(t)});
+setDiff(G.diff);$('play').disabled=false;menu();padText();setTouch(matchMedia('(hover:none) and (pointer:coarse)').matches);requestAnimationFrame(t=>{last=t;frame(t)});
 window.voltball={BOTS,parts:stepParticles,G,cars,ball,pads,K,pad,pollPad,step,start,draw,arena,THREE,test(on){silent=on;autoPlay=on},hold(on){G.paused=on}};
 </script></body></html>

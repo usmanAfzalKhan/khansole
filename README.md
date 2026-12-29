@@ -4,7 +4,7 @@ Free browser games by Usman Khan. No login, no download, no database.
 
 ## Games
 
-- **Voltball**: 3D rocket car football against a bot. Xbox controller, keyboard or touch. Built with Three.js.
+- **Voltball**: 3D rocket car football against a bot. Xbox or PS5 controller, keyboard or touch. Built with Three.js.
 
 ## Run it on your computer
 

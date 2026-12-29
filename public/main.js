@@ -1,4 +1,5 @@
 import { games } from './games.js';
+import { readPad } from './pad.js';
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
@@ -22,13 +23,18 @@ const keys = [...document.querySelectorAll('.k')], ls = $('#ls'), rs = $('#rs'),
 function choose(n, scroll) {
   pick = (n + cards.length) % cards.length;
   cards.forEach((c, i) => c.classList.toggle('picked', i === pick));
-  state.textContent = `Controller connected. Press A to play ${games[pick].title}.`;
+  state.textContent = `${names.label} connected. Press ${names.a} to play ${games[pick].title}.`;
   if (scroll) cards[pick].scrollIntoView({ block: 'center' });
+}
+let kind = '', names = { label: 'Controller', a: 'A' };
+function label(p) { // show the right button names on the drawing
+  kind = p.kind; names = p.names;
+  document.querySelectorAll('[data-t]').forEach(t => { t.textContent = names.sign?.[t.dataset.t] || names[t.dataset.t]; });
 }
 function poll() {
   requestAnimationFrame(poll);
-  let p = null;
-  try { p = [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || null; } catch {}
+  const p = readPad();
+  if (p && p.kind !== kind) label(p);
   if (!!p !== had) {
     had = !!p; prev = []; armed = false;
     if (had) choose(pick);
@@ -39,7 +45,7 @@ function poll() {
     }
   }
   if (!p) return;
-  const on = p.buttons.map(b => b.value > .35), hit = n => armed && on[n] && !prev[n];
+  const on = p.v.map(b => b > .35), hit = n => armed && on[n] && !prev[n];
   keys.forEach(k => k.classList.toggle('on', !!on[k.dataset.b]));
   ls.style.translate = `${p.axes[0] * 14}px ${p.axes[1] * 14}px`;
   rs.style.translate = `${p.axes[2] * 14}px ${p.axes[3] * 14}px`;
