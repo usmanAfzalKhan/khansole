@@ -12,7 +12,8 @@ export const controls = {
     ['rb', 'Hold a second gun in your left hand'],
     ['lb', 'Throw a grenade'],
     ['r3', 'Change grenade type'],
-    ['l3', 'Crouch'],
+    ['l3', 'Sprint'],
+    ['dd', 'Crouch'],
     ['menu', 'Pause'],
   ],
   keys: [
@@ -27,11 +28,12 @@ export const controls = {
     [[['Q', 'KeyQ']], 'Hold a second gun in your left hand'],
     [[['1', 'Digit1'], ['2', 'Digit2']], 'Swap weapon (or mouse wheel)'],
     [[['X', 'KeyX']], 'Change grenade type'],
+    [[['Shift', 'ShiftLeft']], 'Hold to sprint'],
     [[['C', 'KeyC']], 'Crouch'],
     [[['Esc', 'Escape']], 'Pause'],
   ],
   touch: [
-    ['Left thumb', 'Move'],
+    ['Left thumb', 'Move. Push far up to sprint'],
     ['Right thumb', 'Drag to look around'],
     ['Fire', 'Shoot. Drag it to aim while you shoot'],
     ['Jump', 'Jump'],
