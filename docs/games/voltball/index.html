@@ -26,7 +26,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #rep::before,#rep::after{content:'';position:absolute;left:0;right:0;height:13vh;background:#000}#rep::before{top:0}#rep::after{bottom:0}
 #rep b{position:absolute;z-index:1;top:0;height:13vh;left:28px;display:flex;align-items:center;font:italic 800 clamp(34px,6.5vh,60px) 'Saira Condensed',sans-serif;color:#ffd21f}
 #rep span{position:absolute;z-index:1;bottom:0;height:13vh;right:28px;display:flex;align-items:center;font-size:22px;font-weight:700}
-#help .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px 44px;max-width:1000px}#help h3{font-size:24px;margin:0 0 8px}#help p{max-width:62ch}#help{background:#04131af5}
+#help .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:26px 40px;max-width:1300px}#help{justify-content:safe center}#help h3{font-size:24px;margin:0 0 8px}#help p{max-width:62ch}#help{background:#04131af5}
 #toast{position:absolute;top:84px;left:0;right:0;text-align:center;font-weight:700;font-size:26px;text-shadow:0 2px 10px #000}
 .opts button{background:none;padding:0 14px 0 0;font-size:18px;font-weight:500;text-decoration:underline;text-underline-offset:5px}.opts button:hover{background:none;color:#ffd21f}
 .xbi{display:none}.pad .xbi{display:inline-block}
@@ -81,10 +81,11 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
   <dl class="keys kb"><dt>W A S D / arrows</dt><dd>Drive and steer</dd><dt>Shift / left click</dt><dd>Boost</dd><dt>Space</dt><dd>Jump. Press again in the air to flip</dd><dt>Q</dt><dd>Hold while turning to drift</dd></dl>
 </section>
 <section class="screen" id="pause" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="restart">Restart</button><button id="quit">Main menu</button></div><div class="row opts"><button class="helpb">Controls and controller help</button><button data-o="snd"></button><button data-o="cam"></button><button data-o="vib" class="xbi"></button></div></section>
-<section class="screen" id="help" hidden><h2>Controls</h2><p id="padinfo"></p><div class="cols"><div><h3>Controller</h3><dl class="keys" id="hpad"></dl></div><div><h3>Keyboard</h3><dl class="keys"><dt>W A S D</dt><dd>Drive and steer</dd><dt>Shift</dt><dd>Boost</dd><dt>Space</dt><dd>Jump, twice to flip</dd><dt>Q</dt><dd>Hold while turning to drift</dd><dt>C</dt><dd>Ball camera</dd><dt>Esc</dt><dd>Pause</dd></dl></div><div><h3>Connect a controller</h3><p>USB: plug it in and press any button.</p><p>Bluetooth: hold the pairing buttons until the light flashes, then add it in Windows Settings, Bluetooth. Xbox: the small button on top. PS5: Create and the PS button together.</p><p>Nothing happens? Click the game once, press a button, and close Steam if it is open.</p></div></div><div class="row"><button class="go" id="hback">Back</button></div></section>
+<section class="screen" id="help" hidden><h2>Controls</h2><p id="padinfo"></p><div class="cols"><div><h3>Controller</h3><dl class="keys" id="hpad"></dl></div><div><h3>Keyboard</h3><dl class="keys" id="hkey"></dl></div><div><h3>Phone</h3><dl class="keys" id="htouch"></dl></div><div><h3>Connect a controller</h3><p>USB: plug it in and press any button.</p><p>Bluetooth: hold the pairing buttons until the light flashes, then add it in Windows Settings, Bluetooth. Xbox: the small button on top. PS5: Create and the PS button together.</p><p>Nothing happens? Click the game once, press a button, and close Steam if it is open.</p></div></div><div class="row"><button class="go" id="hback">Back</button></div></section>
 <section class="screen" id="over" hidden><h2 id="result"></h2><table id="stats"></table><div class="row"><button class="go" id="again">Play again</button><button id="home">Main menu</button></div></section>
 <script type="module">
 import {readPad,NAMES} from '../../pad.js';
+import {controls} from './controls.js';
 const $=id=>document.getElementById(id);
 let THREE,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment;
 try{
@@ -499,8 +500,9 @@ function pollPad(){const g=readPad();
   pad.x=Math.sign(nx)*Math.abs(dead(nx))**1.35;pad.rx=dead(g.axes[2]||0);pad.ry=dead(g.axes[3]||0);if(Math.hypot(pad.rx,pad.ry)<.35)pad.rx=pad.ry=0;pad.y=dead(ny);const tr=g.v[7]-g.v[6];if(touchy&&b.some(Boolean))setTouch(false);pad.gas=Math.abs(tr)<.08?0:tr;
   pad.jump=b[0]&&!pad.lock;pad.boost=(b[1]||b[5])&&!pad.lock;pad.drift=b[2]||b[4];pad.prev=b}
 const both=k=>pad.on?pad.names[k]:`${NAMES.xbox[k]} / ${NAMES.ps[k]}`;
-function padText(){const rows=[[both('rt'),'Drive'],[both('lt'),'Brake and reverse'],['Left stick','Steer, and tilt in the air'],[both('a'),'Jump, twice to flip'],[both('b'),'Boost'],[both('x'),'Hold while turning to drift'],[both('y'),'Ball camera'],['Right stick','Look around'],[pad.on?pad.names.menu:'Menu / Options','Pause']],html=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
-  $('hpad').innerHTML=html;$('mpad').innerHTML=rows.slice(0,6).map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+const dl=rows=>rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+function padText(){const rows=controls.pad.map(([b,t])=>[b==='ls'?'Left stick':b==='rs'?'Right stick':b==='menu'?(pad.on?pad.names.menu:'Menu / Options'):both(b),t]),html=dl(rows);
+  $('hpad').innerHTML=html;$('mpad').innerHTML=dl(rows.slice(0,6));$('hkey').innerHTML=dl(controls.keys.map(([k,t])=>[k.map(q=>q[0]).join(' '),t]));$('htouch').innerHTML=dl(controls.touch);
   $('hintpad').textContent=`${pad.names.y} ball camera   ${pad.names.menu} pause`;$('tip').textContent=pad.on?pad.names.label+' connected.':'Xbox or PS5 controller? Connect it, then press any button.';$('padinfo').textContent=pad.on?pad.names.label+' connected and ready.':'No controller found yet. Connect one and press any button on it.'}
 function help(on){$('help').hidden=!on;(on?$('hback'):document.querySelector(G.paused?'#pause .go':'#menu .go')).focus({preventScroll:true})}
 for(const q of document.querySelectorAll('.helpb'))q.onclick=()=>help(true);$('hback').onclick=()=>help(false);addEventListener('keydown',e=>{if(e.code==='Escape'&&!$('help').hidden){e.stopImmediatePropagation();help(false)}},true);

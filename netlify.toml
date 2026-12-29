@@ -1,9 +1,10 @@
-# Plain files: nothing to build, no server, no database.
+# The site lives on GitHub Pages now. This only sends people with the old Netlify link to the new one.
 [build]
-  command = "echo 'Static site, nothing to build'"
-  publish = "public"
+  command = "echo 'Nothing to build'"
+  publish = "docs"
 
-[[headers]]
-  for = "/vendor/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"
+[[redirects]]
+  from = "/*"
+  to = "https://usmanafzalkhan.github.io/khansole/:splat"
+  status = 301
+  force = true

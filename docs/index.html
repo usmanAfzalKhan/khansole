@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Khansole: free browser games by Usman Khan</title>
+<meta name="description" content="Free games you can play right in your browser. No login, no download. Made by Usman Khan.">
+<meta name="theme-color" content="#0a0f12">
+<meta property="og:title" content="Khansole: free browser games">
+<meta property="og:description" content="Press play. No login, no download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://usmanafzalkhan.github.io/khansole/">
+<meta property="og:image" content="https://usmanafzalkhan.github.io/khansole/media/voltball.webp">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/saira.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#games">Skip to the games</a>
+<header>
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="36" height="36">Khansole</a>
+  <nav aria-label="Main"><a href="#games">Games</a><a href="#controls">Controls</a></nav>
+</header>
+<main>
+  <section id="games">
+    <div class="intro"><h1>Free games in your browser</h1><p>No login. No download. Just press play.</p></div>
+    <div id="list"><noscript><p><a href="games/voltball/">Play Voltball</a></p></noscript></div>
+  </section>
+  <section id="controls">
+    <div class="bar">
+      <p id="padstate" role="status">Connect an Xbox or PS5 controller and press any button.</p>
+      <div class="tabs" role="group" aria-label="Show controls for">
+        <button data-d="xbox">Xbox</button><button data-d="ps">PS5</button><button data-d="keys">Keyboard</button><button data-d="touch">Phone</button>
+      </div>
+    </div>
+    <div id="blocks"></div>
+  </section>
+  <section id="connect">
+    <h2>Connect a controller</h2>
+    <div class="ways">
+      <div><h3>With a cable</h3><p>Plug it into your computer, open a game, and press any button.</p></div>
+      <div><h3>Xbox, wireless</h3><p>Hold the small button on top until the Xbox logo flashes fast. Then add it in your computer's Bluetooth settings.</p></div>
+      <div><h3>PS5, wireless</h3><p>Hold Create and the PS button until the light flashes. Then add it in your computer's Bluetooth settings.</p></div>
+      <div><h3>Not working?</h3><p>Click the page once and press a button. If Steam is open, close it, because it can take over the controller.</p></div>
+    </div>
+  </section>
+</main>
+<footer><p>Made by Usman Khan</p><a href="https://github.com/usmanAfzalKhan">GitHub</a></footer>
+<template id="pad">
+  <svg class="pad" viewBox="0 0 640 430" role="img" aria-label="Drawing of a controller. Buttons light up when you press them.">
+    <rect class="k" data-b="lt" x="112" y="6" width="112" height="52" rx="22"/><text x="168" y="41" data-t="lt">LT</text>
+    <rect class="k" data-b="rt" x="416" y="6" width="112" height="52" rx="22"/><text x="472" y="41" data-t="rt">RT</text>
+    <path class="body" d="M150 72h340c64 0 96 46 114 118l30 128c16 70-10 108-54 108-40 0-60-30-88-66-16-20-32-28-58-28H206c-26 0-42 8-58 28-28 36-48 66-88 66-44 0-70-38-54-108l30-128C54 118 86 72 150 72Z"/>
+    <circle class="well" cx="160" cy="172" r="54"/><circle class="k" data-b="ls" cx="160" cy="172" r="36"/>
+    <circle class="well" cx="400" cy="266" r="54"/><circle class="k" data-b="rs" cx="400" cy="266" r="36"/>
+    <path class="well" d="M223 212h34v38h38v34h-38v38h-34v-38h-38v-34h38z"/>
+    <circle class="k" data-b="y" cx="488" cy="122" r="25"/><text x="488" y="131" data-t="y">Y</text>
+    <circle class="k" data-b="x" cx="438" cy="172" r="25"/><text x="438" y="181" data-t="x">X</text>
+    <circle class="k" data-b="b" cx="538" cy="172" r="25"/><text x="538" y="181" data-t="b">B</text>
+    <circle class="k" data-b="a" cx="488" cy="222" r="25"/><text x="488" y="231" data-t="a">A</text>
+    <rect class="well" x="268" y="150" width="34" height="22" rx="11"/><rect class="k" data-b="menu" x="338" y="150" width="34" height="22" rx="11"/>
+  </svg>
+</template>
+<script type="module" src="main.js"></script>
+</body>
+</html>
