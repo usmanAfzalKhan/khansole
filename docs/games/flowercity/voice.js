@@ -1,0 +1,5 @@
+// Words only: every line is written on screen, nothing is spoken. This file keeps the reading time and the swearing switch.
+const opt = { clean: false, vol: .7 };
+const DIRTY = [[/bhen ?chod\w*/gi, 'yaar'], [/ma+dar ?chod\w*/gi, 'yaar'], [/mother ?fuck\w*/gi, 'clown'], [/\bfuck(ing|in)\b/gi, 'freaking'], [/\bfuck(ed)\b/gi, 'messed'], [/\bfuck(er|ers)\b/gi, 'clown'], [/\bfuck\b/gi, 'heck'], [/bullshit/gi, 'nonsense'], [/\bshit(ty)?\b/gi, 'crap'], [/chutiy\w*/gi, 'clown'], [/gaand\w*/gi, 'butt'], [/\bass(hole)?\b/gi, 'butt'], [/\bbitch(es)?\b/gi, 'fool'], [/pudd[ia]\b/gi, 'clown'], [/teri maa ki\w*/gi, 'oh man'], [/\bdick(head)?\b/gi, 'clown'], [/\bballs\b/gi, 'nerve'], [/\bkutt?[ea]\b/gi, 'dog']];
+const clean = s => { s = s.replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, a, b) => opt.girl ? b : a); return opt.clean ? DIRTY.reduce((t, [a, b]) => t.replace(a, b), s) : s; };
+export const voice = { opt, clean, on: false, busy: false, secs: s => Math.max(1.8, s.length / 15 + .6), speak() { }, hush() { } };

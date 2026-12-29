@@ -1,0 +1,58 @@
+// The shape of the land. Everything in the game thinks in "metres above the ground here"; this file knows how high the ground is.
+// Heights come from the City of Brampton's half metre contour lines, stored every 8 m as centimetres.
+import * as THREE from 'three';
+const { floor, min, max, hypot, abs, sin, cos, PI } = Math;
+const X0 = -2840, Z0 = -2560, C = 8, NX = 568, NZ = 624; let D = new Float32Array(NX * NZ);
+export const UC = { value: 0 }, tex = { value: null };
+export async function loadHill(url) { const a = new Int16Array(await (await fetch(url)).arrayBuffer()); for (let i = 0; i < D.length; i++) D[i] = a[i] / 100; const h = new Uint16Array(D.length); for (let i = 0; i < D.length; i++) h[i] = THREE.DataUtils.toHalfFloat(D[i]); const t = new THREE.DataTexture(h, NX, NZ, THREE.RedFormat, THREE.HalfFloatType); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; tex.value = t; }
+// bare ground
+export function H(x, z) { const u = min(max((x - X0) / C, 0), NX - 1.001), v = min(max((z - Z0) / C, 0), NZ - 1.001), i = floor(u), j = floor(v), a = u - i, b = v - j, k = j * NX + i; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + NX] * (1 - a) + D[k + NX + 1] * a) * b; }
+export const decks = [], bumps = [];
+export function setDecks(br, bu) {
+  decks.length = bumps.length = 0; for (const [k, ax, az, bx, bz, w, ya, yb] of br) { const l = hypot(bx - ax, bz - az); decks.push({ k, ax, az, bx, bz, w, ya, yb, l, ux: (bx - ax) / l, uz: (bz - az) / l, x: (ax + bx) / 2, z: (az + bz) / 2, r: hypot(l, w) / 2 + 2 }); }
+  for (const d of decks) if (d.k === 1 || d.k === 2) { d.ya = H(d.ax, d.az); d.yb = H(d.bx, d.bz); }
+  for (const [t, x, z, a, l] of bu) bumps.push({ t, x, z, a, s: sin(a), c: cos(a), h: t ? .1 : .085, l: t ? 2.6 : .75 });
+}
+const lv = (d, f) => { const t = min(max(f / d.l, 0), 1); return d.ya + (d.yb - d.ya) * t + (d.k === 2 ? .16 + sin(t * PI) * .22 * min(1, d.l / 14) : 0); };
+export const deckY = (d, x, z) => lv(d, (x - d.ax) * d.ux + (z - d.az) * d.uz);
+// what you stand on: the ground, or a bridge if you came onto it from its end. o remembers which.
+let lids = null, cells = null; export const setTrack = c => { cells = c; };
+// grass verges on top of the walls beside the dipped road
+export function setLids(L) { if (!L || !L[0]?.length) return; const d = decks.find(d => d.k === 1), a = L[0][0], b = L[0].at(-1), l = hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; lids = { x: d.x, z: d.z, ux, uz, l, L: L.map(q => ({ q, o: (q[0][0] - d.x) * -uz + (q[0][1] - d.z) * ux, s: (q[0][0] - d.x) * ux + (q[0][1] - d.z) * uz })) }; }
+function lid(x, z) { const dx = x - lids.x, dz = z - lids.z; if (abs(dx) > 125 || abs(dz) > 125) return -1e9; const s = dx * lids.ux + dz * lids.uz, o = dx * -lids.uz + dz * lids.ux; for (const k of lids.L) { const e = (o - k.o) * (k.o < 0 ? -1 : 1), t = (s - k.s) / 5; if (e < .05 || e > 14 || t < 0 || t >= k.q.length - 1) continue; const i = floor(t), y = k.q[i][3] + (k.q[i + 1][3] - k.q[i][3]) * (t - i); return y; } return -1e9; }
+export function S(x, z, o) {
+  let g = H(x, z); if (lids) g = max(g, lid(x, z)); if (cells?.has(floor(x / 1.5) * 9001 + floor(z / 1.5))) g += .28; if (o) { if (o.gx !== undefined && abs(o.gx - x) + abs(o.gz - z) > 14) { o.gy = undefined; o.low = false; } o.gx = x; o.gz = z; }
+  for (const d of decks) { if (d.k === 3 || abs(x - d.x) > d.r || abs(z - d.z) > d.r) continue; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz, s = (x - d.ax) * -d.uz + (z - d.az) * d.ux; if (f < 0 || f > d.l || abs(s) > d.w / 2) continue; const y = lv(d, f) + (d.k === 1 ? .28 : 0); if (y - g < .3) { if (o) { o.low = false; o.gy = max(y, g); } return max(y, g); } const from = o ? o.gy ?? (d.k === 1 ? g : y) : d.k === 1 ? g : y; if (o?.low || y - from > 2.2) { if (o) { o.low = true; o.gy = g; } return g; } if (o) o.gy = y; return y; }
+  if (o) { o.low = false; o.gy = g; } return g;
+}
+export function bump(x, z) { for (const b of bumps) { const dx = x - b.x, dz = z - b.z; if (abs(dx) > 9 || abs(dz) > 9) continue; const f = abs(dx * b.s + dz * b.c), q = abs(dx * b.c - dz * b.s); if (q > 4.4 || f > b.l) continue; return b.t ? b.h * min(1, (b.l - f) / 1.1) : b.h * (1 - (f / b.l) ** 2); } return 0; }
+export const rel = (x, z, o) => S(x, z, o) - UC.value;
+// how high the rails are; the track crosses a dipped road on its own bridge
+export function railY(x, z) {  for (const d of decks) if (d.k === 1 && abs(x - d.x) < d.r && abs(z - d.z) < d.r) { const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; if (f > 0 && f < d.l) return lv(d, f); } return H(x, z); }
+
+const GL = `uniform sampler2D tHill;uniform float uHill;float hillAt(vec3 p){return p.y<-20.?0.:texture2D(tHill,(p.xz-vec2(${(X0 - C / 2).toFixed(1)},${(Z0 - C / 2).toFixed(1)}))/vec2(${(NX * C).toFixed(1)},${(NZ * C).toFixed(1)})).r-uHill;}\n`;
+const done = new WeakSet();
+// mode 'land' adds the ground height at every corner; 'abs' is for things whose own height already counts from sea level
+export function hillify(m, mode = 'land') {
+  if (!m || done.has(m)) return m; done.add(m); const old = m.onBeforeCompile, key = m.customProgramCacheKey.call(m), add = mode === 'abs' ? 'if(W.y>-20.||W.y<-90.)W.y-=uHill;' : 'W.y+=hillAt(W.xyz);';
+  m.onBeforeCompile = (s, r) => {
+    old?.call(m, s, r); s.uniforms.tHill = tex; s.uniforms.uHill = UC; let v = s.vertexShader;
+    if (m.isShaderMaterial) v = GL + v.replace('w=p.xyz;', 'p.y+=hillAt(p.xyz);w=p.xyz;');
+    else {
+      v = v.replace('#include <common>', '#include <common>\n' + GL).replace('#include <project_vertex>', `vec4 mvPosition=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nmvPosition=instanceMatrix*mvPosition;\n#endif\n{vec4 W=modelMatrix*mvPosition;${add}mvPosition=viewMatrix*W;}gl_Position=projectionMatrix*mvPosition;`)
+        .replace('#include <worldpos_vertex>', `#if defined(USE_ENVMAP)||defined(DISTANCE)||defined(USE_SHADOWMAP)||defined(USE_TRANSMISSION)||NUM_SPOT_LIGHT_COORDS>0\nvec4 worldPosition=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nworldPosition=instanceMatrix*worldPosition;\n#endif\n{vec4 W=modelMatrix*worldPosition;${add}worldPosition=W;}\n#endif`);
+      if (m.userData.slope) v = v.replace('#include <defaultnormal_vertex>', 'objectNormal=normalize(vec3(hillAt((modelMatrix*vec4(position,1.)).xyz-vec3(6.,0.,0.))-hillAt((modelMatrix*vec4(position,1.)).xyz+vec3(6.,0.,0.)),12.,hillAt((modelMatrix*vec4(position,1.)).xyz-vec3(0.,0.,6.))-hillAt((modelMatrix*vec4(position,1.)).xyz+vec3(0.,0.,6.))));\n#include <defaultnormal_vertex>');
+    } s.vertexShader = v;
+  };
+  m.customProgramCacheKey = () => key + '|' + mode; m.needsUpdate = true; return m;
+}
+export const landDepth = hillify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), absDepth = hillify(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), 'abs');
+export function hillScene(scene, skip = []) { scene.traverse(o => { if (!o.material || skip.includes(o)) return; const abs1 = o.userData.abs; for (const m of [].concat(o.material)) hillify(m, abs1 ? 'abs' : 'land'); if (o.customDepthMaterial) hillify(o.customDepthMaterial, abs1 ? 'abs' : 'land'); else if (o.castShadow) o.customDepthMaterial = abs1 ? absDepth : landDepth; }); }
+// an invisible copy of the land that hides whatever is behind a hill
+export function landMask(scene) { const n = 150, g = new THREE.PlaneGeometry(n * C, n * C, n, n).rotateX(-PI / 2), m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#4f5a2c', polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 })); m.material.userData.slope = true; m.receiveShadow = true; m.position.y = -.4; m.frustumCulled = false; m.renderOrder = -40; scene.add(m); return (x, z) => { m.position.x = X0 + Math.round((x - X0) / C) * C + (n % 2 ? C / 2 : 0); m.position.z = Z0 + Math.round((z - Z0) / C) * C + (n % 2 ? C / 2 : 0); }; }
+// cut big ground pieces until they follow the land; neighbours always agree on where a shared edge is cut
+export function drape(p, c) {
+  const P = [], K = []; const bad = (ax, az, bx, bz) => { const l = hypot(ax - bx, az - bz); if (l < 2.4) return 0; const mx = (ax + bx) / 2, mz = (az + bz) / 2; if (l > 70 && mx > X0 - 80 && mx < X0 + NX * C + 80 && mz > Z0 - 80 && mz < Z0 + NZ * C + 80) return l; let e = abs(H(mx, mz) - (H(ax, az) + H(bx, bz)) / 2); if (l > 9) { e = max(e, abs(H(ax * .75 + bx * .25, az * .75 + bz * .25) - (H(ax, az) * .75 + H(bx, bz) * .25)), abs(H(ax * .25 + bx * .75, az * .25 + bz * .75) - (H(ax, az) * .25 + H(bx, bz) * .75))); } return e > (l < 6 ? .12 : .07) ? l : 0; };
+  const cut = (ax, az, bx, bz, cx, cz, q, n) => { const u = n > 34 ? 0 : bad(ax, az, bx, bz), v = n > 34 ? 0 : bad(bx, bz, cx, cz), w = n > 34 ? 0 : bad(cx, cz, ax, az), m0 = max(u, v, w), gx = (ax + bx + cx) / 3, gz = (az + bz + cz) / 3, far = !m0 && n < 32 && abs(H(gx, gz) - (H(ax, az) + H(bx, bz) + H(cx, cz)) / 3) > .16, m = far ? max(hypot(ax - bx, az - bz), hypot(bx - cx, bz - cz), hypot(cx - ax, cz - az)) : m0; if (!m) { P.push(ax, 0, az, bx, 0, bz, cx, 0, cz); for (let i = 0; i < 12; i++) K.push(c[q + i]); return; } if (m === (far ? hypot(ax - bx, az - bz) : u)) { const x = (ax + bx) / 2, z = (az + bz) / 2; cut(ax, az, x, z, cx, cz, q, n + 1); cut(x, z, bx, bz, cx, cz, q, n + 1); } else if (m === (far ? hypot(bx - cx, bz - cz) : v)) { const x = (bx + cx) / 2, z = (bz + cz) / 2; cut(ax, az, bx, bz, x, z, q, n + 1); cut(ax, az, x, z, cx, cz, q, n + 1); } else { const x = (cx + ax) / 2, z = (cz + az) / 2; cut(ax, az, bx, bz, x, z, q, n + 1); cut(x, z, bx, bz, cx, cz, q, n + 1); } };
+  for (let i = 0; i < p.length; i += 9) cut(p[i], p[i + 2], p[i + 3], p[i + 5], p[i + 6], p[i + 8], i / 3 * 4, 0); return [P, K];
+}
