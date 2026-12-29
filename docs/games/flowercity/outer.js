@@ -8,6 +8,8 @@ const waterM = (U => { let m; return U2 => m ||= hillify(new THREE.MeshBasicMate
 // keep the part of a shape inside a box
 function clip(g, x0, z0, x1, z1) { for (const [k, lo, s] of [[0, x0, 1], [0, x1, -1], [1, z0, 1], [1, z1, -1]]) { const o = []; for (let i = 0; i < g.length; i++) { const a = g[i], b = g[(i + 1) % g.length], da = (a[k] - lo) * s, db = (b[k] - lo) * s; if (da >= 0) o.push(a); if (da >= 0 !== db >= 0) { const u = da / (da - db); o.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } } g = o; if (g.length < 3) return null; } return g; }
 
+// with swearing off, the cannabis, vape and tobacco shops are left out
+const RUDE = /^(cannabis|e-cigarette|tobacco)$/; export const rules = { clean: false };
 export function makeOuter(o) {
   const { index: I, scene, U, Flat, Grid, dec, pip, mid, area, obb, segDist, along, hash, rng, piece, merge, pack, roads, edges, nodes, node, key, roadG, bG, segs, posts, walkG, walks, areas, blds, chunks, chunkAt, treeG, shrubG, lampG, parkG, parked, tiles, gmat, paint, pmat, ponds, shopsAt, offRoad, inBld, inArea, nearRoad } = o, K = o.C, T = I.t, [X0, Z0, X1, Z1] = I.rect;
   const col = (h, k) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, k]; }, GRAVEL = col('#94866f', 6), RUNWAY = col('#5c5a57', 2), BANK = col('#6d6a45', 1), MUD = col('#566c33', 1), STEEL = col('#5b5552', 4);
@@ -66,7 +68,7 @@ export function makeOuter(o) {
     for (const l of lampy) { l.T = t; lampG.add(l[0], l[1], l[0], l[1], l); posts.add(l[0], l[1], l[0], l[1], l.post = { x: l[0], z: l[1], r: .14, l, T: t }); }
     n = 0; for (const s of TR) { s.T = t; treeG.add(s[0], s[1], s[0], s[1], s); posts.add(s[0], s[1], s[0], s[1], { x: s[0], z: s[1], r: .28 * s[3], T: t }); if (++n % 400 === 0) yield; } for (const s of SH) { s.T = t; shrubG.add(s[0], s[1], s[0], s[1], s); } yield;
     // shop signs on the wall that faces the street or the car park
-    const G = new Map(), out = []; for (const s of D.s) { let b = inBld(s[2], s[3]); if (!b) { let d = 16; bG.near(s[2], s[3], 16, q => { q.p.forEach((a, k) => { const e = segDist(s[2], s[3], a, q.p[(k + 1) % q.p.length])[0]; if (e < d) { d = e; b = q; } }); }); } if (b && b.k > 2 && b.T === t) put(G, b, s); }
+    const G = new Map(), out = []; for (const s of D.s) { if (rules.clean && RUDE.test(s[1])) continue; let b = inBld(s[2], s[3]); if (!b) { let d = 16; bG.near(s[2], s[3], 16, q => { q.p.forEach((a, k) => { const e = segDist(s[2], s[3], a, q.p[(k + 1) % q.p.length])[0]; if (e < d) { d = e; b = q; } }); }); } if (b && b.k > 2 && b.T === t) put(G, b, s); }
     for (const [b, l] of G) { const on = new Map(); for (const s of l) { let best = null, bs = 1e9; b.p.forEach((a, k) => { const q = b.p[(k + 1) % b.p.length], L = hypot(q[0] - a[0], q[1] - a[1]); if (L < 4) return; const nx = (q[1] - a[1]) / L, nz = -(q[0] - a[0]) / L, e = segDist(s[2], s[3], a, q), x = e[1] + nx * 9, z = e[2] + nz * 9; let c = e[0] - min(L, 30) * .5; if (inBld(x, z)) c += 60; const r = nearRoad(x, z, 26, r => r.c < 7); if (!inArea(x, z, q => q.k === 6)) c += r ? 5 : 26; if (c < bs) { bs = c; best = { k, a, q, L, nx, nz, u: e[3] * L }; } }); if (best) { const w = on.get(best.k) || { ...best, l: [] }; w.l.push([best.u, s]); on.set(best.k, w); } }
       for (const w of on.values()) { w.l.sort((a, b) => a[0] - b[0]); const m = w.l.length, room = w.L / m, sz = min(room * .86, /supermarket|department_store|doityourself|wholesale/.test(w.l[0][1][1]) ? 15 : 8.5); w.l.forEach(([u, s], k) => { const v = m > 1 ? room * (k + .5) : min(max(u, sz / 2 + .4), max(w.L - sz / 2 - .4, w.L / 2)), ux = (w.q[0] - w.a[0]) / w.L, uz = (w.q[1] - w.a[1]) / w.L; out.push([s[0], s[1], w.a[0] + ux * v, w.a[1] + uz * v, atan2(w.nx, w.nz), max(sz, 2.4)]); }); } } yield;
     for (const s of out) { s.T = t; shopsAt.add(s[2] - 1, s[3] - 1, s[2] + 1, s[3] + 1, s); const q = { name: s[0], type: s[1], x: s[2] + sin(s[4]) * 1.6, z: s[3] + cos(s[4]) * 1.6, a: s[4], T: t }; t.shops.push(q); }
@@ -98,6 +100,8 @@ export function makeOuter(o) {
   const first = streets(); let tick = 0;
   return { rect: RECT, live, water: I.water.map(([w, e]) => [w, dec(e)]), rail: I.rail.map(dec), get ready() { return ready; }, get busy() { return !!job || [...live.values()].some(t => !t.done); }, shops,
     here: (x, z) => { if (pip(x, z, o.d.quad)) return true; const t = live.get(tk(x, z)); return !!t && t.done; },
+    // swearing switched on or off: plant the blocks with those shops again (never the one you stand on)
+    redo(x, z) { for (const t of [...live.values()]) if (t.done && away(t.k, x, z) > 260 && t.data?.s.some(s => RUDE.test(s[1]))) clear(t); tick = 0; },
     allShops: () => [...live.values()].flatMap(t => t.done ? t.shops : []),
     // a little work every frame; more when you are about to drive into land that is not there yet
     step(x, z, ms = 0) { const t0 = performance.now(); if (!ready) { while (performance.now() - t0 < max(3, ms)) if (first.next().done) return true; return false; }
