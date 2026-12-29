@@ -1,68 +1,54 @@
 import { games } from './games.js';
-const $ = (s, r = document) => r.querySelector(s);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
-// Newest game fills the top of the page
-const top = games[0], url = g => `games/${g.slug}/`;
-$('#still').src = top.cover;
-$('#heroline').textContent = `No login and no download. Newest game: ${top.title}. ${top.line}`;
-$('#heroplay').textContent = `Play ${top.title}`;
-$('#heroplay').href = url(top);
-if (top.clip && !calm && !navigator.connection?.saveData) {
-  const v = el('video', { src: top.clip, poster: top.cover, muted: true, loop: true, autoplay: true, playsInline: true });
-  v.setAttribute('aria-hidden', 'true');
-  v.addEventListener('playing', () => $('#still').remove(), { once: true });
-  $('#still').after(v);
-  v.play().catch(() => {});
-  new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => {}) : v.pause()).observe(v);
-}
-
-// The catalogue. An odd number of games gives the newest one the full width.
-$('#list').replaceChildren(...games.map((g, i) => {
-  const wide = i === 0 && games.length % 2 === 1;
-  const pic = el('a', { className: 'pic in', href: url(g), tabIndex: -1 }, el('img', { src: g.shot || g.cover, alt: g.alt, loading: 'lazy', width: 1600, height: 900 }));
+// The catalogue: one small picture per game, loaded only when you scroll near it
+document.body.classList.toggle('solo', games.length === 1);
+const cards = games.map((g, i) => {
+  const href = `games/${g.slug}/`;
+  const pic = el('a', { className: 'pic', href, tabIndex: -1 }, el('img', { loading: i < 3 ? 'eager' : 'lazy', decoding: 'async', src: g.cover, alt: g.alt, width: 960, height: 540 }));
   pic.setAttribute('aria-hidden', 'true');
-  const text = el('div', { className: 'in' },
-    el('h3', {}, el('a', { href: url(g), textContent: g.title })),
-    el('p', { textContent: g.about }),
-    el('ul', {}, ...g.facts.map(f => el('li', { textContent: f }))),
-    el('a', { className: 'play', href: url(g), textContent: `Play ${g.title}` }));
-  text.style.setProperty('--i', 1);
-  const card = el('article', { className: wide ? 'game wide' : 'game' }, pic, text);
-  if (wide && g.strip) card.append(el('div', { className: 'strip' }, ...g.strip.map((src, n) => {
-    const im = el('img', { src, alt: '', loading: 'lazy', width: 960, height: 540, className: 'in' });
-    im.style.setProperty('--i', n);
-    return im;
-  })));
-  return card;
-}));
+  return el('article', { className: 'game' }, pic,
+    el('h3', { textContent: g.title }),
+    el('p', { textContent: g.line }),
+    el('p', { className: 'facts', textContent: g.facts }),
+    el('a', { className: 'play', href, textContent: `Play ${g.title}` }));
+});
+$('#list').replaceChildren(...cards);
 
-// Entrances
-const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
-document.querySelectorAll('.in').forEach(n => seen.observe(n));
-
-// Controller: lights up the drawing, scrolls the page, and A presses the game's Play button
-let had = false, prev = [], armed = false;
+// Controller: lights up the drawing. D-pad left/right picks a game, A plays it, stick or up/down scrolls.
+let had = false, prev = [], armed = false, pick = 0;
 const keys = [...document.querySelectorAll('.k')], ls = $('#ls'), rs = $('#rs'), state = $('#padstate');
+function choose(n, scroll) {
+  pick = (n + cards.length) % cards.length;
+  cards.forEach((c, i) => c.classList.toggle('picked', i === pick));
+  state.textContent = `Controller connected. Press A to play ${games[pick].title}.`;
+  if (scroll) cards[pick].scrollIntoView({ block: 'center' });
+}
 function poll() {
   requestAnimationFrame(poll);
   let p = null;
   try { p = [...navigator.getGamepads()].find(g => g && g.connected && g.mapping === 'standard') || null; } catch {}
   if (!!p !== had) {
     had = !!p; prev = []; armed = false;
-    state.textContent = had ? 'Controller connected. Press A to play.' : 'No controller found yet.';
-    if (!had) { keys.forEach(k => k.classList.remove('on')); ls.style.translate = rs.style.translate = ''; }
+    if (had) choose(pick);
+    else {
+      state.textContent = 'No controller found yet.';
+      [...keys, ...cards].forEach(k => k.classList.remove('on', 'picked'));
+      ls.style.translate = rs.style.translate = '';
+    }
   }
   if (!p) return;
-  const on = p.buttons.map(b => b.value > .35);
+  const on = p.buttons.map(b => b.value > .35), hit = n => armed && on[n] && !prev[n];
   keys.forEach(k => k.classList.toggle('on', !!on[k.dataset.b]));
   ls.style.translate = `${p.axes[0] * 14}px ${p.axes[1] * 14}px`;
   rs.style.translate = `${p.axes[2] * 14}px ${p.axes[3] * 14}px`;
   const sy = Math.abs(p.axes[1]) > .3 ? p.axes[1] : (on[13] ? 1 : on[12] ? -1 : 0);
   if (sy) scrollBy({ top: sy * 16, behavior: 'instant' });
-  if (armed && on[0] && !prev[0]) location.href = $('#heroplay').href;
-  if (!on[0]) armed = true; // the press that wakes the controller should not start a game
+  if (hit(15)) choose(pick + 1, true);
+  if (hit(14)) choose(pick - 1, true);
+  if (hit(0)) location.href = `games/${games[pick].slug}/`;
+  if (!on.some(Boolean)) armed = true; // the press that wakes the controller should not start a game
   prev = on;
 }
 poll();

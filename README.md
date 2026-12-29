@@ -17,7 +17,7 @@ Then open http://localhost:8000
 ## Add a game
 
 1. Put the game in `public/games/<name>/index.html`.
-2. Put a 1600x900 picture (and a short clip if you have one) in `public/media/`.
+2. Put one small picture in `public/media/` (960x540 `.webp`, under 100 KB).
 3. Add it to the top of the list in `public/games.js`. The home page updates itself.
 
 ## Hosting

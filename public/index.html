@@ -5,43 +5,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Khansole: free browser games by Usman Khan</title>
 <meta name="description" content="Free games you can play right in your browser. No login, no download. Made by Usman Khan.">
-<meta name="theme-color" content="#0c1a1c">
+<meta name="theme-color" content="#ffd21f">
 <meta property="og:title" content="Khansole: free browser games">
 <meta property="og:description" content="Press play. No login, no download.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="media/voltball.jpg">
+<meta property="og:image" content="media/voltball.webp">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <a class="skip" href="#games">Skip to the games</a>
 <header>
-  <a class="brand" href="./"><img src="logo.svg" alt="" width="40" height="40">Khansole</a>
+  <a class="brand" href="./"><img src="logo-dark.svg" alt="" width="40" height="40">Khansole</a>
   <nav aria-label="Main"><a href="#games">Games</a><a href="#controls">Controls</a></nav>
 </header>
 <main>
   <div class="hero">
-    <img class="still" id="still" src="media/voltball.jpg" alt="">
-    <div>
-      <div><h1>Free games. Just press play.</h1><p id="heroline">No login and no download. Newest game: Voltball. Rocket cars, one giant ball and a bot that wants to win.</p></div>
-      <a class="play" id="heroplay" href="games/voltball/">Play Voltball</a>
-    </div>
+    <h1>Free games. Just press play.</h1>
+    <p>No login, no download. They run right here in your browser.</p>
   </div>
   <section id="games">
-    <h2 class="in">The games</h2>
+    <h2>The games</h2>
     <div id="list"><noscript><p><a href="games/voltball/">Play Voltball</a></p></noscript></div>
   </section>
   <section id="controls">
     <div class="ctl">
       <div>
-        <h2 class="in">Bring your controller</h2>
-        <p class="in" style="--i:1">Plug in an Xbox controller and press a button. It lights up here, so you know it works before the match starts.</p>
-        <p class="in" style="--i:2" id="padstate" role="status">No controller found yet.</p>
-        <p class="in note" style="--i:3">No controller? Every game also works with a keyboard. On a phone, the buttons are on the screen.</p>
+        <h2>Bring your controller</h2>
+        <p >Plug in an Xbox controller and press a button. It lights up here, so you know it works before the match starts.</p>
+        <p id="padstate" role="status">No controller found yet.</p>
+        <p class="note">No controller? Every game also works with a keyboard. On a phone, the buttons are on the screen.</p>
       </div>
-      <div class="pads in" style="--i:2">
+      <div class="pads">
         <svg viewBox="0 0 640 430" role="img" aria-label="Xbox controller. Buttons light up when you press them.">
           <rect class="k" data-b="6" x="112" y="6" width="112" height="52" rx="22" fill="#101211"/><text x="168" y="41">LT</text>
           <rect class="k" data-b="7" x="416" y="6" width="112" height="52" rx="22" fill="#101211"/><text x="472" y="41">RT</text>
