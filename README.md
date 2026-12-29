@@ -11,6 +11,28 @@ Free browser games by Usman Khan. No login, no download, no database.
 - **Shieldfall**: a first-person sci-fi shooter. Eight waves, shields, dual guns, plasma blades, two squad mates and a boss. Xbox or PS5 controller, mouse and keyboard, or touch. Every model, texture and sound is made in code.
 - **Voltball**: 3D rocket car football against a bot. Xbox or PS5 controller, keyboard or touch. Built with Three.js.
 
+## My songs in Flower City
+
+The game holds up to 13 songs of your own. Press pause, choose **My music: add songs** and pick the files. They are saved in that browser with the game and are never uploaded.
+
+These are the ones I use. The files are only on my own computer, in `C:\dev\playpal-multiplayer\docs\games\flowercity\mysongs` (the "My game songs" shortcut on my Desktop opens it). They are not part of this repo.
+
+| Song | Artist | File |
+| --- | --- | --- |
+| Dreamcatcher | Metro Boomin | `dreamcatcher.mp3` |
+| Nokia | Drake | `nokia.mp3` |
+| High Fashion | Travis Scott, Future | `high-fashion.mp3` |
+| 3500 | Travis Scott, Future | `3500.mp3` |
+| Low Life | Future, The Weeknd | `low-life.mp3` |
+| Price On My Head | NAV, The Weeknd | `price-on-my-head.mp3` |
+| Kali Denali | Bohemia | `kali-denali.mp3` |
+| Sidhu Moose Wala | Sidhu Moose Wala | `sidhu-moose-wala.mp3` |
+| Do Pall | Asa Singh Mastana, Surinder Kaur | `do-pall.mp3` |
+| Jhol | Annural Khalid, Maanu | `jhol.mp3` |
+| Ghalat Fehmi | Asim Azhar, Zenab Fatimah Sultan | `ghalat-fehmi.mp3` |
+| Pal Pal | Afusic | `pal-pal.mp3` |
+| Ginseng Strip 2002 (instrumental) | Yung Lean | `ginseng-strip.mp3` |
+
 ## Run it on your computer
 
 ```

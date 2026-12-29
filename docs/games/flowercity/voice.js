@@ -13,6 +13,6 @@ export const voice = {
   opt, clean, on: true, get busy() { return live(main); }, find,
   secs(s, who, f) { const k = find(s, f); return k ? LINES[k] / 10 + .35 : Math.max(1.8, s.length / 15 + .6); },
   speak(who, s, o = {}) { const k = find(s, o.f); if (!k || opt.off || opt.vol <= 0) return false; const a = o.over ? main : P.slice(1).find(q => !live(q)); if (!a) return false; stop(a); a.src = `./voices/${k}.mp3`; a.volume = Math.max(0, Math.min(1, opt.vol * 1.5 * (o.vol ?? 1))); a.onended = o.end || null; a.play().catch(() => { }); return true; },
-  hush() { stop(main); }, rest() { P.forEach(stop); },
+  get any() { return P.some(live); }, hush() { stop(main); }, rest() { P.forEach(stop); },
 };
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) voice.rest(); });

@@ -128,6 +128,9 @@ void person(inout vec3 p,inout vec3 n){
   else if(ps<20.5&&ps>19.5){tl=1.5;tr=1.5;kl=-.45;kr=-.45;dy=-.42;al=1.05-cos(t)*.45;ar=al;fl=.45+cos(t)*.35;fr=fl;ol=.2;or_=.2;lean=-.12+cos(t)*.2;}
   else if(ps<21.5&&ps>20.5){float q=t*5.13,k=sin(q*.5)>0.?1.:0.;al=2.55+sin(q)*.28;ar=2.55-sin(q)*.28;fl=.55+max(0.,sin(q*2.))*.45;fr=.55+max(0.,-sin(q*2.))*.45;ol=.35;or_=.35;tl=max(0.,sin(q))*.55;tr=max(0.,-sin(q))*.55;kl=-tl*1.9;kr=-tr*1.9;dy=abs(sin(q))*.06-.04;yw=sin(q*.25)*.5;hy=sin(q)*.18;hx=sin(q*2.)*.05;}
   else if(ps<22.5&&ps>21.5){float c0=mod(t,5.),k=smoothstep(0.,.25,c0)*(1.-smoothstep(.35,.7,c0));tl=1.5;tr=1.5;kl=-1.45;kr=-1.45;dy=-.42;al=.62;fl=1.25;ol=-.1;ar=mix(.62,1.15,k);fr=mix(1.25,.35,k);or_=-.05;hx=-.18+k*.1;hy=sin(t*.5)*.35;}
+  else if(ps<23.5&&ps>22.5){float k=smoothstep(0.,.12,t)*(1.-smoothstep(.45,.9,t));tr=mix(0.,1.35,k);kr=mix(0.,-.12,k);tl=-.12*k;kl=-.15*k;al=.2+.9*k;ol=.1+.7*k;ar=-.5*k;fl=.4;fr=.5;lean=.12*k;yw=-.2*k;}
+  else if(ps<24.5&&ps>23.5){float k=smoothstep(0.,.42,t),e=smoothstep(.5,.62,t)*(1.-smoothstep(1.3,1.7,t));ar=mix(1.1,2.55,k)+.25*e;fr=mix(1.7,1.35,k)*(1.-e)+.12*e;al=mix(1.1,2.35,k)*(1.-.35*e);fl=mix(1.7,1.2,k);or_=-.06;ol=-.05;float q=smoothstep(0.,.2,t)*(1.-smoothstep(.25,.45,t));tl=.45*q;tr=.45*q;kl=-.9*q;kr=-.9*q;dy=-.1*q;hx=-.15;}
+  else if(ps>24.5&&ps<26.5){float k=smoothstep(0.,.35,t);al=2.85*k;ar=2.85*k;fl=.1;fr=.1;tl=.15*k;tr=-.1*k;kl=-.3*k;kr=-.25*k;}
   float hp=1.-smoothstep(.8,.96,p.y),kn=1.-smoothstep(.44,.56,p.y),eb=1.-smoothstep(1.05,1.17,p.y);
   if(b>8.5){rx(p,n,vec3(.087,.5,0.),kr);rx(p,n,vec3(.085,.88,0.),tr);}else if(b>7.5){rx(p,n,vec3(.087,.5,0.),kr*kn);rx(p,n,vec3(.085,.88,0.),tr*hp);}
   else if(b>6.5){rx(p,n,vec3(-.087,.5,0.),kl);rx(p,n,vec3(-.085,.88,0.),tl);}else if(b>5.5){rx(p,n,vec3(-.087,.5,0.),kl*kn);rx(p,n,vec3(-.085,.88,0.),tl*hp);}
@@ -139,6 +142,7 @@ void person(inout vec3 p,inout vec3 n){
     rx(p,n,vec3(0.,.95,0.),-lean);ry(p,n,vec3(0.),yw-s*.09*A);
   }
   if(ps>11.5&&ps<12.5){float k=smoothstep(0.,.55,t);k*=k;rx(p,n,vec3(0.),k*1.5);p.y+=.15*k;}else if(ps>15.5&&ps<16.5){rx(p,n,vec3(0.),1.5);p.y+=.15;}
+  if(ps>24.5&&ps<26.5){float k=smoothstep(0.,.42,t),g=ps>25.5?1.:-1.;rz(p,n,vec3(0.,.1,0.),g*k*1.38);p.x-=0.*g;p.y+=k*.16+sin(clamp(t/.5,0.,1.)*3.14)*.35;}
   p.y+=dy;p*=iS.z;
   float C=cos(iP.w),S=sin(iP.w);p=vec3(p.x*C+p.z*S,p.y,-p.x*S+p.z*C)+iP.xyz;n=vec3(n.x*C+n.z*S,n.y,-n.x*S+n.z*C);
 }`;

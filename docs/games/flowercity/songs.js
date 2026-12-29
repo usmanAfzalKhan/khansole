@@ -1,10 +1,10 @@
-// Plays the real songs found in mysongs/ (a private folder that only exists on the player's own computer).
+// Plays the radio songs. music/ holds the ones made for this game. mysongs/ is a private folder that only exists on the player's own computer.
 // Two players take turns, so one song melts into the next. Each station keeps its own clock, so it carries on while you listen to something else.
-const DIR = './mysongs/', OUT = 5, R = Math.random, wrapN = (a, n) => (a % n + n) % n, clock = () => performance.now() / 1000;
+const OUT = 5, R = Math.random, wrapN = (a, n) => (a % n + n) % n, clock = () => performance.now() / 1000;
 const decks = typeof Audio === 'undefined' ? [] : [0, 1].map(() => ({ el: new Audio(), g: 0, to: 0, rate: 1, id: 0 }));
 const ST = {}; let key = null, want = 0, seen = -9, cur = null, master = 0, seq = 0, soon = null, tick0 = clock(), track = null, since = 0;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const file = s => s.blob ??= fetch(DIR + s.f + '.mp3').then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).catch(e => { s.blob = null; s.bad = true; throw e; });
+const file = s => s.blob ??= fetch(s.dir + s.f + '.mp3').then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }).catch(e => { s.blob = null; s.bad = true; throw e; });
 // where a station is right now
 function spot(q) { const len = q.l.reduce((s, x) => s + x.d - OUT, 0); let t = wrapN(clock() - q.t0, len); for (let i = 0; i < q.l.length; i++) { const d = q.l[i].d - OUT; if (t < d) return [i, t]; t -= d; } return [0, 0]; }
 function free(d) { d.id = 0; d.el.pause(); if (d.url) { URL.revokeObjectURL(d.url); d.url = null; d.el.removeAttribute('src'); d.el.load(); } }
@@ -24,7 +24,7 @@ function step() {
 if (decks.length) setInterval(step, 50);
 export const songs = {
   has: k => !!ST[k], get track() { return track; }, get age() { return track ? clock() - since : 99; }, get key() { return key; }, get master() { return master; }, decks,
-  async init() { if (!/^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '')) return false; try { const r = await fetch(DIR + 'list.json'); if (!r.ok) return false; const L = await r.json(); for (const k in L) if (L[k].length) { const l = shuffle(L[k]); ST[k] = { l, t0: clock() - R() * l.reduce((s, x) => s + x.d, 0) }; } if (ST.theme) ST.lean = { l: ST.theme.l.map(x => ({ ...x })), t0: clock() - R() * 60 }; return true; } catch { return false; } },
+  async init() { const get = async dir => { try { const r = await fetch(dir + 'list.json'); if (!r.ok) return {}; const L = await r.json(); for (const k in L) for (const s of L[k]) s.dir = dir; return L; } catch { return {}; } }; try { const L = await get('./music/'); if (/^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '')) { const P = await get('./mysongs/'); for (const k in P) L[k] = k === 'theme' ? P[k] : [...P[k], ...(L[k] || [])]; } for (const k in L) if (L[k].length) { const l = shuffle(L[k]); ST[k] = { l, t0: clock() - R() * l.reduce((s, x) => s + x.d, 0) }; } if (ST.theme) ST.lean = { l: ST.theme.l.map(x => ({ ...x })), t0: clock() - R() * 60 }; return true; } catch { return false; } },
   // called every frame: which station, how loud. The theme always starts from its beginning.
   tick(k, v) { seen = clock(); want = k && ST[k] ? v : 0; if (!k || !ST[k]) { if (key) { key = null; drop(1); } return; } if (k === key) return; const old = key; key = k; const q = ST[k]; if (k === 'theme') q.t0 = clock(); const [i, p] = spot(q); play(q, i, p, k === 'theme' ? 2.5 : .5, old === 'theme' ? 2 : .5); },
   names: { rap: '98.7 Brampton Rap', desirap: '91.5 Desi Rap', desi: '105.1 Desi Hits', lean: '102.2 Slow Fade' },

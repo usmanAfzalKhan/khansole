@@ -76,25 +76,17 @@ export const missions = [
     after: M => [['Mr. Fernandes', { stay: 'Good news. We found the nephew. Bad news, he wants to move into the basement. Ten men now. I have updated the spreadsheet.', force: 'The bank took the house. Gus sleeps in our friend\'s basement now. He is number four on the shower schedule. He cries, but he is quick.', out: 'Seven of us found rooms. Two went home, very far home. I do not blame you. The bathroom is free now, at least.' }[M.has('basement')]]],
   },
   {
-    id: 'fixed', who: 'Coach Dev', title: 'Tape Ball', sub: 'Everybody has a price', win: 'They will talk about this one', pay: 80,
-    look: { parts: ['turban', 'beard', 'vest'], top: '#2d4a6b', hair: '#c43d2e', sk: 2 }, at: M => { const f = field(M); return [f.x - 9, f.z + 6]; },
-    ask: 'You. Can you bat? I put the kids\' whole summer fund on this match. I know. I know! Do not look at me like my wife looks at me.', yes: 'How much did you bet?',
+    id: 'stars', again: 1, who: 'Taha', title: 'The Best One of the Stars', sub: 'Ten balls. Make them count', win: 'The best one of the stars',
+    look: { parts: ['hair', 'beard'], top: '#1746a2', bot: '#1746a2', sk: 2 }, at: M => { const f = field(M); return [f.x + Math.cos(f.yaw) * 4, f.z - Math.sin(f.yaw) * 4]; },
+    ask: 'Yo! Ten balls, me bowling. Every run is $3 in your pocket. You want to be the best one of the stars or what?', yes: 'Bowl it, Taha',
     async go(M, a) {
-      const f = field(M), bowler = M.actor('Ravi', f.x, f.z - 18, { parts: ['hair'], top: '#8c2f2a', sk: 3 }); bowler.keep = true; const crowd = []; M.G.score = 3;
-      for (let i = 0; i < 9; i++) { const t = i / 9 * 6.28 + .3, c = M.actor(chat.names[i * 3], f.x + Math.sin(t) * 24, f.z + Math.cos(t) * 24 - 6); c.name = 'Neighbour'; c.keep = true; c.yaw = t + Math.PI; crowd.push(c); }
-      await M.lines(a, ['Twelve hundred dollars. Thirty kids. The other captain said our bats were "cute", and I blacked out.', 'Ten balls, twenty runs. Watch it off the bounce, then swing as it reaches you.']);
-      if (M.me.car) throw 'stop'; const p = M.free(f.x + 13, f.z + 9), s = M.actor('Sunny', p.x, p.z, { parts: ['hair', 'glasses', 'jacket', 'chain'], top: '#d8d3c6', sk: 2 }); s.keep = true;
-      await M.meet(s, 'A man in a white jacket is waving you over', ['Beautiful evening for losing. I hold the bets here. If you miss a few, there is $300 in it for you.', ['You', 'It is a kids\' fund'], 'It is Dev\'s fund. Dev has done this before. Ask him about last summer.']);
-      const c = await M.say('Sunny', 'So? Nobody will know. You already look like you cannot bat.', ['Keep your money', 'Deal. $300, up front', 'Give me $400 or I tell everybody here']); let took = 0;
-      if (c) { if (c === 1 || street(M) >= 2) { took = c === 1 ? 300 : 400; M.pay(took, 'Sunny'); } else await M.say('Sunny', 'Tell them. Half of them bet with me too.'); }
-      const r = await M.cricket({ x: f.x, z: f.z, yaw: Math.PI, bowler, need: 20, balls: 10 }); if (r < 0 && !took) M.fail('Twenty was the target. Coach Dev says try again');
-      if (r < 0) { M.flag('match', 'sold'); a.pose = 0; await M.lines(a, ['...It is okay. You tried.', ['You', 'Coach...'], 'Thirty kids. I have to call thirty parents. Go home, beta.']); return; }
-      crowd.forEach(q => q.pose = 3); bowler.pose = 3; M.audio.play('cheer'); await M.lines(a, [`${r} runs! {airhorn}Where have you been hiding? I am never betting again! Double or nothing on Sunday?`, ['You', 'Coach.'], 'I am joking! I am mostly joking.']);
-      if (!took) { M.flag('match', 'clean'); M.rep('street', 1); return; }
-      M.flag('match', 'cross'); const d = await deal(M, 'Sunny', { ask: took, floor: .8, line: `You took my money and then you WON? I want my $${took} back.`, soft: ['You bet on us too. I saw your slip', [['You', 'You bet on Dev. You just wanted a better price'], '{sus}You have very good eyes for [a man|a girl] who bats with his eyes closed.'], .5], goods: { watch: 'Now that is an apology.', bat: 'Signed by whom? ...HIM? Okay. We are friends again.' }, fight: 'Come and take it' });
-      if (d === 'fight') { M.gone(s); await brawl(M, p.x + 8, p.z + 4, ['rusher', 'goon', 'rusher'], 'Sunny wants a refund', 'Refund! REFUND!', 'Sunny'); M.rep('street', 1); }
+      const f = field(M), n = M.SV.best?.stars || 0, crowd = []; if (M.me.car) throw 'stop'; a.keep = true;
+      for (let i = 0; i < 9; i++) { const t = i / 9 * 6.28 + .3, c = M.actor(chat.names[i * 3], f.x + Math.sin(f.yaw) * 10 + Math.sin(t) * 24, f.z + Math.cos(f.yaw) * 10 + Math.cos(t) * 24); c.name = 'Neighbour'; c.keep = true; c.yaw = t + Math.PI; crowd.push(c); }
+      await M.lines(a, n ? [`Your best is ${n}. I wrote it down. I write everything down.`, 'Same rules. Watch it off the bounce.'] : ['I keep the score, I bowl, and I do the commentary. Full package.', 'Watch it off the bounce, then swing as it reaches you. Three wickets and you are done.']);
+      const r = Math.abs(await M.cricket({ x: f.x, z: f.z, yaw: f.yaw, bowler: a, need: 999, balls: 10, score: 1 })), best = r > n; if (best) (M.SV.best ??= {}).stars = r;
+      a.pose = 3; crowd.forEach(q => q.pose = r > 15 ? 3 : 0); if (r > 15) M.audio.play('cheer'); const p = M.free(M.me.x + 1.5, M.me.z - 1.8); a.x = p.x; a.z = p.z; this.pay = 10 + r * 3; this.win = `${r} run${r === 1 ? '' : 's'}${best && n ? '. New best!' : ''}`;
+      await M.lines(a, r > 30 ? ['WHAT! That is it. That is the best one of the stars, right there!', 'I bowled that properly too. I am not even going to lie to you.'] : r > 15 ? ['Clean hitting, bro. Clean! That goes on the scorecard.'] : ['Bro. My scorecard is embarrassed for you.', 'I am joking. Come back tomorrow, we go again.']);
     },
-    after: M => [['Coach Dev', M.has('match') === 'sold' ? 'I heard about the $300. I am not angry. The kids are running a car wash for the bats now. Come by. Bring your car. You are paying double.' : 'All thirty kids got new bats. One of them already broke my window. Worth it.']],
   },
   {
     id: 'soup', who: 'Kofi', title: 'Heavy Soup', sub: 'One of these is not dinner', win: 'Delivered', pay: 90,
@@ -197,8 +189,45 @@ export const missions = [
     },
     after: M => [['Auntie Pinky', M.has('aunties') === 'car' ? 'We won. The Mississauga aunties are asking who your mechanic is. Come tomorrow. Bring the car.' : 'We won! Mississauga cried. The speaker lights are still on. We cannot turn them off. Nobody can.']],
   },
+  {
+    id: 'ballup', again: 1, who: 'Mateo', title: 'Ball Up', sub: 'Five free kicks. One keeper. No excuses', win: '',
+    look: { parts: ['waves', 'chain'], top: '#f2b705', bot: '#17191c', sk: 2 }, at: M => { const [x, z, y] = goalAt(M); return [x - Math.sin(y) * 21 + Math.cos(y) * 8, z - Math.cos(y) * 21 - Math.sin(y) * 8]; },
+    ask: 'You ball? Five free kicks against my cousin. $25 a goal, and extra if you put all five away. Ball up or shut up.', yes: 'Ball up',
+    async go(M, a) {
+      const [x, z, y] = goalAt(M), mk = (n, look, i) => { const q = M.actor(n, x + i, z + i, look); q.keep = true; q.name = n; return q; }, n = M.SV.best?.ballup || 0; if (M.me.car) throw 'stop'; a.keep = true;
+      const keep = mk('Keeper', { parts: ['hair'], top: '#3fae49', bot: '#17191c', sk: 3, tall: 1.05 }, 1), wall = [0, 1, 2].map(i => mk('Defender', { parts: [['hair', 'beard'], ['cap'], ['waves']][i], top: '#c93227', bot: '#ffffff', sk: [1, 4, 2][i] }, i + 2));
+      await M.lines(a, n >= 5 ? ['You again. My cousin has been having nightmares.', 'He says he figured you out. He has not.'] : ['Pick your corner, set the power, and strike it. Stick bends it in the air.', 'Over the wall or around it. Through it is how people get hurt.']);
+      const r = await M.play('kick', { x, z, yaw: y, keep, wall }); if (r > n) (M.SV.best ??= {}).ballup = r; keep.pose = r > 2 ? 0 : 3; const p = M.free(M.me.x + 1.6, M.me.z + 1.2); a.x = p.x; a.z = p.z; a.pose = r > 2 ? 3 : 0; this.pay = 10 + r * 25 + (r === 5 ? 75 : 0); this.win = `${r} of 5`;
+      await M.lines(a, r === 5 ? ['FIVE! FIVE OUT OF FIVE! Somebody call Toronto FC! Somebody call anybody!', ['Keeper', 'I am retiring. I am eighteen and I am retiring.']] : r > 2 ? ['Okay! Okay, you have a foot on you.', ['Keeper', 'The sun was in my eyes.'], 'Bro, the sun is behind you.'] : r ? ['One of those was nice. We are not going to talk about the others.'] : ['My grandmother has a better free kick. She has one hip.']);
+    },
+  },
+  {
+    id: 'hoops', again: 1, who: 'Jordan', title: 'Buckets', sub: 'Ten shots. Let go in the green', win: '',
+    look: { parts: ['waves', 'chain'], top: '#b0201f', bot: '#17191c', sk: 4, tall: 1.1 }, at: M => { const [x, z, y] = ringAt(M); return [x - Math.sin(y) * 5.5 + Math.cos(y) * 5, z - Math.cos(y) * 5.5 - Math.sin(y) * 5]; },
+    ask: 'Ten shots, five spots. $5 a point. And do not tell me the rim is crooked. I know the rim is crooked.', yes: 'Pass me the rock',
+    async go(M, a) {
+      const [x, z, y] = ringAt(M), n = M.SV.best?.hoops || 0; if (M.me.car) throw 'stop'; a.keep = true; await M.lines(a, [n ? `Your best is ${n}. My little sister has ${n + 2}. Just saying.` : 'Press once to go up, press again in the green to let it go. The last four are threes.']);
+      const r = await M.play('hoop', { x, z, yaw: y }); if (r > n) (M.SV.best ??= {}).hoops = r; a.pose = r > 13 ? 3 : 0; this.pay = 10 + r * 5; this.win = `${r} points`;
+      await M.lines(a, r > 18 ? ['Nah. NAH. Who raised you? Who RAISED you?', 'You are on my team. Forever. You do not get a choice.'] : r > 9 ? ['That is a bag! You got a little bag on you!'] : ['You are building houses out here with all these bricks.', 'You could fix the housing crisis, bro.']);
+    },
+  },
+  {
+    id: 'dinger', again: 1, who: 'Coach Mike', title: 'Going, Going, Gone', sub: 'Ten pitches. Hit something', win: '',
+    look: { parts: ['cap', 'beard'], top: '#e8e6df', bot: '#8d9296', hair: '#12304f', sk: 0, wide: 1.2 }, at: M => { const b = plateAt(M); return [b.x - 4, b.z + 3]; },
+    ask: 'Ten pitches off my best arm. Home run is three points, a base hit is one. $8 a point. You ever hold a baseball bat? It is like cricket, but round.', yes: 'Throw it',
+    async go(M, a) {
+      const b = plateAt(M), n = M.SV.best?.dinger || 0, keep = M.actor('Pitcher', b.x + Math.sin(b.yaw) * 17, b.z + Math.cos(b.yaw) * 17, { parts: ['cap'], top: '#12304f', bot: '#e8e6df', hair: '#b0201f', sk: 1, tall: 1.06 }); keep.keep = true; if (M.me.car) throw 'stop'; a.keep = true;
+      await M.lines(a, [n ? `${n} points is your record. The kid has been practising.` : 'Fastballs come in hot. Changeups do not. Curveballs lie to you. Good luck.']);
+      const r = await M.play('base', { ...b, keep }); if (r > n) (M.SV.best ??= {}).dinger = r; this.pay = 10 + r * 8; this.win = `${r} points`; const p = M.free(M.me.x + 1.6, M.me.z + 1.2); a.x = p.x; a.z = p.z;
+      await M.lines(a, r > 14 ? ['Holy! That one landed in Mississauga!', 'They charged it insurance on the way in.'] : r > 5 ? ['Good swing. Good eye. Terrible stance. We will work on it.'] : ['You swing like you are killing a wasp.', 'It is fine. The Jays do it for forty million a year.']);
+    },
+  },
 ];
-function field(M) { const p = pl(M, 'Creditview Sandalwood Park'); let b = null, d = 900; for (const a of M.W.areas) if (a.k === 2) { const q = Math.hypot(a.c[0] - p.x, a.c[1] - p.z) + (/cricket/.test(a.sport || '') ? -400 : 0); if (q < d) { d = q; b = a; } } return b ? { x: b.c[0], z: b.c[1] + 9 } : p; }
+// where the games are played: a real goal, a real court and an open field, all around Creditview Sandalwood Park
+const goalAt = M => { const a = M.areaAt(/soccer/, -623, 319), b = a.box, q = a.Q(-b.hu * .92, 0); return [q[0], q[1], Math.atan2(b.x, b.z) + Math.PI]; };
+const ringAt = M => M.areaAt(/basketball/, -776, 266).rings[0];
+const plateAt = M => { const a = M.areaAt(/^$/, -1089, 244), b = a.box, yaw = Math.atan2(b.x, b.z), q = a.Q(-b.hu * .7, 0); return { x: q[0], z: q[1], yaw }; };
+function field(M) { const a = M.areaAt(/^cricket$/, -481, 143), b = a.box, q = a.Q(-9, 0); return { x: q[0], z: q[1], yaw: Math.atan2(b.x, b.z) }; }
 
 export const chat = {
   again: ['Bro, what the fuck was that? Run it back. We can still do this.', 'You good? That was embarrassing. I am telling nobody. I told everybody. Come try again.', 'Okay so that went like shit. Round two?', 'I have seen my nani fight better. Again?'],
@@ -447,15 +476,25 @@ export const story = [
   },
 ];
 /* ---------------------------------------------------------- people who are just always there */
+const MPDOOR = { x: 139.7, z: 1012.6, a: 1.842 }, pick = a => a[Math.random() * a.length | 0];
 const chatty = (first, more) => async (M, a, n) => { const L = n ? more[(n - 1) % more.length] : first; await M.talk(a.name, L); };
 export const eggs = [
   { who: 'Deshawn', at: () => ({ x: 51, z: 291 }), look: { parts: ['cap', 'vest', 'chain'], top: '#d9622b', sk: 4, tall: 1.05 }, pose: 17, shout: ['AYO! SLOW DOWN BEFORE I SPEED UP!', 'I AM THE MAYOR OF THIS CORNER!', 'WHO WANTS TO RACE ME? ON FOOT! ME AND YOUR HONDA!', 'I SEE YOU, SILVER COROLLA! I SEE EVERYTHING!', 'THIS STOP SIGN IS MY WIFE! RESPECT HER!'],
     talk: chatty(['FINALLY! Somebody with [a BEARD|STYLE]! Come here! You see that stop sign? Forty-one people ran it today!', ['You', 'You counted?'], 'I COUNT EVERYTHING! I counted YOU! You are ONE!'], [['MY GUY! The jacket! You look like a villain with a good dental plan!', ['You', 'Are you okay, bro?'], 'I had SEVEN iced coffees and I can hear COLOURS!'], ['I raced a school bus this morning. I LOST. But he was SCARED!'], ['You want a secret? A man smokes at Capistro and Leagate all day long. He knows everybody. EVERYBODY!']]) },
+  { who: 'Guy from MP', at: M => { const o = MPDOOR; Object.assign(M.room, { x: o.x, z: o.z, a: o.a, look: null }); return { ...o, exact: true, yaw: o.a }; }, look: { parts: ['hair', 'beard', 'jacket', 'glasses'], top: '#5a2f1c', bot: '#26282c', sk: 3, wide: 1.12 }, pose: 0, shout: ['Psst. Boss. You need curtains?', 'I am from MP. Ask me what I sell.', 'Good price! Special price! Very loud price!'],
+    talk: async (M, a, n) => {
+      if (!n) await M.talk(a.name, ['Namaste, boss. I am from MP.', ['You', 'Mount Pleasant?'], 'Madhya Pradesh. But also Mount Pleasant. I am from MP, and I live in MP.', ['You', 'So you are from MP squared'], 'You are funny. Funny people get shot also. That is why I have a business.']);
+      const c = await M.say(a.name, n ? pick(['Boss from MP! Come, come. New stock.', 'You again! Come inside. Wipe your shoes.', 'I am from MP, you are from MP. Family discount: zero percent.']) : 'So. You want to see my curtains?', ['Show me the curtains', 'Are they actually curtains?', 'Not today']);
+      if (c === 1) { await M.talk(a.name, ['Some of them. The ones on the window.', 'The other ones have a magazine.']); M.arms(); } else if (c === 0) M.arms(); else await M.say(a.name, 'Okay. If anybody asks, we talked about drapes.'); } },
   { who: 'Uncle Shakeel', at: () => ({ x: -114, z: 157 }), look: { parts: ['beard', 'kameez', 'cap'], top: '#e0dcd0', hair: '#5a5048', sk: 1 }, pose: 15, grip: 'cig', smoke: 1, shout: ['This is my last one. Of this pack.', 'Astaghfirullah, the price of these things.', 'Oye, beta. You did not see me here.'],
     talk: async (M, a, n) => { if (!n) await M.talk(a.name, ['Walaikum salaam, beta. If my wife asks, I am at the mosque.', ['You', 'Uncle, that is your fourth one'], 'Fourth? I quit in 1998. This is just me checking that I still do not like it.', 'Take this. I found forty dollars in my prayer cap. It is a sign.']).then(() => M.pay(40, 'Uncle Shakeel')); else await M.talk(a.name, [['Do not start smoking, beta. It is terrible.', ['You', 'So why do you do it?'], 'Because I am terrible also.'], ['That Vic from the tow company asked me for a lighter once. I said no. Best thing I ever did.'], ['My wife can smell this from the 410. She has a gift.']][(n - 1) % 3]); } },
   { who: 'Pappu', at: M => { const p = shopP(M, 'Pizza Pizza'); return { x: p.x, z: p.z }; }, look: { parts: ['beard', 'long', 'jacket'], top: '#4a4238', bot: '#4a4238', hair: '#5d5650', sk: 3 }, pose: 0, shout: ['Boss! Nice shoes. Nice shoes, boss.', 'I used to have three trucks, you know. Three!', 'The pizza man here is a prince. Write that down.'],
     talk: async (M, a, n) => { if (n && n % 3 === 0) { await M.talk(a.name, ['I beat a man at chess today. He was a lawyer. He cried a little. It was beautiful.']); return; } const c = await M.say(a.name, n ? 'My favourite customer! I do not sell anything, but still.' : 'Boss. I had three trucks, a house and a very bad partner. Now I have this plaza, and I know everything that happens in it. Want to buy an old man a slice?', ['Here is $5, uncle', 'Tell me something first', 'Not today']); if (c === 0) { if (M.SV.money < 5) return M.talk(a.name, 'You are poorer than me! Sit, sit. I will buy YOU a slice.'); M.SV.money -= 5; M.rep('street', 1); await M.talk(a.name, 'God bless you, boss. You have a good face. The tow trucks sleep west of the GO, by the tracks. You did not hear it from me.'); } else if (c === 1) await M.talk(a.name, ['The partner who stole my trucks? His name was Marlowe.', ['You', 'Vic Marlowe?'], 'So when you see him, boss, tell him Pappu is still playing chess.']); else await M.talk(a.name, 'No problem, boss. You looked at me when you said it. Most people do not.'); } },
-  { who: 'Lucky', at: () => ({ x: 22, z: 1619 }), look: { parts: ['hair', 'hood'], top: '#5b7a34', sk: 2 }, pose: 16, shout: ['Bro. The sky is so far.', 'Is the road moving, or is it me?', 'I can feel Creditview in my teeth.'],
-    talk: chatty(['Shhh. The grass is telling me a story.', ['You', 'Bro, you are lying at Creditview and Bovaird'], 'No, bro. Creditview and Bovaird is lying on me.', ['You', 'Do you need help?'], 'My cousin is coming to get me. He is ten minutes away. He said that on Tuesday.'], [['I ate one brownie. One. It had a name, bro. It was called Goodnight Sharma.'], ['You are floating. Did you know that? You float like a boss.'], ['If you see my left shoe, tell it I forgive it.']]) },
+  { who: 'Lucky', at: () => ({ x: 22, z: 1619 }), look: { parts: ['hair', 'hood'], top: '#5b7a34', sk: 2 }, pose: 16, shout: ['Bro. The sky is so far.', 'Is the road moving, or is it me?', 'I can feel Creditview in my teeth.', 'Who turned the grass on?'],
+    talk: async (M, a, n) => {
+      const [q, r] = [['Shhh. The grass is telling me a story.', 'Bro, you are lying at Creditview and Bovaird'], ['I ate one brownie. One. It was called Goodnight Sharma.', 'Do you need help?'], ['You are floating. Why are you floating?', 'I am standing, bro']][n % 3];
+      await M.talk(a.name, [q, ['You', r], '{sus}Wait. Wait, wait, wait. Why do you have my face?', 'THAT IS MY FACE! GIVE ME BACK MY FACE!']);
+      const o = M.fight.foe('brawl', a.x, a.z, a.look, { name: 'Lucky', cop: 0 }); o.x = a.x; o.z = a.z; o.look = a.look; o.alert = true; o.last = { x: M.me.x, z: M.me.z }; a.hide = true; const back = () => { if (M.fight.foes.includes(o) || Math.hypot(a.x - M.me.x, a.z - M.me.z) < 60) return setTimeout(back, 4000); a.hide = false; }; setTimeout(back, 20000);
+    } },
   ...[['Gurdeep', 'Starbucks', 'Break time. I have been on break since eleven.', ['turban', 'beard', 'vest'], '#d9622b'], ['Nadia', 'Subway', 'I quit smoking. This is my ex-cigarette.', ['long', 'jacket'], '#26303f'], ['Curtis', 'Royal Paan', 'You got a light? Oh, wait. It is already lit.', ['cap', 'beard', 'hood'], '#4b5a63'], ['Raju', 'Kang', 'My doctor said cut down. So I cut down my doctor.', ['hair', 'beard'], '#c9772c']].map(([who, shop, line, parts, top], i) => ({ who, at: M => { const p = shopP(M, shop); return { x: p.x + 3, z: p.z + 2 }; }, look: { parts, top, sk: 1 + i % 4, wide: 1 + i * .07 }, pose: 15, grip: 'cig', smoke: 1, shout: [line, 'What a day, bro.', 'Fuck, it is always cold when I smoke.'], talk: chatty([line, 'You good, though? Clean jacket.'], [['Every time I light one, the bus comes. It is a superpower.'], ['Viper towed my car while I was IN it. I was asleep, but still.']]) })),
 ];
