@@ -7,7 +7,7 @@ const SEE = ['Yo! Did you see that?', 'World star, bro! World star!', 'Somebody 
 export function makeCrash(X) {
   const { G, me, car, cars, peds, audio } = X; let quiet = 0, wrecks = 0, bust = 0, alarm = 0, alarmN = 0;
   const near = o => clamp(1 - hypot(o.x - me.x, o.z - me.z) / 45, 0, 1);
-  function say(p, s, force) { p.word = { s: X.clean(s), t: 3.4 }; if (!force && G.t < quiet) return; quiet = G.t + 3; X.speak(p.name || 'Driver', s, near(p) * .6); }
+  function say(p, s, force) { p.word = { s: X.clean(s), t: 3.4 }; if (!force && G.t < quiet) return; quiet = G.t + 3; X.speak(p.name || 'Driver', s, near(p) * .8, p); }
   function crowd(x, z, r) { let n = 0; for (const p of peds) { const d = hypot(p.x - x, p.z - z); if (d > r || p.down || p.dead || p.mad || p.jump > 0 || p.talking) continue; p.yaw = atan2(x - p.x, z - p.z); p.wait = max(p.wait, 2.5 + random() * 2); if (n++ < 1 && random() < .6) say(p, pick(SEE)); } }
   // n points from the other thing towards me, v is how fast we came together
   function boom(v, nx, nz) {
@@ -30,12 +30,12 @@ export function makeCrash(X) {
   }
   function free(c) { c.wk = null; let b = 0, bd = 1e9; const e = c.e; for (let s = 0; s <= e.len; s += 1.5) { const h = X.at(e, c.d, s, c.l), d = hypot(h[0] - c.x, h[1] - c.z); if (d < bd) { bd = d; b = s; } } c.s = b; c.stuck = 0; }
   function knock(p, v, nx, nz) {
-    p.down = { vx: nx * v * .8 + (random() - .5), vz: nz * v * .8 + (random() - .5), vy: 2 + v * .16, t: 0 }; p.pose = 12; p.pt = 0; p.am = 0; p.jump = 0; p.yaw = atan2(-nx, -nz); p.y = .1; audio.play('thud', min(.8, .3 + v / 30)); audio.play('ouch'); G.shake = max(G.shake, min(.5, v / 30)); X.rumble(.6, 160); car.vx *= .86; car.vz *= .86; crowd(p.x, p.z, 26); G.ran = (G.ran || 0) + 1; if (!G.bot) X.heat(1);
+    if (v > 15) { p.dead = 1; X.medic?.(p); } p.down = { vx: nx * v * .8 + (random() - .5), vz: nz * v * .8 + (random() - .5), vy: 2 + v * .16, t: 0 }; p.pose = 12; p.pt = 0; p.am = 0; p.jump = 0; p.yaw = atan2(-nx, -nz); p.y = .1; audio.play('thud', min(.8, .3 + v / 30)); audio.play('ouch'); G.shake = max(G.shake, min(.5, v / 30)); X.rumble(.6, 160); car.vx *= .86; car.vz *= .86; crowd(p.x, p.z, 26); G.ran = (G.ran || 0) + 1; X.yell('ran', 1.1); if (!G.bot) X.heat(1);
   }
   // true when this has taken care of the person for this frame
   function stepPed(p, i, dt) {
     if (p.word && (p.word.t -= dt) < 0) p.word = null;
-    if (p.down) { const d = p.down; d.t += dt; if (p.y > 0 || d.vy > 0) { d.vy -= 14 * dt; p.y = max(0, p.y + d.vy * dt); } const k = p.y > 0 ? 1 : Math.exp(-dt * 5); d.vx *= k; d.vz *= k; p.x += d.vx * dt; p.z += d.vz * dt; X.W().push(p, .35); if (d.t > 4.6) { p.down = null; p.y = 0; p.pose = 0; say(p, pick(HIT), true); p.scare = 5; p.fx = me.x; p.fz = me.z; } return true; }
+    if (p.down) { const d = p.down; d.t += dt; if (p.y > 0 || d.vy > 0) { d.vy -= 14 * dt; p.y = max(0, p.y + d.vy * dt); } const k = p.y > 0 ? 1 : Math.exp(-dt * 5); d.vx *= k; d.vz *= k; p.x += d.vx * dt; p.z += d.vz * dt; X.W().push(p, .35); if (p.dead) { if (d.t > 2.5) p.down = null; return true; } if (d.t > 4.6) { p.down = null; p.y = 0; p.pose = 0; say(p, pick(HIT), true); p.scare = 5; p.fx = me.x; p.fz = me.z; } return true; }
     if (p.mad) { const m = p.mad, c = m.c; m.t -= dt; p.yaw += wrap(atan2(me.x - p.x, me.z - p.z) - p.yaw) * min(1, dt * 7); p.pose = m.t > 4.5 ? 17 : 1; if (!p.word && m.t > 3 && random() < dt * .5) say(p, pick(MAD)); if (m.t < 0 && !p.talking || c.dead || !cars.includes(c)) { peds.splice(i, 1); if (c.wk) { audio.play('door'); free(c); } } return true; }
     return false;
   }

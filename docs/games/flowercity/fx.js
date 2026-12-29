@@ -23,7 +23,7 @@ float e=length((v-.5)*vec2(1.05,.95));k*=1.-.32*smoothstep(.42,.86,e);gl_FragCol
 gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.007;}`);
   const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(sc, cam2); };
   const p = new THREE.Vector3(), q = new THREE.Vector3();
-  return { level: 2, scale: 1, get samples() { return rt.samples; }, set samples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },
+  return { rt, level: 2, scale: 1, get samples() { return rt.samples; }, set samples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },
     draw(cam, sun, night, rain) {
       const s = R.getDrawingBufferSize(V2()); last.uniforms.p.value.set(1 / (s.x * this.scale), 1 / (s.y * this.scale)); s.x = max(4, round(s.x * this.scale)); s.y = max(4, round(s.y * this.scale)); if (s.x !== w || s.y !== h) { w = s.x; h = s.y; rt.setSize(w, h); a.setSize(max(1, w >> 2), max(1, h >> 2)); b.setSize(max(1, w >> 2), max(1, h >> 2)); }
       if (this.level < 1) { R.setRenderTarget(rt); R.render(scene, cam); last.uniforms.gl.value = 0; last.uniforms.s.value.z = 0; pass(last, null); return; }

@@ -49,7 +49,7 @@ export function makeGames(X) {
     press(b) { if (b.st === 'aim') { b.st = 'pow'; b.t = 0; } else if (b.st === 'pow') { b.st = 'run'; b.t = 0; } },
     cam(b) { const [x, z] = b.p, k = b.st === 'fly' ? clamp(b.t / b.T, 0, 1) * .1 : b.st === 'end' ? .1 : 0; return { yaw: b.dir, tx: lerp(x, b.x, k) - cos(b.dir) * .55, tz: lerp(z, b.z, k) + sin(b.dir) * .55, d: 6.6, pit: .16, ty: 1.5, fov: 40 }; },
     show(b) { net.visible = frame.visible = boards.visible = true; for (const m of [net, frame, boards]) { m.position.set(b.x, 0, b.z); m.rotation.y = b.yaw; } aim.visible = b.st === 'aim' || b.st === 'pow'; if (aim.visible) { const p = at(b, .1, b.ax); aim.position.set(p[0], b.ay, p[1]); aim.rotation.y = b.dir; } },
-    text: b => [`${b.score} goal${b.score === 1 ? '' : 's'}`, `Free kick ${min(b.ball + 1, b.balls)} of ${b.balls}`], tip: b => b.st === 'aim' ? `Aim with the ${X.stick()}, then ${key('x')} for power` : b.st === 'pow' ? `${key('x')} again to strike it` : b.st === 'fly' ? `Bend it with the ${X.stick()}` : '',
+    text: b => [`${b.score} goal${b.score === 1 ? '' : 's'}`, `Free kick ${min(b.ball + 1, b.balls)} of ${b.balls}`], tip: b => b.st === 'aim' ? `Aim with the ${X.stick()}, then ${key('hit')} for power` : b.st === 'pow' ? `${key('hit')} again to strike it` : b.st === 'fly' ? `Bend it with the ${X.stick()}` : '',
     bar: b => b.st === 'pow' || b.st === 'run' ? [b.pw, .5, .88] : null,
   };
 
@@ -67,7 +67,7 @@ export function makeGames(X) {
     },
     press(b) { if (b.st === 'aim') { b.st = 'pow'; b.t = 0; } else if (b.st === 'pow') { b.err = min(b.pw, 1) - .78; const e = abs(b.err); b.pure = e < b.w; b.good = b.pure || e < b.w * 1.7 && random() < .45; b.off = b.err < 0 ? -.34 : .34; b.side = b.good ? 0 : (random() - .5) * .3; b.sx = b.bx; b.sy = b.by; b.sz = b.bz; b.T = .82 + b.len * .035; b.st = 'fly'; b.t = 0; } },
     cam(b) { return { yaw: b.dir, tx: b.p[0] + cos(b.dir) * -.7, tz: b.p[1] + sin(b.dir) * .7, d: 4.7, pit: -.03, ty: 1.95, fov: 52 }; },
-    text: b => [`${b.score} points`, `Shot ${min(b.ball + 1, b.balls)} of ${b.balls}${b.three ? '    Worth 3' : ''}`], tip: b => b.st === 'aim' ? `${key('x')} to go up, ${key('x')} again in the green to let go` : '', show() { }, bar: b => b.st === 'pow' || b.st === 'fly' ? [min(b.pw, 1), .78 - b.w, .78 + b.w] : null,
+    text: b => [`${b.score} points`, `Shot ${min(b.ball + 1, b.balls)} of ${b.balls}${b.three ? '    Worth 3' : ''}`], tip: b => b.st === 'aim' ? `${key('hit')} to go up, ${key('hit')} again in the green to let go` : '', show() { }, bar: b => b.st === 'pow' || b.st === 'fly' ? [min(b.pw, 1), .78 - b.w, .78 + b.w] : null,
   };
 
   /* baseball. x, z is home plate and yaw looks at the pitcher */
@@ -84,7 +84,7 @@ export function makeGames(X) {
     },
     press(b) { if (b.sw < 0) { b.sw = 0; audio.play('whiff'); } },
     cam(b) { const h = b.st === 'end' && b.res > 0; return { yaw: b.yaw + (h ? clamp((atan2(b.bx - b.x, b.bz - b.z) - b.yaw + 9 * PI) % (2 * PI) - PI, -.9, .9) * min(b.t, 1) * .8 : .12), tx: b.x - cos(b.yaw) * .35, tz: b.z + sin(b.yaw) * .35, d: 4.6, pit: h ? .02 : .1, ty: h ? 2 : 1.5, fov: 50 }; },
-    text: b => [`${b.score} points${b.hr ? `, ${b.hr} home run${b.hr > 1 ? 's' : ''}` : ''}`, `Pitch ${min(b.ball + 1, b.balls)} of ${b.balls}`], tip: b => b.ball < 3 ? `${key('x')}: swing as the ball reaches you` : '', show(b) { field.visible = true; field.position.set(b.x, 0, b.z); field.rotation.y = b.yaw; }, bar: () => null,
+    text: b => [`${b.score} points${b.hr ? `, ${b.hr} home run${b.hr > 1 ? 's' : ''}` : ''}`, `Pitch ${min(b.ball + 1, b.balls)} of ${b.balls}`], tip: b => b.ball < 3 ? `${key('hit')}: swing as the ball reaches you` : '', show(b) { field.visible = true; field.position.set(b.x, 0, b.z); field.rotation.y = b.yaw; }, bar: () => null,
   };
   const KIND = { kick, hoop, base };
   return {
