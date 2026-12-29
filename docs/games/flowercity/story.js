@@ -5,6 +5,8 @@ const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /* ------------------------------------------------------------------ making a deal
    Almost every problem has a price. You can pay, haggle, trade something you carry, find out what they really want, use your name, or fight. */
+// came by cab? then your car is brought to you, so a driving job can always be done
+function fetchCar(M) { const c = M.car, me = M.me; if (Math.hypot(c.x - me.x, c.z - me.z) < 70) return; const k = M.kerb(me.x, me.z); Object.assign(c, { x: k.x, z: k.z, yaw: k.yaw, vx: 0, vz: 0, on: true }); M.toast('Your car was dropped off for you', 4); }
 export const GOODS = { watch: 'gold watch', sneaks: 'sealed sneakers', bat: 'signed cricket bat', bangles: 'gold bangles' };
 const holds = (M, k) => (M.SV.goods?.[k] || 0) > 0, street = M => M.SV.rep?.street || 0;
 const gain = (M, k) => { M.SV.goods ??= {}; M.SV.goods[k] = (M.SV.goods[k] || 0) + 1; M.toast(`You got: ${GOODS[k]}. You can trade it later`, 6); M.save(); };
@@ -237,6 +239,33 @@ export const missions = [
       M.audio.play('buzz'); await M.talk('Dev', ['Yo! Bro, I am so sorry. I fell asleep. Are you still coming to pick me up?', ['You', '...What do you mean, pick you up?'], 'For Boston Mills. I am at home. I have been at home all night. Why? Who is that breathing?']); M.audio.play('breath', 1); await M.wait(1.5);
     },
     after: () => [['Dev', 'Bro I just watched the last clip. Who is that sitting beside you?'], ['Dev', 'I got four hundred subscribers. We have to go back. I am not going back.']],
+  },
+  {
+    id: 'pies', who: 'Nana Rose', title: 'Twelve Pies', sub: 'Do not brake. Do not breathe', win: 'Georgetown has dessert', pay: 60,
+    look: { parts: ['hair', 'bun', 'apron', 'glasses'], top: '#7a1f2b', bot: '#3a3a44', hair: '#c9c4ba', sk: 0, fem: true, tall: .93 }, at: M => { const s = shopP(M, 'The Apple Factory'); return [s.x, s.z]; },
+    ask: 'Twelve apple pies for the church supper on Main Street in Georgetown, and my driver is at a wedding. You look like you drive with care. That is a joke, dear. I saw you park.', yes: 'I got you, Nana',
+    async go(M, a) {
+      fetchCar(M); const G = M.G, car = M.car; let pies = 12, v0 = 0, x0 = car.x, z0 = car.z, soft = 0; await M.lines(a, ['Every hard knock costs me a pie. So no bumping, no curbs, and no racing.', ['You', 'What about a little racing?'], 'I raised five boys. I know what a little racing is.']);
+      const e = M.free(-8227, 3909); G.note = '12 pies'; const watch = () => { const v = Math.hypot(car.vx, car.vz), far = Math.hypot(car.x - x0, car.z - z0) > 9; if (!far && v0 - v > 3.2 && G.t > soft) { soft = G.t + 1.1; const n = v0 - v > 9 ? 3 : 1; pies = Math.max(0, pies - n); M.audio.play('thud'); M.toast(pies ? `${n > 1 ? 'Three pies' : 'One pie'} on the floor. ${pies} left` : 'That was the last pie', 2.5); G.note = `${pies} pies`; } v0 = far ? 0 : v; x0 = car.x; z0 = car.z; return !pies && 'It is not a pie any more. It is soup'; };
+      M.radio('Nana Rose', 'Take Bovaird out of town, dear. It turns into the Guelph road and it goes all the way to Georgetown.'); M.radio('Nana Rose', 'My mother sold pies on that road. In the snow. Nobody called her a hustler, but she was.');
+      await M.go('Drive the pies to Main Street in Georgetown', e.x, e.z, { car: 1, r: 14, fail: watch }); G.note = ''; const p = M.free(e.x + 5, e.z + 4), k = M.actor('Father Doyle', p.x, p.z, { parts: ['hair', 'glasses'], top: '#17171b', bot: '#17171b', hair: '#d8d5cc', sk: 0 }); k.keep = true;
+      await M.meet(k, 'Give the pies to Father Doyle', pies > 10 ? ['Look at that. Not one crack. Did you fly here?', ['You', 'I drive like an angel, Father'], 'Son, I have heard about you. Even here.'] : pies > 5 ? [`${pies} pies. We were told twelve.`, ['You', 'The road was hungry'], 'I will pray for the road.'] : [`${pies}. For sixty people.`, ['You', 'There was a miracle once with five loaves, right?'], 'Do not bring that into this.']);
+      M.pay(pies * 15, `${pies} pies, still pies`); M.rep('street', pies > 10 ? 2 : 1); M.flag('pies', pies > 10 ? 'all' : 'some');
+    },
+    after: M => [['Nana Rose', M.has('pies') === 'all' ? 'Father Doyle says twelve perfect pies. I told him I have a new grandson. That is you. You do not get a vote.' : 'I heard about the pies. The church ate them with spoons. Everybody was very polite. Come by, you are too thin.']],
+  },
+  {
+    id: 'climb', who: 'Big Steve', title: 'Creditview Climb', sub: 'Three kilometres of real hills', win: 'Fastest car in Caledon', pay: 80,
+    look: { parts: ['cap', 'beard', 'vest'], top: '#8c2f2a', bot: '#39465a', hair: '#6b4526', sk: 0, wide: 1.25, tall: 1.06 }, at: () => [-4893, -4500],
+    ask: 'City car, eh? Out here we have hills. Creditview, from here to Cheltenham. My truck does it in a minute fifty. Loser says "farms feed cities" on the internet.', yes: 'Your truck is slow, bro',
+    async go(M, a) {
+      fetchCar(M); const G = M.G, car = M.car, P = [[-5001, -4588], [-5366, -4960], [-5700, -5298], [-6100, -5702], [-6500, -6107], [-6860, -6471], [-7170, -6785]]; await M.lines(a, ['Seven gates. Stay on the road, stay off my corn, and do not hit a deer. The deer have lawyers.', ['You', 'What do I win?'], 'Money. And respect. Mostly money.']);
+      G.obj = 'Get in your car'; while (!M.me.car) { if (!G.goal || Math.abs(G.goal.x - car.x) + Math.abs(G.goal.z - car.z) > 2) G.goal = { x: car.x, z: car.z, r: 3, car: 1 }; await M.wait(.1); } G.goal = null; for (const n of ['3', '2', '1']) { M.toast(n, .8); M.audio.play('notch'); await M.wait(.8); } M.toast('GO!', 1); M.audio.play('win'); const t0 = G.t; G.score = 2; G.timer = 240; G.late = 'Big Steve is already home, eating'; G.tag = 'Creditview Climb';
+      for (let i = 0; i < P.length; i++) { const q = M.kerb(...P[i]); G.obj = `Gate ${i + 1} of ${P.length}`; G.goal = { x: q.x, z: q.z, r: 15, car: 1 }; while (Math.hypot(car.x - q.x, car.z - q.z) > 15 || !M.me.car) await M.wait(.05); M.audio.play('coin'); if (i === 2) M.radio('Big Steve', 'That is the river down there. Do not go look at it from up close.'); if (i === 4) M.radio('Big Steve', 'You are not bad. My cousin put a tractor in that ditch, and he was walking.'); }
+      const s = Math.round(G.t - t0); G.goal = null; G.timer = null; G.score = 0; const win = s < 125; M.pay(win ? 300 : s < 165 ? 150 : 50, `${s} seconds`); M.rep('street', win ? 2 : 1); M.flag('climb', win ? 'won' : 'ran');
+      await M.talk('Big Steve', win ? [`${s} seconds. In THAT.`, ['You', 'Farms feed cities, brother'], 'Do not make me like you.'] : [`${s} seconds. My truck says hello.`, ['You', 'Your truck had a head start of thirty years'], 'Fair. Come back in summer. We race lawnmowers.']);
+    },
+    after: M => [['Big Steve', M.has('climb') === 'won' ? 'I told everybody my truck was sick that day. If anybody asks, it had a cough.' : 'You still owe the internet a video. "Farms feed cities." Say it with your chest.']],
   },
   {
     id: 'dinger', again: 1, who: 'Coach Mike', title: 'Going, Going, Gone', sub: 'Ten pitches. Hit something', win: '',
