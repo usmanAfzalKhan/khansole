@@ -2,15 +2,15 @@
 export const controls = {
   // the same layout as GTA 6 on PS5 and Xbox
   pad: [
-    ['ls', 'Walk. In a car: steer. In a plane: pitch and roll'],
+    ['ls', 'Walk. In a car: steer. In a plane: pull back to climb, push to dive, sideways to lean'],
     ['rs', 'Look around'],
     ['rt', 'Shoot. In a car: go. In a plane: throttle up'],
     ['lt', 'Aim. In a car: brake, then reverse. In a plane: throttle down'],
-    ['a', 'Jump. In a car: handbrake. In a chat: choose'],
+    ['a', 'Jump. In a car: handbrake. Falling: open the parachute. In a chat: choose'],
     ['b', 'Tap to crouch, hold to run. In a car: headlights'],
     ['x', 'Hit, or reload'],
     ['y', 'Talk, use, open doors, get in or out of anything you can drive. While aiming: swap weapon'],
-    ['lb', 'Tap to put your weapon away, hold for the weapon wheel'],
+    ['lb', 'Tap to put your weapon away, hold for the weapon wheel. In a plane: turn left'],
     ['rb', 'Take cover. In a fight: throw a grenade. In a car: shoot. In a plane: turn right'],
     ['l3', 'Run. In a car: horn, hold for the booster'],
     ['r3', 'Hold to look behind you. Tap to change the view'],
@@ -24,6 +24,8 @@ export const controls = {
   // the same keys as GTA 5 on a computer
   keys: [
     [[['W', 'KeyW'], ['A', 'KeyA'], ['S', 'KeyS'], ['D', 'KeyD']], 'Walk and drive'],
+    [[['W', 'KeyW'], ['S', 'KeyS'], ['A', 'KeyA'], ['D', 'KeyD']], 'In a plane: engine up, engine down, turn left, turn right'],
+    [[['Arrows', 'ArrowDown']], 'In a plane: down lifts the nose, up drops it, left and right lean. F jumps out, Space opens the parachute'],
     [[['Mouse', 'Mouse0']], 'Look around. Left click shoots, right click aims, the wheel swaps weapons'],
     [[['Shift', 'ShiftLeft']], 'Run. In a car: hold for the booster'],
     [[['Space', 'Space']], 'Jump. In a car: handbrake'],
@@ -48,7 +50,7 @@ export const controls = {
     ['Use', 'Talk, visit a shop, pick things up, hit the ball'],
     ['Car', 'Get in or out. With nothing near: get your car sent to you'],
     ['Jump', 'Jump. In the car: handbrake'],
-    ['Go and Stop', 'Drive, brake and reverse'],
+    ['Go and Stop', 'Drive, brake and reverse. In a plane: engine up and down, and the left thumb steers'],
     ['Duck / Boost', 'Crouch. In the car: hold for the booster'],
     ['Map', 'Map and GPS'],
   ],
