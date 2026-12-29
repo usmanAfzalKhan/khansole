@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { phoneKit, thumbs, MOBILE } from '../../phone.js?v=1';
+import { phoneKit, thumbs, MOBILE } from '../../phone.js?v=2';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -418,7 +418,7 @@ function wireUi() {
 /* ================= picture setup and the loop ================= */
 let hero, top = 1;
 const slowGpu = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /intel|mali|adreno|powervr|apple gpu|swiftshader/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return true; } })();
-function quality(reset) { if (reset) SCALE = OPT.q === 2 ? .55 : OPT.q === 0 ? clamp(store.get('scale', slowGpu ? .6 : 1), .42, 1) : 1; top = 1; const aa = OPT.q === 1 ? 4 : 0; for (const r of [composer.renderTarget1, composer.renderTarget2]) if (r.samples !== aa) { r.samples = aa; r.dispose(); } const pr = min(devicePixelRatio || 1, OPT.q === 1 ? 2 : 1.35) * SCALE; const w = innerWidth, h = innerHeight; grade.uniforms.aa.value.set(aa ? 0 : 1 / (w * pr), aa ? 0 : 1 / (h * pr)); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr / 1.5, h * pr / 1.5); cam.aspect = vcam.aspect = w / h; vcam.fov = w < h ? 72 : 56; vcam.updateProjectionMatrix(); grade.uniforms.asp.value = w / h; }
+function quality(reset) { if (reset) SCALE = OPT.q === 2 ? .55 : OPT.q === 0 ? clamp(store.get('scale', slowGpu ? .6 : 1), .34, 1) : 1; top = 1; const aa = OPT.q === 1 ? 4 : 0; for (const r of [composer.renderTarget1, composer.renderTarget2]) if (r.samples !== aa) { r.samples = aa; r.dispose(); } const pr = min(devicePixelRatio || 1, OPT.q === 1 ? 2 : 1.35) * SCALE; const w = innerWidth, h = innerHeight; grade.uniforms.aa.value.set(aa ? 0 : 1 / (w * pr), aa ? 0 : 1 / (h * pr)); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr / 1.5, h * pr / 1.5); cam.aspect = vcam.aspect = w / h; vcam.fov = w < h ? 72 : 56; vcam.updateProjectionMatrix(); grade.uniforms.asp.value = w / h; }
 async function boot() {
   const step = async (t, f) => { $('lead').textContent = t; await new Promise(r => setTimeout(r, 30)); return f(); };
   await step('Painting the armour', () => { T = paint(renderer, 1024); detail.value = T.wear; }); await step('Building the canyon', () => { W = buildWorld(renderer, T); scene = W.scene; fx = makeFx(scene, T.wear); });
@@ -445,7 +445,7 @@ function loop(t) {
   if (!G.hold) requestAnimationFrame(loop); if (resize) { resize = false; quality(); } const raw = min(.25, (t - lastT) / 1000 || .016); lastT = t; const dt = min(.034, raw); pollPad(dt); stepPads(); if (!G.paused) { G.state === 'menu' ? (G.t += dt, fx.update(dt)) : sim(dt); } view(G.paused ? 0 : dt); renderer.info.reset(); composer.render(); drawHud(dt);
   const near2 = actors.filter(a => a.team && a.alive).length; if (OPT.music) audio.music(G.state === 'menu' ? .05 : G.paused ? .02 : G.phase === 'fight' ? min(1, .35 + near2 * .09) : .18); else audio.music(-1);
   // auto picture: get smaller fast when frames are late, creep back up when there is room, remember what worked
-  if (OPT.q === 0 && !document.hidden && raw < .2) { ms = lerp(ms, raw * 1000, .08); slowT = ms > 19.5 ? slowT + raw : 0; goodT = ms < 17.4 ? goodT + raw : 0; if (slowT > .5 && SCALE > .42) { top = min(top, SCALE * .97); SCALE = max(.42, SCALE * clamp(sqrt(16 / ms), .7, .93)); slowT = goodT = 0; ms = 16.7; resize = true; store.set('scale', SCALE); } else if (goodT > 8 && SCALE * 1.08 <= top) { SCALE *= 1.08; goodT = 0; resize = true; store.set('scale', SCALE); } }
+  if (OPT.q === 0 && !document.hidden && raw < .2) { ms = lerp(ms, raw * 1000, .05); slowT = ms > 17.4 ? slowT + raw : 0; goodT = ms < 17 ? goodT + raw : 0; if (slowT > .6 && SCALE > .34) { top = min(top, SCALE * .97); SCALE = max(.34, SCALE * clamp(sqrt(16 / ms), .7, .93)); slowT = goodT = 0; ms = 16.7; resize = true; store.set('scale', SCALE); } else if (goodT > 14 && SCALE * 1.08 <= top) { SCALE *= 1.08; goodT = 0; resize = true; store.set('scale', SCALE); } }
 }
 addEventListener('resize', () => { resize = true; });
 

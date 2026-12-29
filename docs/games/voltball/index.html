@@ -4,7 +4,7 @@
 <link rel="icon" href="../../logo.svg" type="image/svg+xml">
 <meta name="claude:search" content="A 3D rocket car football game for one player against a computer opponent. You drive, boost, jump and flip a small car to knock a giant ball into the other goal inside a floodlit night stadium. Similar to car soccer arcade games. Works with an Xbox controller, a keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=1"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voltball"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
+<link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=2"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Voltball"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--blue:#35b6ff;--orange:#ff7b2e;--ink:#f3f8fa;--deep:#04131a}
@@ -79,7 +79,7 @@ button[aria-pressed=true]{background:var(--ink);color:var(--deep)}
 <script type="module">
 import {readPad,NAMES} from '../../pad.js';
 import {controls} from './controls.js?v=2';
-import {phoneKit,thumbs,MOBILE} from '../../phone.js?v=1';
+import {phoneKit,thumbs,MOBILE} from '../../phone.js?v=2';
 const $=id=>document.getElementById(id);
 let THREE,EffectComposer,RenderPass,UnrealBloomPass,OutputPass,RoomEnvironment;
 try{
@@ -111,8 +111,9 @@ scene.add(new THREE.HemisphereLight('#bfe9ff','#0a2a2a',.9));
 const sun=new THREE.DirectionalLight('#ffffff',1.5);sun.position.set(20,50,10);scene.add(sun);
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,cam));
 const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.55,.5,.82);composer.addPass(bloom);composer.addPass(new OutputPass());
-let quality=2;
-function resize(){const w=innerWidth,h=innerHeight,pr=[.75,1,1.5][quality];
+// picture sharpness steps, best last; the first two also leave out the glow. The game moves down by itself when frames come late
+const LV=[.5,.62,.62,.75,.88,1,1.25,1.5];let quality=7;try{const q=+localStorage.getItem('voltball-q');if(q>0||localStorage.getItem('voltball-q')==='0')quality=Math.min(7,Math.max(0,q))}catch(e){}
+function resize(){const w=innerWidth,h=innerHeight,pr=LV[quality];
   renderer.setPixelRatio(Math.min(devicePixelRatio,pr));renderer.setSize(w,h,false);composer.setPixelRatio(Math.min(devicePixelRatio,pr));composer.setSize(w,h);
   cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -559,11 +560,11 @@ function draw(dt){
     if(c.textContent!==s)c.textContent=s;c.classList.toggle('low',G.ot||G.time<=10);$('s0').textContent=G.score[0];$('s1').textContent=G.score[1];
     $('bn').textContent=Math.round(me.boost);$('arc').style.strokeDashoffset=326.7*(1-me.boost/100)}
   if(ac){const on=['count','play','goal','replay'].includes(G.state)&&!G.paused,n=ac.currentTime;eng.frequency.setTargetAtTime(48+me.v.length()*3.6,n,.06);engG.gain.setTargetAtTime(on?.09:0,n,.1);tyreG.gain.setTargetAtTime(on&&me.ground&&me.slip>3.5?Math.min(.34,me.slip*.03):0,n,.05);booG.gain.setTargetAtTime(on&&me.boosting?.3:0,n,.05);crowdG.gain.setTargetAtTime(.04+hype*.3,n,.2)}
-  if(quality)composer.render(dt);else renderer.render(scene,cam);
+  if(quality>1)composer.render(dt);else renderer.render(scene,cam);
 }
-let last=0,acc=0,slowT=0,nF=0;
+let last=0,acc=0,slowT=0,nF=0,okN=0,upN=0,nT=1;
 function frame(now){requestAnimationFrame(frame);let dt=(now-last)/1000;last=now;pollPad();kit.step();pads2.step();pads2.word('boost',String(Math.round(cars[0].boost)));
-  if(dt<.2){slowT+=dt;if(++nF===120){if(slowT/120>1/38&&quality>0){quality--;resize()}slowT=nF=0}} // drop graphics quality on slow machines
+  if(dt<.2&&!document.hidden){if(++nF<1)slowT=0;else slowT+=dt;if(nF===70){const a=slowT/70;if(a>.0174&&quality>0){quality=Math.max(0,quality-(a>.022?2:1));okN=upN&&nT-upN<20?-250:0;try{localStorage.setItem('voltball-q',quality)}catch(e){}resize();nF=-20}else{if(a<.0169&&++okN>12&&quality<7){okN=0;upN=nT;quality++;try{localStorage.setItem('voltball-q',quality)}catch(e){}resize()}nF=0}nT++;slowT=0}} // stay at 59 or more: a less sharp picture before a slower one
   dt=Math.min(dt,.05);
   if(!G.paused){slow=G.state==='goal'&&G.t>1.35&&!calm?.35:1;acc+=dt*slow;while(acc>=DT){acc-=DT;step()}stepParticles(dt*slow)}
   draw(G.paused?0:dt)}

@@ -48,6 +48,8 @@ const BARK = {
   ally: ['Got one! Did you see that?', 'Eat that, kutte!', 'Yeah buddy! Lightweight!'],
 };
 
+// a soft round dot, so dust, smoke and sparks never look like little squares
+export const softDot = () => { const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(.35, '#ffffffd0'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
 export function makeFight(X) {
   const { G, me, car, C, I, SV, D } = X, W = () => X.world(), foes = [], pals = [], raiders = [], loot = [], fxp = [], trace = [];
   const arm = { k: 0, show: 'fist', cur: 'fist', clip: {}, cd: 0, rl: 0, out: 0, bloom: 0 };
@@ -57,7 +59,7 @@ export function makeFight(X) {
 
   /* ---------- drawing: smoke, sparks, tracers ---------- */
   const N = 700, pg = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['color', 3]]) pg.setAttribute(k, new THREE.BufferAttribute(new Float32Array(N * n), n).setUsage(THREE.DynamicDrawUsage));
-  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: .13, vertexColors: true, transparent: true, opacity: .9, depthWrite: false })); pts.frustumCulled = false; X.scene.add(pts);
+  const pts = new THREE.Points(pg, new THREE.PointsMaterial({ size: .16, map: softDot(), vertexColors: true, transparent: true, opacity: .85, depthWrite: false })); pts.frustumCulled = false; X.scene.add(pts);
   const cashM = new THREE.InstancedMesh(new THREE.BoxGeometry(.24, .035, .11), bills(), 24); cashM.frustumCulled = false; cashM.count = 0; X.scene.add(cashM);
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(80 * 18), 3).setUsage(THREE.DynamicDrawUsage)); const lines = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: '#ffe2a0', transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })); lines.frustumCulled = false; X.scene.add(lines);
   const flash = new THREE.PointLight('#ffc46a', 0, 14, 1.6); flash.position.y = -50; X.scene.add(flash);

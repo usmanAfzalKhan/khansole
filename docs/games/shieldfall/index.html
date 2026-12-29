@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Shieldfall | Khansole</title><meta name="description" content="A sci-fi shooter in your browser. Hold the relay against eight waves of armoured aliens. Free, no login.">
-<link rel="icon" href="../../logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=1"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shieldfall"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
+<link rel="icon" href="../../logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=2"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Shieldfall"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#0a0f12;color:#eef6fa;font:500 18px/1.4 'Saira Condensed',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#h{pointer-events:none}.live #c{cursor:none}
@@ -23,7 +23,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;align-items:baseline
 @media(prefers-reduced-motion:reduce){#ban.on,#med.on{animation-timing-function:steps(1)}}
 .mobile .screen{padding-left:max(24px,var(--sl))}</style>
 <!-- After changing any game file, raise every v= number here so browsers fetch the new one -->
-<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/jsm/","./kit.js":"./kit.js?v=5","./tex.js":"./tex.js?v=5","./world.js":"./world.js?v=5","./fx.js":"./fx.js?v=5","./audio.js":"./audio.js?v=5","./controls.js":"./controls.js?v=5"}}</script>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/jsm/","./kit.js":"./kit.js?v=6","./tex.js":"./tex.js?v=6","./world.js":"./world.js?v=6","./fx.js":"./fx.js?v=6","./audio.js":"./audio.js?v=6","./controls.js":"./controls.js?v=6"}}</script>
 </head><body>
 <canvas id="c" aria-label="Shieldfall game view"></canvas><canvas id="h" aria-hidden="true"></canvas>
 <div id="ban" role="status"></div><div id="med" role="status"></div>
@@ -37,5 +37,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;align-items:baseline
 <section class="screen" id="pause" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="restart">Restart</button><button id="quit">Main menu</button></div><div class="row sets"></div><div class="row"><button class="helpb">Controls and controller help</button></div></section>
 <section class="screen" id="over" hidden><h2 id="ot"></h2><dl id="ostats"></dl><div class="row"><button class="go" id="again">Play again</button><button id="more" hidden>Keep fighting</button><button id="home">Main menu</button></div></section>
 <section class="screen" id="help" hidden><h2>Controls</h2><div class="cols"><div><h3>Controller</h3><dl id="hpad"></dl></div><div><h3>Keyboard and mouse</h3><dl id="hkey"></dl></div><div><h3>Phone</h3><dl id="htouch"></dl></div><div><h3>Good to know</h3><p>Your shield comes back if nobody hits you for a few seconds, so get behind something.</p><p>Energy weapons break shields. Bullets finish the job. Without a shield, one rifle shot to the head kills.</p><p>Controller not working? Click the game once, press a button on it, and close Steam if it is open.</p></div></div><div class="row"><button class="go" id="hback">Back</button></div></section>
-<script type="module" src="game.js?v=5"></script>
+<script type="module" src="game.js?v=6"></script>
 </body></html>

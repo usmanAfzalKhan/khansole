@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { phoneKit, thumbs, MOBILE } from '../../phone.js?v=1';
+import { phoneKit, thumbs, MOBILE } from '../../phone.js?v=2';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -359,7 +359,7 @@ function wireUi() {
 
 /* ================= setup and the loop ================= */
 const slowGpu = (() => { try { const g = renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); return /intel|mali|adreno|powervr|apple gpu|swiftshader/i.test(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return true; } })();
-function quality(reset) { if (reset) { SCALE = OPT.q === 2 ? .55 : OPT.q === 0 ? clamp(store.get('scale', slowGpu ? .6 : 1), .4, 1) : 1; top = 1; } const aa = OPT.q === 1 ? 4 : 0; for (const r of [composer.renderTarget1, composer.renderTarget2]) if (r.samples !== aa) { r.samples = aa; r.dispose(); } const pr = min(devicePixelRatio || 1, OPT.q === 1 ? 2 : 1.35) * SCALE, w = innerWidth, h = innerHeight; grade.uniforms.aa.value.set(aa ? 0 : 1 / (w * pr), aa ? 0 : 1 / (h * pr)); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr / 2, h * pr / 2); cam.aspect = w / h; }
+function quality(reset) { if (reset) { SCALE = OPT.q === 2 ? .55 : OPT.q === 0 ? clamp(store.get('scale', slowGpu ? .6 : 1), .34, 1) : 1; top = 1; } const aa = OPT.q === 1 ? 4 : 0; for (const r of [composer.renderTarget1, composer.renderTarget2]) if (r.samples !== aa) { r.samples = aa; r.dispose(); } const pr = min(devicePixelRatio || 1, OPT.q === 1 ? 2 : 1.35) * SCALE, w = innerWidth, h = innerHeight; grade.uniforms.aa.value.set(aa ? 0 : 1 / (w * pr), aa ? 0 : 1 / (h * pr)); renderer.setPixelRatio(pr); renderer.setSize(w, h, false); composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w * pr / 2, h * pr / 2); cam.aspect = w / h; }
 let dartGeo, dartMat, mineGeo, mineMat;
 async function boot() {
   const step = async (t, f) => { $('lead').textContent = t; await new Promise(r => setTimeout(r, 30)); return f(); }; try { await document.fonts.load("800 46px 'Saira Condensed'"); } catch { }
@@ -382,8 +382,8 @@ function loop(t) {
   if (!G.hold) requestAnimationFrame(loop); if (resize) { resize = false; quality(); } const raw = min(.25, (t - lastT) / 1000 || .016); lastT = t; const dt = min(.034, raw); pollPad(dt); kit.step(); pads2.step(); if (G.state === 'play' && !G.paused) sim(dt); else if (G.state === 'menu') { G.t += dt; fx.update(dt); } view(G.paused || G.state === 'over' ? 0 : dt); draw(dt); if (OPT.music) audio.music(G.state === 'menu' ? .1 : G.paused ? .02 : inFight() ? .85 : vans.some(v => !v.dead) && me.mode === 'car' ? .95 : .2); else audio.music(-1);
   // auto picture: shrink when frames are late, but undo it if that did not help (the screen itself is the limit), and creep back up when there is room
   if (OPT.q === 0 && !document.hidden && raw < .2) {
-    ms = lerp(ms, raw * 1000, .08); capT -= raw; if (trial) { trial.t += raw; if (trial.t > 1.2) { if (ms > trial.ms * .93 && trial.s <= 1) { SCALE = trial.s; capT = 45; resize = true; } else store.set('scale', SCALE); trial = null; slowT = goodT = 0; } return; }
-    slowT = ms > 19.5 && capT <= 0 ? slowT + raw : 0; goodT = ms < 17.4 ? goodT + raw : 0; if (slowT > .8 && SCALE > .4) { trial = { t: 0, ms, s: SCALE }; top = min(top, SCALE * .97); SCALE = max(.4, SCALE * .78); slowT = goodT = 0; resize = true; } else if (goodT > 8 && SCALE * 1.08 <= top) { SCALE *= 1.08; goodT = 0; resize = true; store.set('scale', SCALE); }
+    ms = lerp(ms, raw * 1000, .05); capT -= raw; if (trial) { trial.t += raw; if (trial.t > 1.2) { if (ms > 17.4 && ms > trial.ms * .96 && trial.s <= 1) { SCALE = trial.s; capT = 20; resize = true; } else store.set('scale', SCALE); trial = null; slowT = goodT = 0; } return; }
+    slowT = ms > 17.4 && capT <= 0 ? slowT + raw : 0; goodT = ms < 17 ? goodT + raw : 0; if (slowT > .6 && SCALE > .34) { trial = { t: 0, ms, s: SCALE }; top = min(top, SCALE * .97); SCALE = max(.34, SCALE * (ms > 21 ? .72 : .86)); slowT = goodT = 0; resize = true; } else if (goodT > 14 && SCALE * 1.08 <= top) { SCALE *= 1.08; goodT = 0; resize = true; store.set('scale', SCALE); }
   }
 }
 addEventListener('resize', () => { resize = true; });

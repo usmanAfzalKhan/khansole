@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Nightjar | Khansole</title><meta name="description" content="A night-city adventure in your browser. Glide, grapple, fight and drive to win back a city in the dark. Free, no login.">
-<link rel="icon" href="../../logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=1"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nightjar"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
+<link rel="icon" href="../../logo.svg" type="image/svg+xml"><link rel="stylesheet" href="../../fonts/saira.css"><script src="../../sideways.js?v=2"></script><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="../../icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Nightjar"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0f12">
 <style>
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#0a0f12;color:#eef6fa;font:500 18px/1.4 'Saira Condensed',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#h{pointer-events:none}.live #c{cursor:none}
@@ -23,7 +23,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;align-items:baseline
 @media(prefers-reduced-motion:reduce){#ban.on,#med.on{animation-timing-function:steps(1)}}
 .mobile .screen{padding-left:max(24px,var(--sl))}</style>
 <!-- After changing any game file, raise every v= number here so browsers fetch the new one -->
-<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/jsm/","./body.js":"./body.js?v=2","./city.js":"./city.js?v=2","./fx.js":"./fx.js?v=2","./look.js":"./look.js?v=2","./sound.js":"./sound.js?v=2","./controls.js":"./controls.js?v=2"}}</script>
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/jsm/","./body.js":"./body.js?v=3","./city.js":"./city.js?v=3","./fx.js":"./fx.js?v=3","./look.js":"./look.js?v=3","./sound.js":"./sound.js?v=3","./controls.js":"./controls.js?v=3"}}</script>
 </head><body>
 <canvas id="c" aria-label="Nightjar game view"></canvas><canvas id="h" aria-hidden="true"></canvas>
 <div id="ban" role="status"></div>
@@ -36,5 +36,5 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 18px;align-items:baseline
 <section class="screen" id="pause" hidden><h2>Paused</h2><div class="row"><button class="go" id="resume">Resume</button><button id="retry">Restart this part</button><button id="quit">Main menu</button></div><div class="row sets"></div><div class="row"><button class="helpb">Controls and controller help</button></div></section>
 <section class="screen" id="over" hidden><h2>The lights are back on</h2><dl id="ostats"></dl><div class="row"><button class="go" id="keep">Keep patrolling</button><button id="home">Main menu</button></div></section>
 <section class="screen" id="help" hidden><h2>Controls</h2><div class="cols"><div><h3>Controller</h3><dl id="hpad"></dl></div><div><h3>Keyboard and mouse</h3><dl id="hkey"></dl></div><div><h3>Phone</h3><dl id="htouch"></dl></div><div><h3>Good to know</h3><p>In the car with a controller: A is the rocket, B is drift, Y launches you out into the air.</p><p>Yellow ring: counter. Red or green ring: dodge. Shields, shock sticks and big people need a wing flash first.</p><p>While the grapple pulls you up, press jump to fling yourself into a glide.</p><p>Controller not working? Click the game once, press a button on it, and close Steam if it is open.</p></div></div><div class="row"><button class="go" id="hback">Back</button></div></section>
-<script type="module" src="game.js?v=2"></script>
+<script type="module" src="game.js?v=3"></script>
 </body></html>

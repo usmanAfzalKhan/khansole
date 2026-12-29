@@ -34,7 +34,7 @@ export function phoneKit({ live }) {
   let awake = null, was = false; const stay = async () => { if (awake || document.hidden) return; awake = 1; try { awake = await navigator.wakeLock?.request('screen') || 1; awake.addEventListener?.('release', () => { awake = null; }); } catch { awake = 1; } };
   document.addEventListener('visibilitychange', () => { if (!document.hidden && awake === null && live()) stay(); }); for (const k of ['gesturestart', 'dblclick']) document.addEventListener(k, e => e.preventDefault(), { passive: false });
   // pressing Play, Resume or Play again on the screen is the moment a phone lets a page go full screen
-  document.addEventListener('click', e => { if (e.target.closest?.('.go') && !e.target.closest('#help')) window.Sideways?.full(); });
+  document.addEventListener('click', e => { if (e.target.closest?.('.go') && !e.target.closest('#help')) window.Sideways?.full?.(); });
   kit.step = () => { const l = live(); if (l && !was) stay(); was = l; };
   return kit;
 }

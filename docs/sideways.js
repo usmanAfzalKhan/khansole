@@ -2,7 +2,7 @@
 // the page is turned a quarter turn here instead, and everything that asks about sizes and touches is given the turned numbers.
 // Load this before anything else on the page, as a plain script.
 (() => {
-  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&]phone/.test(location.search), root = document.documentElement, S = window.Sideways = { on: false, phone };
+  const phone = matchMedia('(hover: none) and (pointer: coarse)').matches || /[?&]phone/.test(location.search), root = document.documentElement, S = window.Sideways = { on: false, phone, full() {} };
   const inset = (t, r, b, l) => `:root{--st:env(safe-area-inset-${t},0px);--sr:env(safe-area-inset-${r},0px);--sb:env(safe-area-inset-${b},0px);--sl:env(safe-area-inset-${l},0px)}`;
   const st = document.createElement('style'); st.textContent = inset('top', 'right', 'bottom', 'left'); document.head.append(st); if (!phone) return;
   const find = (o, k) => { for (; o; o = Object.getPrototypeOf(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d) return d; } }, gw = find(window, 'innerWidth').get, gh = find(window, 'innerHeight').get, W = () => gw.call(window), H = () => gh.call(window);
