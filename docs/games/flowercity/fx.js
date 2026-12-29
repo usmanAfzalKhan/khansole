@@ -1,8 +1,8 @@
-// Glow around lights, sun shafts, wet-road mirror and light beams. Anything that costs too much for this computer is dropped on its own.
+// Glow around lights, sun shafts, and light beams. Anything that costs too much for this computer is dropped on its own.
 import * as THREE from 'three';
 const { min, max, round, sin, cos, hypot } = Math;
-export function makeFx(R, scene, U, WET) {
-  const HF = THREE.HalfFloatType, rt = new THREE.WebGLRenderTarget(4, 4, { type: HF, samples: 4 }), a = new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false }), b = a.clone(), mir = new THREE.WebGLRenderTarget(4, 4, { type: HF }); let w = 0, h = 0, tick = 0;
+export function makeFx(R, scene, U) {
+  const HF = THREE.HalfFloatType, rt = new THREE.WebGLRenderTarget(4, 4, { type: HF, samples: 4 }), a = new THREE.WebGLRenderTarget(4, 4, { type: HF, depthBuffer: false }), b = a.clone(); let w = 0, h = 0, tick = 0;
   const cam2 = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const quad = new THREE.Mesh(tri); quad.frustumCulled = false; const sc = new THREE.Scene(); sc.add(quad);
   const vs = 'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', mat = (u, f, o = {}) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: 'varying vec2 v;' + f, depthTest: false, depthWrite: false, ...o });
   const V2 = (x = 0, y = 0) => new THREE.Vector2(x, y);
@@ -18,15 +18,13 @@ float e=length((v-.5)*vec2(1.05,.95));k*=1.-.32*smoothstep(.42,.86,e);gl_FragCol
 #include <colorspace_fragment>
 gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(T)*91.)-.5)*.007;}`);
   const pass = (m, to) => { quad.material = m; R.setRenderTarget(to); R.render(sc, cam2); };
-  const mc = new THREE.PerspectiveCamera(), p = new THREE.Vector3(), q = new THREE.Vector3(), L = new THREE.Vector3(); mc.layers.set(4); const wet = WET, M = WET.mat.value; WET.tex.value = mir.texture;
-  return { wet, level: 2, scale: 1, get samples() { return rt.samples; }, set samples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },
+  const p = new THREE.Vector3(), q = new THREE.Vector3();
+  return { level: 2, scale: 1, get samples() { return rt.samples; }, set samples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },
     draw(cam, sun, night, rain) {
-      const s = R.getDrawingBufferSize(V2()); last.uniforms.p.value.set(1 / (s.x * this.scale), 1 / (s.y * this.scale)); s.x = max(4, round(s.x * this.scale)); s.y = max(4, round(s.y * this.scale)); if (s.x !== w || s.y !== h) { w = s.x; h = s.y; rt.setSize(w, h); a.setSize(max(1, w >> 2), max(1, h >> 2)); b.setSize(max(1, w >> 2), max(1, h >> 2)); mir.setSize(max(1, w >> 2), max(1, h >> 2)); }
-      const W = this.level > 1 ? max(rain, min(1, max(0, (night - .35) * 2.2))) : 0; wet.on.value = W;
-      if (W > .02 && tick++ % 2 === 0) { cam.updateMatrixWorld(); p.setFromMatrixPosition(cam.matrixWorld); cam.getWorldDirection(q); mc.position.set(p.x, -p.y, p.z); mc.up.set(0, 1, 0); L.set(p.x + q.x, -(p.y + q.y), p.z + q.z); mc.lookAt(L); mc.fov = cam.fov; mc.aspect = cam.aspect; mc.near = cam.near; mc.far = 260; mc.updateProjectionMatrix(); mc.updateMatrixWorld(); M.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mc.projectionMatrix).multiply(mc.matrixWorldInverse); const au = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false; R.setRenderTarget(mir); R.setClearColor(scene.fog.color, 1); R.clear(); R.render(scene, mc); R.setRenderTarget(null); R.shadowMap.autoUpdate = au; }
+      const s = R.getDrawingBufferSize(V2()); last.uniforms.p.value.set(1 / (s.x * this.scale), 1 / (s.y * this.scale)); s.x = max(4, round(s.x * this.scale)); s.y = max(4, round(s.y * this.scale)); if (s.x !== w || s.y !== h) { w = s.x; h = s.y; rt.setSize(w, h); a.setSize(max(1, w >> 2), max(1, h >> 2)); b.setSize(max(1, w >> 2), max(1, h >> 2)); }
       if (this.level < 1) { R.setRenderTarget(rt); R.render(scene, cam); last.uniforms.gl.value = 0; last.uniforms.s.value.z = 0; pass(last, null); return; }
       R.setRenderTarget(rt); R.render(scene, cam); bright.uniforms.p.value.set(1 / w, 1 / h); bright.uniforms.k.value = 1.5 - night * .85; pass(bright, a); blur.uniforms.t.value = a.texture; blur.uniforms.p.value.set(4 / w, 0); pass(blur, b); blur.uniforms.t.value = b.texture; blur.uniforms.p.value.set(0, 4 / h); pass(blur, a); blur.uniforms.t.value = a.texture; blur.uniforms.p.value.set(9 / w, 0); pass(blur, b); blur.uniforms.t.value = b.texture; blur.uniforms.p.value.set(0, 9 / h); pass(blur, a);
-      p.copy(cam.position).addScaledVector(sun.v, 500).project(cam); cam.getWorldDirection(q); const f = q.dot(sun.v); last.uniforms.s.value.set(p.x * .5 + .5, p.y * .5 + .5, f > .15 && night < .8 ? min(1, (f - .15) * 1.6) * .42 * (1 - night) : 0); last.uniforms.c.value.copy(sun.c); last.uniforms.gl.value = .5 + night * .55; last.uniforms.asp.value = w / h; pass(last, null);
+      p.copy(cam.position).addScaledVector(sun.v, 500).project(cam); cam.getWorldDirection(q); const f = q.dot(sun.v); last.uniforms.s.value.set(p.x * .5 + .5, p.y * .5 + .5, f > .15 && night < .8 ? min(1, (f - .15) * 1.6) * .42 * (1 - night) : 0); last.uniforms.c.value.copy(sun.c); last.uniforms.gl.value = .5 - night * .15; last.uniforms.asp.value = w / h; pass(last, null);
     } };
 }
 // a soft cone of lit dust, brightest at the lamp

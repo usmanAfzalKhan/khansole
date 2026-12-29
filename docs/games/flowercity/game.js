@@ -17,7 +17,6 @@ import { voice } from './voice.js';
 import { makeFx } from './fx.js';
 import { loadHill, S as hillS, H as hillH, rel, bump, railY, UC, hillScene, decks } from './hill.js';
 import { loadFences } from './land.js';
-import { WET } from './world.js';
 
 const { PI, sin, cos, abs, min, max, hypot, atan2, floor, round, random, exp, sqrt } = Math;
 const $ = s => document.querySelector(s), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, wrap = a => atan2(sin(a), cos(a)), pick = a => a[random() * a.length | 0], dist = (a, b) => hypot(a.x - b.x, a.z - b.z);
@@ -520,7 +519,7 @@ function tick(dt) { G.mt = (G.mt || 0) + dt; if (G.state === 'play') { const n =
   crash = makeCrash({ G, me, car, cars, peds, audio, rumble, toast, W: () => W, at, heat: n => fight.heat(n), calm: () => fight.calm(true), foes: () => fight.foes, raiders: () => fight.raiders, smoke: (...a) => fight.smoke(...a), puff: (...a) => fight.sparks(...a), clean: t => voice.clean(t), speak: (n, t, v) => voice.speak(n, t, { vol: v }), look: () => randomLook(random), name: () => 'Driver', money: () => SV.money, pay });
   yard = makeKids({ G, me, car, scene, voice, along, W: () => W }); park = makePark({ G, me, car, scene, audio, voice, W: () => W });
   spots = makePlaces({ G, me, I, C, audio, toast, scene, key, W: () => W, look: r => randomLook(r), menu: t => /cafe|fast_food|restaurant|bakery|ice_cream|convenience|supermarket|butcher|greengrocer|variety/.test(t) ? chat.menu[/cafe/.test(t) ? 'cafe' : /ice/.test(t) ? 'ice' : /bakery/.test(t) ? 'bakery' : /restaurant|fast/.test(t) ? 'food' : 'shop'] : null });
-  hillScene(scene, [sky, ...crowd.meshes(), ...train, ...Object.values(fleet.m), fleet.w, ...Object.values(still.m), still.w]); fx = makeFx(R, scene, U, WET); for (const o of [sky, hemi, sun]) o.layers.enable(4); for (const m of [...Object.values(fleet.m), fleet.w]) m.layers.enable(4);
+  hillScene(scene, [sky, ...crowd.meshes(), ...train, ...Object.values(fleet.m), fleet.w, ...Object.values(still.m), still.w]); fx = makeFx(R, scene, U); for (const o of [sky, hemi, sun]) o.layers.enable(4); for (const m of [...Object.values(fleet.m), fleet.w]) m.layers.enable(4);
   phone = makePhone({ goods: GOODS, SV, G, D, audio, save, key, rumble, answer, loose: () => free2(), lock: () => lock() }); placeEggs(); placeSuns(); setStep(step); fit(); menu(); W.near(me.x, me.z, 190); speedTest(true); // get everything ready now so nothing hitches the first time it shows up
   { const v = []; scene.traverse(o => { if (!o.visible) { v.push(o); o.visible = true; } for (const m of [o.material].flat()) if (m) for (const k of ['map', 'emissiveMap', 'alphaMap']) if (m[k]) R.initTexture(m[k]); }); R.compile(scene, cam); for (const o of v) o.visible = false; }
   $('#lead').textContent = 'Free roam Mount Pleasant, Brampton. Real streets, real plazas, and people who could use a hand.'; $('#play').disabled = false; $('#play').focus({ preventScroll: true }); addEventListener('resize', () => resize = true); requestAnimationFrame(frame);
