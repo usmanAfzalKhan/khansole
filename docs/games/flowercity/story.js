@@ -224,7 +224,7 @@ export const chat = {
 };
 
 /* ------------------------------------------------------------------ the story */
-const L = { // everybody here is made up
+export const L = { // everybody here is made up
   Zaid: { parts: ['hair', 'beard', 'hood'], top: '#8c2f2a', bot: '#1f1f24', sk: 2 }, Hamza: { parts: ['hair', 'glasses', 'hood'], top: '#4b4a8f', sk: 1, wide: 1.2 }, Rehan: { parts: ['hair', 'beard', 'jacket', 'chain'], top: '#d8d3c6', bot: '#26303f', sk: 1 },
   Harman: { parts: ['turban', 'beard'], top: '#26303f', hair: '#c98a12', sk: 2, wide: 1.24, tall: 1.06 }, Keisha: { parts: ['bun', 'vest'], top: '#26303f', sk: 4, wide: 1.1 }, Sana: { parts: ['hijab', 'glasses'], top: '#1f5c57', hair: '#e0dcd0', sk: 1 },
   Mama: { parts: ['hijab', 'kameez'], top: '#7a2348', hair: '#b86a8a', sk: 1, wide: 1.12, tall: .94 }, Vic: { parts: ['beard', 'hair', 'jacket', 'chain'], top: '#5a1f1f', hair: '#a9a49a', sk: 0, wide: 1.18, tall: 1.08 }, Brenda: { parts: ['long', 'glasses'], top: '#c98f8f', sk: 0, hair: '#b0763a', wide: 1.15 },

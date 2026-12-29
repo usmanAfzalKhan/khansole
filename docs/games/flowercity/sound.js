@@ -1,4 +1,5 @@
 import { mine } from './mymusic.js';
+import { songs } from './songs.js';
 // All sound in Flower City is made here from scratch, including the three radio stations.
 let ac, out, mus, nz, eng, amb;
 const V = { vol: .7, music: true };
@@ -9,6 +10,7 @@ function osc(type, f, t, a, d, v, to = out, f2, cut) { const o = ac.createOscill
 function nse(t, a, d, v, f, q = 1, type = 'bandpass', to = out) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nz; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; env(g, t, a, d, v); s.connect(b).connect(g).connect(to); s.start(t, rnd()); s.stop(t + a + d + .05); }
 const mtof = n => 440 * 2 ** ((n - 69) / 12);
 const FX = {
+  dial(t) { nse(t, .004, .22, .07, 2600, .5); nse(t + .1, .01, .2, .05, 1400, 3); osc('sine', 1900, t, .01, .16, .014, out, 620); }, notch(t) { nse(t, .001, .02, .1, 3200, 3); },
   step(t, k) { nse(t, .004, .07, .09, k ? 900 : 420, .8); }, jump(t) { nse(t, .01, .12, .1, 500); }, splash(t, k = 1) { nse(t, .008, .3 * k + .12, .13 * k, 900, .6); nse(t + .06, .02, .25, .06 * k, 2400, .8); }, land(t) { nse(t, .003, .12, .2, 220, .7); osc('sine', 90, t, .003, .1, .2, out, 50); },
   boost(t) { nse(t, .04, 1.5, .34, 520, .7); nse(t, .01, .5, .3, 1900, .9); osc('sawtooth', 70, t, .02, .9, .16, out, 150); },
   crash(t, k = 1) { nse(t, .001, .09, .6 * k, 900, .5); nse(t + .015, .002, .34, .5 * k, 240, .6); nse(t + .06, .004, .4, .22 * k, 1700, 1.2); osc('triangle', 96, t, .002, .28, .5 * k, out, 38); osc('square', 212, t + .01, .002, .1, .07 * k, out, 120, 1400); osc('square', 331, t + .05, .002, .16, .05 * k, out, 240, 1800); for (let i = 0; i < 9; i++) osc('sine', 2600 + rnd() * 3800, t + .08 + rnd() * .42, .001, .05 + rnd() * .09, .035 * k); },
@@ -31,7 +33,8 @@ const FX = {
   whee(t) { osc('sine', 700, t, .05, .9, .05, out, 2100); },
 };
 /* radio: 0 off, then lo-fi, dhol and bass, night drive. Patterns are my own. */
-const ST = ['Radio off', '93.1 Slow Sunday', '101.9 Dhol Street', '88.8 Night Bus', '104.7 Drip FM', '99.9 Uncle Talk', 'My music'];
+const ST = ['Radio off', '93.1 Slow Sunday', '101.9 Dhol Street', '88.8 Night Bus', '104.7 Drip FM', '99.9 Uncle Talk', 'My music', songs.names.rap, songs.names.desirap, songs.names.desi, songs.names.lean], REAL = { 7: 'rap', 8: 'desirap', 9: 'desi', 10: 'lean' };
+let thL = 0; // how loud the start and ending song is
 let st = 0, bar = 0, next = 0;
 function kick(t, v = .5) { osc('sine', 130, t, .002, .22, v, mus, 42); } function hat(t, v = .05, d = .04) { nse(t, .001, d, v, 8200, .8, 'highpass', mus); } function snare(t, v = .17) { nse(t, .001, .13, v, 1900, .7, 'bandpass', mus); osc('triangle', 210, t, .001, .08, v * .7, mus, 150); }
 function chord(ns, t, d, v, type = 'triangle', cut = 1200) { for (const n of ns) { osc(type, mtof(n), t, .03, d, v, mus, 0, cut); } }
@@ -78,7 +81,8 @@ export const audio = {
   park(v) { if (!ac) return; const t = ac.currentTime; if (!pkm) { if (v < .02) return; pkm = ac.createGain(); pkm.gain.value = 0; pkm.connect(out); } pkm.gain.setTargetAtTime(V.music ? v * .5 : 0, t, .15); if (v > .01 && V.music && t > pkn - .25) { if (pkn < t) pkn = t + .05; pkn += bhangra(pkn); } },
   // 0 nothing, 1 something is about to happen, 2 it is happening
   score(l) { if (!ac) return; const t = ac.currentTime; if (l !== lv) { if (l === 2) fightN++; if (snext > t + .3 || !l || l === 2) snext = 0; sbar = 0; if (l === 2) FX.boom2(t); lv = l; } smus.gain.setTargetAtTime(l && V.score !== false ? (l === 2 ? .62 : .45) : 0, t, l ? .12 : .8); if (l && t > snext - .2) { if (snext < t) snext = t + .04; snext += scoreBar(snext); } },
-  set station(n) { st = n; bar = 0; next = 0; }, get level() { if (!ac) return 0; const a = this.an ??= (() => { const n = ac.createAnalyser(); mus.connect(n); return n; })(), d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }, tune(d) { st = (st + d + ST.length) % ST.length; if (st === 6 && !mine.n) st = (st + d + ST.length) % ST.length; bar = 0; next = 0; return ST[st]; }, get station() { return st; },
+  set station(n) { st = n; bar = 0; next = 0; }, get level() { if (!ac) return 0; const a = this.an ??= (() => { const n = ac.createAnalyser(); mus.connect(n); return n; })(), d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }, get list() { return [0, ...[7, 8, 9, 10].filter(n => songs.has(REAL[n])), ...(mine.n ? [6] : []), 1, 2, 3, 4, 5]; }, theme(v) { thL = v; }, get themed() { return thL; },
+  tune(d) { const L = this.list; st = L[(L.indexOf(st) + d + L.length) % L.length]; bar = 0; next = 0; return ST[st]; }, get station() { return st; },
   // inCar 0..1 decides how loud the radio is
-  tick(inCar, night) { if (!ac) return; const t = ac.currentTime; mus.gain.setTargetAtTime(V.music ? .68 * (st === 4 ? 1.15 : st === 5 ? .9 : 2.3) * inCar * (lv === 2 ? .12 : lv ? .45 : 1) * (V.duck || 1) : 0, t, .25); mine.tick(st === 6 && V.music && ac.state === 'running' ? V.vol * inCar * (lv === 2 ? .3 : 1) * (V.duck || 1) : 0); if (st && st < 6 && inCar > .01 && t > next - .25) { if (next < t) next = t + .06; next += playBar(next); } if (t > amb.t) { amb.t = t + (night ? .5 + rnd() * .5 : 1.4 + rnd() * 4); if (inCar < .5) { if (night) for (let i = 0; i < 3; i++) osc('sine', 4300, t + i * .06, .005, .03, .008); else { const f = 2300 + rnd() * 1600; for (let i = 0; i < 2 + rnd() * 3; i++) osc('sine', f * (1 + rnd() * .2), t + i * .11, .01, .07, .012, out, f * .8); } } } },
+  tick(inCar, night) { { const up = V.music ? V.vol * .85 * (lv === 2 ? .35 : lv ? .7 : 1) * (V.duck || 1) : 0; if (thL > 0 && songs.has('theme')) songs.tick('theme', V.vol * .85 * thL * (V.duck || 1)); else songs.tick(REAL[st] || null, up * inCar); } if (!ac) return; const own = thL > 0 && !songs.has('theme'), keep = st; if (own) { st = 1; inCar = thL; } const t = ac.currentTime; mus.gain.setTargetAtTime(V.music ? .68 * (st === 4 ? 1.15 : st === 5 ? .9 : 2.3) * inCar * (lv === 2 ? .12 : lv ? .45 : 1) * (V.duck || 1) : 0, t, .25); mine.tick(!thL && st === 6 && V.music && ac.state === 'running' ? V.vol * inCar * (lv === 2 ? .3 : 1) * (V.duck || 1) : 0); if (st && st < 6 && (own || !thL) && inCar > .01 && t > next - .25) { if (next < t) next = t + .06; next += playBar(next); } st = keep; if (t > amb.t) { amb.t = t + (night ? .5 + rnd() * .5 : 1.4 + rnd() * 4); if (inCar < .5) { if (night) for (let i = 0; i < 3; i++) osc('sine', 4300, t + i * .06, .005, .03, .008); else { const f = 2300 + rnd() * 1600; for (let i = 0; i < 2 + rnd() * 3; i++) osc('sine', f * (1 + rnd() * .2), t + i * .11, .01, .07, .012, out, f * .8); } } } },
 };

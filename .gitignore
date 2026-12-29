@@ -1,2 +1,5 @@
 .taste-skill/
 node_modules/
+
+# the player's own songs: never published
+docs/games/flowercity/mysongs/
