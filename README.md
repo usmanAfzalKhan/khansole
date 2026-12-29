@@ -6,6 +6,7 @@ Free browser games by Usman Khan. No login, no download, no database.
 
 ## Games
 
+- **Nightjar**: a night-city adventure. Glide on feather wings, grapple between roofs, fight a masked gang and drive a rocket car to bring the lights back to Port Vesper. Eight story parts, a boss and an endless patrol. Everything is made in code.
 - **Shieldfall**: a first-person sci-fi shooter. Eight waves, shields, dual guns, plasma blades, two squad mates and a boss. Xbox or PS5 controller, mouse and keyboard, or touch. Every model, texture and sound is made in code.
 - **Voltball**: 3D rocket car football against a bot. Xbox or PS5 controller, keyboard or touch. Built with Three.js.
 
