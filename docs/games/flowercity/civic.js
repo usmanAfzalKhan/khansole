@@ -47,6 +47,9 @@ export function gardenSquare(F, bits, piece, K, col) {
   const at = (r, y, h, c) => bits.push(piece(new THREE.CylinderGeometry(r, r, h, 28).translate(5248, y, -98), c, .11)); at(6.4, .25, .5, '#b7ad9d'); at(5.9, .52, .06, '#5f8794'); at(3.9, .6, 1.2, '#c2b9aa'); at(3.5, 1.22, .06, '#6b96a3'); at(1.7, 1.1, 2, '#cbc3b5'); at(1.4, 2.12, .06, '#7aa6b3');
 }
 export const TALL = { 'Brampton City Hall': [cityHall, 15.4], 'The Rose Theatre Brampton': [rose, 11], 'City of Brampton West Tower': [westTower, 34] };
-export function civic(b, bits, piece) { const t = TALL[b.name]; if (t) t[0](b, bits, piece); else office(b, bits, piece); }
-export const isCivic = b => b.k === 4 && !b.dtn && (!!TALL[b.name] || b.lv >= 3);
-export const civicH = b => TALL[b.name] ? TALL[b.name][1] : b.lv * (/park(ade|ing)/i.test(b.name) ? 3.1 : 3.6) + .8;
+export function civic(b, bits, piece) { if (isRBC(b)) return rbc(b, bits, piece); const t = TALL[b.name]; if (t) t[0](b, bits, piece); else office(b, bits, piece); }
+// the RBC on the corner of Queen and Main: ribbed tan concrete with tall dark slits (May 2026)
+const isRBC = b => hypot(b.c[0] - 5229, b.c[1] + 1) < 9 && b.A > 400;
+function rbc(b, bits, piece) { const H = 6.6, P = pen(bits, piece); mass(bits, piece, b.p, 0, H, '#a39682'); for (const e of edges(b.p)) { P.quad(e.a, e.b, 0, .5, e.nx, e.nz, .05, '#7d7466'); if (e.l < 4) continue; const m = Math.max(1, Math.floor(e.l / 2.6)), s = e.l / m; for (let i = 0; i < m; i++) { P.quad(e.at((i + .5) * s - .42), e.at((i + .5) * s + .42), .9, H - .9, e.nx, e.nz, .06, '#2b3338'); P.quad(e.at(i * s + .1), e.at(i * s + .5), .5, H, e.nx, e.nz, .22, '#b3a791'); } } P.end(); }
+export const isCivic = b => b.k === 4 && isRBC(b) || b.k === 4 && !b.dtn && (!!TALL[b.name] || b.lv >= 3);
+export const civicH = b => isRBC(b) ? 6.6 : TALL[b.name] ? TALL[b.name][1] : b.lv * (/park(ade|ing)/i.test(b.name) ? 3.1 : 3.6) + .8;
