@@ -287,6 +287,98 @@ const plateAt = M => { const a = M.areaAt(/^$/, -1089, 244), b = a.box, yaw = Ma
 function field(M) { const a = M.areaAt(/^cricket$/, -481, 143), b = a.box, q = a.Q(-9, 0); return { x: q[0], z: q[1], yaw: Math.atan2(b.x, b.z) }; }
 
 export const chat = {
+  // the road closed at the edge of the map: what the officer tells you, and what the people stuck in the jam say
+  edge: {
+    // Brampton: they are digging. They are always digging
+    work: { who: 'Flagger',
+      hi: ['Road\'s closed, boss. Construction.', 'Stop, stop, stop. You see the sign? I\'m holding the sign.', 'Can\'t go through. We\'re fixing it. Kind of.'],
+      again: ['Still digging, boss.', 'You were here before. The hole was also here before.', 'Nope. Now there\'s two holes.'],
+      no: ['Everybody lives over there. I live over there. I sleep in the truck.', 'You can go through. Your car can\'t. Well, it can, but it\'s gonna be in the hole.'],
+      bye: ['Good man. See you next summer.', 'Thank you, boss. It\'ll be done in two weeks. It\'s always two weeks.'],
+      stories: [
+        ['We opened the road to fix a pipe. Pipe\'s fixed.', ['So why\'s it closed?'], 'Now we can\'t find Raj\'s phone. It\'s in there somewhere. We filled it in, it rang, so we dug it up again.', 'It\'s his wife calling. Honestly? He doesn\'t want us to find it.'],
+        ['You see those guys? One guy\'s digging, three guys are watching.', ['Yeah, why?'], 'He\'s new. The three guys are his supervisors. And they\'ve got a supervisor. He\'s at Tims.', 'I\'ve been here six years. I\'ve never touched a fucking shovel.'],
+        ['They want to put a bike lane here.', ['Who bikes here?'], 'NOBODY. One guy. He did a petition. He signed it two hundred times.', 'So we build the lane. Then the city says it\'s too close to the pipe. We take the lane out. Now the guy bought a car.'],
+        ['The plan was upside down.', ['The plan for what?'], 'The road, boss. The whole road. We built it the wrong way for four months.', 'Nobody said shit. I noticed in week two. But it\'s overtime, so.'],
+        ['We\'re making the road wider, so there\'s less traffic.', ['And?'], 'And to make it wider, we closed it. So now there\'s more traffic. So they said, make it WIDER.', 'My grandson\'s gonna finish this road. He\'s four.'],
+      ],
+      shout: ['Slow down! We\'re working here! Well, HE\'S working!', 'Road\'s closed! Two more weeks!', 'Raj! RAJ! It\'s ringing again!'],
+      himS: ['They fixed this road last year. LAST YEAR!', 'Five guys, one shovel. Look at that. One fucking shovel!'], herS: ['Every summer. Every summer it\'s this same goddamn hole.', 'I\'m a single mother, and I could\'ve dug that faster. With a spoon.'],
+      him: ['Brampton\'s got two seasons, bro. Winter and this.', 'That hole\'s older than my daughter. She learned to walk next to that hole.', 'You know how much tax I pay? I own that shovel. That\'s MY shovel.'], her: ['My ex said he\'d change. The city said two weeks. Same energy.', 'That worker winked at me. I\'m not saying I\'m interested. I\'m saying he\'s got a job.'] },
+    // what you ask the officer, and what comes back
+    ask: [
+      [['My cousin\'s house got robbed. What are we supposed to do, man?'], 'Leave your car keys at the front door. That way they take the car, and nobody gets hurt.', ['That\'s the plan? THAT\'S the plan?'], 'Maybe put them in a nice little bowl.', ['Should I leave them a samosa too? Fill up the tank for them?'], 'Honestly? A full tank gets them out of the area faster.'],
+      [['How long does it take you guys to show up?'], 'Depends. What\'s the emergency?', ['Somebody\'s in my house.'], 'Two, three hours.', ['And if I\'m doing eleven over on Bovaird?'], 'Oh, we\'re already behind you.'],
+      [['You can\'t clear one road. But my ticket reminder? That shit comes right on time.'], 'Different department.', ['Six in the morning. Email, text, AND a letter. You found my new address before my mom did.'], 'They\'re very good over there.', ['Put THEM on the robberies!'], 'You know what? I\'m gonna write that down.'],
+      [['They stole my uncle\'s truck. There\'s a tracker in it. It\'s in a container. We can SEE it.'], 'Okay. And did he file it online?', ['It\'s moving, bro. It\'s on a train.'], 'So the online form takes about ten business days.', ['In ten days that truck\'s gonna have a new family.'], 'Then he can visit.'],
+      [['Real talk. You guys ever catch anybody?'], 'I caught a guy last week.', ['For what?'], 'He was parked facing the wrong way.', ['Oh, thank God. I can finally sleep at night.'], 'You\'re welcome.'],
+    ],
+    // the tow truck guy was here before the crash
+    tow: {
+      hi: ['You need a tow? You look like you need a tow.', 'Yo, is that your car? It sounds sick. I can take it.'], again: ['You ready now? I\'ve got room on the back.', 'You\'re still driving that thing?'],
+      lines: [
+        ['I got here first.', ['Before the cops?'], 'Bro, before the CRASH.', 'I saw two guys on their phones, going for the same lane. I parked, I got a coffee, and I waited.'],
+        ['There were six tow trucks here. SIX. For one Civic.', ['So how\'d you get it?'], 'Rock, paper, scissors. Second place was crying. He\'s got a boat to pay off.'],
+        ['I listen to the scanner all day. It\'s better than my marriage.', ['Does your wife know?'], 'She\'s on the scanner too. She drives for the other guys. We raced here. She\'s faster, bro. I don\'t want to talk about it.'],
+        ['I\'ll take your car home for free.', ['For free?'], 'For free. And then it\'s four hundred to get it off the truck.', ['That\'s not free.'], 'The RIDE is free. Listen to the words, brother.'],
+      ],
+      bye: ['Take my card. You drive a Honda. I\'ll see you soon.', 'Drive safe. Or don\'t. I\'ve got a boat too.'], shout: ['Who\'s next? I\'ve got room for one more!', 'That\'s MY Civic! I was here first!', 'Cash is cheaper! I\'m just saying!'] },
+    // and the same for the guys in the hole
+    askW: [
+      [['You\'ve been here two years. But I\'m one day late on my ticket and they want double.'], 'We\'re on schedule, boss.', ['What schedule?'], 'The new one. The old one was making us look bad.', ['Can I get a new schedule for my ticket?'], 'Ha! No.'],
+      [['My taxes paid for this, right?'], 'Yes, sir. Thank you, sir.', ['So which part did I pay for?'], 'You see that cone? The dirty one? That\'s you.', ['I paid nine THOUSAND dollars.'], 'It\'s a good cone, boss.'],
+      [['Who the hell closes a road at rush hour?'], 'We tried nights. Nobody was mad. The guys felt like nobody was watching.', ['So you want people to be mad?'], 'It keeps us going, boss. Honk once for me when you leave.'],
+    ],
+    // Georgetown: somebody is always shooting a Christmas movie
+    film: { who: 'Crew guy',
+      hi: ['Hey, sorry. We\'re shooting a movie. The road\'s closed.', 'Shh. We\'re rolling. You can\'t drive through here.'],
+      again: ['Still shooting. She still hasn\'t kissed him.', 'You were in the last shot, man. You ruined it. It\'s fine.'],
+      no: ['I get it. But if you drive through, you\'re in the movie. And it\'s supposed to be 1954.', 'You can\'t, man. They glued fake snow to the whole road.'],
+      bye: ['Thanks for being cool about it.', 'Appreciate you. Watch it at Christmas. Actually, don\'t.'],
+      stories: [
+        ['It\'s a Christmas movie. She\'s from the big city. She hates Christmas.', ['Let me guess. She meets a guy.'], 'He makes wooden toys! How the hell did you know?', 'It\'s the ninth one we\'ve done on this street. It\'s the same guy. It\'s the same fucking truck.'],
+        ['We needed one horse for the sleigh. The horse has an agent.', ['The horse?'], 'The horse makes more than me. The horse has a trailer. I\'ve got a chair. It\'s a folding chair.', 'And he won\'t come out. He doesn\'t like the script. Neither do I, but nobody asks me.'],
+        ['The big kiss scene. We\'ve done it forty-one times.', ['Why?'], 'He had shawarma for lunch. Extra garlic. She\'s crying, and it\'s not acting.', 'The director says it\'s the best thing she\'s ever done.'],
+      ],
+      shout: ['Quiet, please! We\'re rolling!', 'Sorry folks, movie shoot! The road\'s closed!', 'Who honked? WHO HONKED? That was the good take!'],
+      himS: ['A movie? I\'m missing work for a MOVIE?', 'If I\'m stuck here, put me in it. I can cry. I\'m crying right now.'], herS: ['Is that him? Is that the guy from the thing? No. No, it\'s just a guy.', 'I\'m a single mother, honey. Where\'s MY guy with the wooden toys?'],
+      him: ['They paid my neighbour two grand to use his porch. I\'ve got a better porch.', 'I asked if it\'s a Marvel. The guy laughed so hard he had to sit down.'], her: ['She moves back to a small town and finds love. I moved to a small town and found raccoons.', 'He falls in love with her in three days. My ex took four years to learn my birthday.'] },
+    // Caledon: a tree came down
+    tree: { who: 'Officer',
+      hi: ['Road\'s closed. There\'s a tree down.', 'Can\'t get through. Big tree. Have a look at it.'],
+      again: ['It\'s still a tree.', 'Nope. Nobody\'s moved it.'],
+      no: ['Then I hope you like walking. And climbing.', 'Unless you\'ve got a chainsaw in there, no. Do you have a chainsaw in there?'],
+      bye: ['Thanks. Mind the deer on the way back.', 'Take it easy. Watch out for the other trees.'],
+      stories: [
+        ['Fella up the road wanted to save four hundred bucks. Cut it down himself.', ['Himself?'], 'Watched one video. Half a video. He says it was supposed to go the other way.', 'It took out his fence, his truck, and his brother-in-law\'s truck. He\'s only sorry about two of them.'],
+        ['There\'s a goat on it.', ['On the tree?'], 'The tree came down, the goat got on, and now it\'s his. Nobody can get near the damn thing.', 'I called animal control. They sent a guy. The goat\'s got his hat.'],
+        ['Two neighbours. Forty years they\'ve been fighting about whose tree it is.', ['And now?'], 'Now it fell on the road, and neither of them has ever seen it before in their life.', 'I\'ve got a photo of one of them hugging it. From August.'],
+      ],
+      shout: ['Road\'s closed, folks! Tree\'s down!', 'Sir, do NOT try to drive over it!'],
+      himS: ['I\'ve got a chainsaw at home. It\'s always at home.', 'Just drive over it! It\'s a truck!'], herS: ['I moved out here for the quiet. It\'s been nothing but bullshit.', 'It\'s a tree! Pick it UP!'],
+      him: ['I offered to pull it with my truck. He said no. My wife said no. The truck said no.', 'Out here you wait for two things. A tow truck, and death. Death\'s usually first.'], her: ['My husband\'s over there telling the cop how he\'d do it. He can\'t put up a shelf.', 'That tree\'s been lying down for an hour. That\'s more rest than I\'ve had since the divorce.'] },
+    crash: { himS: ['Another accident. My insurance is gonna go up, and I\'m not even in it.'], herS: [], him: ['You know what the worst part is? The accident\'s on the OTHER side. This side, people are just looking.', 'Every week, bro. Every week somebody forgets what a brake is.'], her: ['My ex lives on the other side of that. First time I\'ve ever been thankful for an accident.'] },
+    hi: ['Road\'s closed, bud. Turn it around.', 'Whoa, whoa. Nobody\'s going through. There\'s an accident up ahead.', 'Nope. Closed. Big accident. You\'re gonna have to go back.'],
+    again: ['You again? It\'s still closed.', 'Did you think it opened? It didn\'t open.', 'I remember you. Still no.'],
+    what: ['So. What do you need?', 'Anything else?', 'I\'m here till six. Ask me whatever.'],
+    no: ['Everybody lives over there, man. Everybody. I\'ve heard it forty times today.', 'Then you\'re sleeping over here tonight. Call a cousin.', 'I believe you. It\'s still fucking closed.'],
+    bye: ['Appreciate it. You\'re the first one who didn\'t call me a name.', 'Thank you. Drive slow. I can\'t do two of these today.', 'Good man. Signal when you turn. Somebody has to.'],
+    stories: [
+      ['Okay, so. Guy\'s driving a Corolla, and he\'s making butter chicken.', ['Making it?'], 'Making it. Camping stove. Passenger seat. The seat belt was on the pot.', ['Not on him?'], 'Not on him. He brakes, the pot doesn\'t. Eleven cars slid on that sauce, man. ELEVEN.', 'He\'s fine. He asked me if I wanted some. I did. It was fucking incredible.'],
+      ['It\'s a G2 road test. Kid\'s first one.', ['Oh no.'], 'Examiner says turn left. Kid turns left. There was no left. It was a Popeyes.', 'He went in the drive-through, out the drive-through, and he still had his signal on.', ['Did he pass?'], 'Buddy, he paid six hundred bucks under the table. Of course he fucking passed.'],
+      ['Moving truck. The back wasn\'t shut. So a couch falls out.', ['And somebody hit it?'], 'No. Somebody STOPPED for it. Four lanes, middle of the road. He goes, that\'s a good couch.', 'Then a second guy stops, and now they\'re fighting over the couch.', 'Then the cars behind them, boom, boom, boom. And both of them are still sitting on it. I can\'t get them off.'],
+      ['Wedding. The groom\'s coming in on a horse.', ['On this road?'], 'On this road. The DJ drops the bass, the horse says fuck this, and it leaves. With the groom.', 'So now there\'s forty cars chasing a horse, and every single one of them is filming.', ['Is the horse okay?'], 'Horse is great. Horse is in Orangeville. The bride\'s already asking about the deposit.'],
+      ['Two guys merged into the same spot. Both of them had the right of way.', ['Both of them?'], 'Ask them. They\'ve been telling me since nine in the morning.', 'So they get out to fight. Turns out they\'re cousins. Now they\'re hugging, and nobody put the cars in park.', 'Both cars rolled down the hill, into a police car. MY police car.'],
+      ['Guy had a goose in the back seat.', ['Why?'], 'That\'s what I said. He said it was cold. He felt bad for it.', 'You know who doesn\'t feel bad? The goose. The goose got in the front.', 'He jumped out at a red light, and the goose kept going. It made it two blocks, man. Better than half the drivers here.'],
+      ['You know those lashes? The big ones, that go on the headlights?', ['Yeah?'], 'One came off. It hit the guy behind her. He thought it was a bat.', 'So he\'s screaming, he\'s in the wrong lane, he opens his door, he jumps out. At nine kilometres an hour.', 'He\'s got a scratch on his elbow and he wants a helicopter. I\'m not getting him a fucking helicopter.'],
+    ],
+    shout: ['Turn it around, folks! There\'s nothing to see!', 'Road\'s closed! No, I don\'t know when it opens!', 'Sir! SIR! Put the phone down and stay in your car!', 'If you honk one more time, I\'m closing the other lane too!'],
+    himS: ['Two hours! I could\'ve walked to Mississauga!', 'I\'ve had to pee since Bovaird. Since BOVAIRD.', 'Who\'s honking? Where are we gonna go, you fucking genius?', 'I told my boss I\'m five minutes away. That was yesterday.'],
+    herS: ['I\'m a single mother! I don\'t have time for this shit!', 'My kid\'s at soccer. Soccer ended an hour ago. He\'s just standing there.', 'Somebody\'s getting yelled at today, and I haven\'t picked who.', 'I left the rice on. I left the fucking RICE on.'],
+    him: ['I pay five hundred a month for insurance. FIVE hundred. The car\'s worth four.', 'My wife thinks I\'m lying. I sent her a picture of the traffic. She said it\'s an old picture.', 'The guy in front of me is asleep. I\'m kind of jealous.', 'I ate all the groceries. I was supposed to bring those home. I\'ve got one onion left.', 'My GPS says turn left. Left is a fence. I\'m starting to think about the fence.'],
+    her: ['I\'m a single mother of three. This right here? This traffic jam? This is my vacation.', 'My son says I\'m cooked. He\'s six. I said six seven. He was so embarrassed he hung up on me.', 'I matched with a guy who\'s four cars back. He\'s five foot six. It said six foot. I can SEE you, Kevin.', 'I\'ve been single so long, the seat belt feels like a hug.', 'My daughter asked if we\'re rich. I said baby, we\'re parked on a road with half a sandwich. What do you think?', 'The babysitter charges by the hour. At this point she\'s got my house.'],
+    luck: ['Yeah, yeah. Drive safe. One of us should.', 'If you find another way, come back and tell me.', 'All good. I live here now.'],
+  },
   again: ['Bro, what the fuck was that? Run it back. We can still do this.', 'You good? That was embarrassing. I\'m telling nobody. I told everybody. Come try again.', 'Okay so that went like shit. Round two?', 'I\'ve seen my nani fight better. Again?'],
   names: ['Aman', 'Simran', 'Marcus', 'Leila', 'Chidi', 'Rosa', 'Harpreet', 'Yusuf', 'Anika', 'Devon', 'Mina', 'Omar', 'Grace', 'Ravi', 'Tanya', 'Kwame', 'Ines', 'Jaspreet', 'Noor', 'Theo', 'Fatima', 'Andre', 'Kiran', 'Sofia', 'Adeel', 'Joy', 'Arjun', 'Hana'],
   hello: ['Yo, what\'s good, fam?', 'Ayy, what are you saying?', 'You good, boss?', 'Oh shit, it\'s you. Respect.', 'What the fuck is up, my guy?', 'Wagwan, fam.', 'Lowkey thought you were someone famous.', 'Sat sri akal, paaji.', 'Clean fit, bro.'],
