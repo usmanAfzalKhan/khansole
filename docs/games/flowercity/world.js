@@ -233,9 +233,9 @@ export async function buildWorld(d, step) {
   /* roads and their graph */
   if (BREATH.due()) await BREATH(); const edges = [], nodes = [], nk = new Map(), use = new Map();
   if (BREATH.due()) await BREATH(); const roads = d.roads.map(([c, l, o, n, e]) => ({ c, l, o, n, name: n < 0 ? '' : d.names[n], p: dec(e), w: roadW(c, l, o) }));
-  if (BREATH.due()) await BREATH(); const key = p => round(p[0] * 10) * 100000 + round(p[1] * 10);
+  if (BREATH.due()) await BREATH(); const key = p => round(p[0] * 10) * 1e6 + round(p[1] * 10);
   if (BREATH.due()) await BREATH(); for (const r of roads) if (r.c < 8) r.p.forEach((p, i) => { const k = key(p); use.set(k, (use.get(k) || 0) + (i && i < r.p.length - 1 ? 2 : 1)); });
-  if (BREATH.due()) await BREATH(); if (d.jn) for (let i = 0; i < d.jn.length; i += 2) { const k = d.jn[i] * 100000 + d.jn[i + 1]; use.set(k, (use.get(k) || 0) + 3); }
+  if (BREATH.due()) await BREATH(); if (d.jn) for (let i = 0; i < d.jn.length; i += 2) { const k = d.jn[i] * 1e6 + d.jn[i + 1]; use.set(k, (use.get(k) || 0) + 3); }
   if (BREATH.due()) await BREATH(); const node = p => { const k = key(p); let n = nk.get(k); if (!n) { nk.set(k, n = { i: nodes.length, x: p[0], z: p[1], out: [], sig: null }); nodes.push(n); } return n; };
   if (BREATH.due()) await BREATH(); for (const r of roads) { if (BREATH.due()) await BREATH();
     for (let i = 0; i + 1 < r.p.length; i++) { const a = r.p[i], b = r.p[i + 1]; roadG.add(min(a[0], b[0]) - 6, min(a[1], b[1]) - 6, max(a[0], b[0]) + 6, max(a[1], b[1]) + 6, { a, b, r }); }
@@ -295,8 +295,9 @@ export async function buildWorld(d, step) {
     if (b.fr < 0) return;
     const a = b.p[b.fr], q = b.p[(b.fr + 1) % b.p.length], ux = (q[0] - a[0]) / b.fl, uz = (q[1] - a[1]) / b.fl; b.un = k === 0 ? (b.fl > 17 ? round(b.fl / 11) : 1) : max(1, round(b.fl / (k === 1 && b.fl < 17 ? 8 : 6.4)));
     if (rec && rec[1] >= 0) { b.un = rec[3]; b.bits = rec[4]; b.nums = rec.slice(5); b.plates = []; }
+    if (b.no) { /* house numbers of the wider map, in order along +x or +z */ const n = b.no.length; if (n > 1 && b.fl / n > 3.6 && b.fl / n < 14) b.un = n; if ((abs(ux) > abs(uz) ? ux : uz) < 0) b.no.reverse(); b.nums = n === 1 || b.un === n ? b.no : null; b.plates = []; }
     const ul = b.fl / b.un;
-    if (b.nums) b.nums.forEach((n, i) => { const u = (i + .5) * ul; addr.push({ num: n, st: d.names[rec[2]], x: a[0] + ux * u + b.nx * 2.2, z: a[1] + uz * u + b.nz * 2.2, yaw: atan2(b.nx, b.nz), home: 1 }); if (ul <= 4.6 && !(b.gs = b.gs || fronts(b, ux, uz)).length) b.plates.push([n, a[0] + ux * u + b.nx * .06, a[1] + uz * u + b.nz * .06, atan2(b.nx, b.nz)]); });
+    if (b.nums) b.nums.forEach((n, i) => { const u = (i + .5) * ul; if (rec) addr.push({ num: n, st: d.names[rec[2]], x: a[0] + ux * u + b.nx * 2.2, z: a[1] + uz * u + b.nz * 2.2, yaw: atan2(b.nx, b.nz), home: 1 }); if (ul <= 4.6 && !(b.gs = b.gs || fronts(b, ux, uz)).length) b.plates.push([n, a[0] + ux * u + b.nx * .06, a[1] + uz * u + b.nz * .06, atan2(b.nx, b.nz)]); });
     // one entry for every garage: where it is on the wall, how wide, and which side the door is
     const gs = ul > 4.6 ? Array.from({ length: b.un }, (_, i) => { const [gw, gu, sgn] = garage(b, i, ul); return { a, c: i * ul + gu, gw, sgn, ul, i, gu }; }) : b.gs ||= fronts(b, ux, uz);
     for (const { a, c: gc, gw, sgn, ul, i, gu } of gs) {
