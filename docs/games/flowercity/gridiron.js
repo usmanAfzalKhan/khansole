@@ -1,0 +1,18 @@
+// Football fields and running tracks away from Chinguacousy Park. David Suzuki Stadium: purple track, green turf, six floodlights, school buses in the lot (satellite 2026, Street View June 2026).
+import * as THREE from 'three';
+const { sin, cos, PI, hypot, atan2 } = Math;
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r, h, m = 8, R = r) => new THREE.CylinderGeometry(r, R, h, m);
+export function gridiron(a, F, bits, piece, K, col, key) {
+  if (hypot(a.c[0] - 3024, a.c[1] - 2069) < 75) { if (key !== '2,2' || F.suz) return; F.suz = 1; const s = .5495, c = -.8355, q = (u, v) => [3024 + s * u + c * v, 2069 + c * u - s * v]; a = { sport: '', c: [3024, 2069], p: [q(-64, -30), q(64, -30), q(64, 30), q(-64, 30)] }; }
+  const p = a.p, suz = hypot(a.c[0] - 3024, a.c[1] - 2069) < 60, track = suz || a.sport.includes('athletics'); let L = 0, r = 0;
+  p.forEach((u, i) => { const v = p[(i + 1) % p.length], l = hypot(v[0] - u[0], v[1] - u[1]); if (l > L) { L = l; r = atan2(v[0] - u[0], v[1] - u[1]); } });
+  const sx = sin(r), sz = cos(r), U = p.map(q => [(q[0] - a.c[0]) * sx + (q[1] - a.c[1]) * sz, (q[0] - a.c[0]) * sz - (q[1] - a.c[1]) * sx]), mm = k => { const l = U.map(q => q[k]), lo = Math.min(...l), hi = Math.max(...l); return [(lo + hi) / 2, (hi - lo) / 2]; }, [u0, hl] = mm(0), [v0, hw] = mm(1); if (hl < 35 || hw < 15) return;
+  const W = (u, v) => [a.c[0] + (u + u0) * sx + (v + v0) * sz, a.c[1] + (u + u0) * sz - (v + v0) * sx], at = (g, u, y, v, c, e = .11) => { g.deleteAttribute('uv'); const q = W(u, v); bits.push(piece(g.rotateY(r).translate(q[0], y, q[1]), c, e)); };
+  if (track) { const C = col(suz ? '#6f6796' : '#8c4a3c', 6), S = 42.2, R = 40.6, oval = (R, m) => { const q = []; for (const [s, a0] of [[1, -PI / 2], [-1, PI / 2]]) for (let j = 0; j <= m; j++) { const t = a0 + j / m * PI; q.push(W(s * S + cos(t) * R, sin(t) * R)); } q.push(q[0]); return q; }; F.low.line(oval(R, 18), 8.6, C); for (let i = 0; i <= 7; i++) F.mark.line(oval(R - 4 + i * 1.14, 14), .12, K.WHITE, false); }
+  const w = Math.min(hw, 29.7), l = Math.min(hl, 64), T = col(suz ? '#4f8a4f' : '#5f8a45', suz ? 6 : 1); if (suz) F.low.poly([W(-l, -w), W(l, -w), W(l, w), W(-l, w)], T); const g = l * .786;
+  for (let i = 0; i < 11; i++) { const u = -g + i * g / 5; F.mark.line([W(u, -w), W(u, w)], .28, K.WHITE, false); } for (const s of [-1, 1]) { F.mark.line([W(-l, s * w), W(l, s * w)], .28, K.WHITE, false); F.mark.line([W(s * l, -w), W(s * l, w)], .28, K.WHITE, false); const Y = '#d9b32e', u = s * g; at(cyl(.12, 3), u + s * 1.2, 1.5, 0, Y); at(box(5.7, .16, .16), u, 3.05, 0, Y); at(box(.16, .16, 1.2), u + s * .6, 3, 0, Y); for (const v of [-1, 1]) at(cyl(.07, 6.2, 6), u, 6.1, v * 2.82, Y); }
+  if (!suz) return;
+  for (const s of [-1, 1]) for (const u of [-44, 0, 44]) { at(cyl(.16, 21, 6, .3), u, 10.5, s * 49, '#8d9296'); at(box(3.4, 1.5, .5), u, 20.6, s * 48.4, '#c9ced2'); }
+  const bus = (x, z, y) => { const P = (g, X, Y, Z, c) => { g.deleteAttribute('uv'); bits.push(piece(g.translate(X, Y, Z).rotateY(y).translate(x, 0, z), c, .11)); }; P(box(2.4, 2, 8.6), 0, 1.75, -.6, '#e0a21f'); P(box(2.2, .3, 8.4), 0, 2.88, -.6, '#e6ad30'); P(box(2.2, 1.1, 1.7), 0, 1.2, 4.5, '#e0a21f'); P(box(2.46, .62, 7.6), 0, 2.2, -.7, '#26313a'); P(box(2.1, .8, .1), 0, 2.2, 3.72, '#26313a'); for (const h of [1.05, 1.5]) P(box(2.46, .09, 8.4), 0, h, -.6, '#23211e'); P(box(2.3, .3, .2), 0, .65, 5.4, '#23211e'); for (const Z of [3.9, -2.9]) P(cyl(.48, 2.44, 10).rotateZ(PI / 2), 0, .48, Z, '#1d1d1e'); };
+  const d = atan2(.5, -.866); for (let i = 0; i < 5; i++) bus(2934 + (i % 3) * 6.2 + (i > 2 ? 4 : 0), 2047 - (i % 3) * 10.8 + (i > 2 ? 2.2 : 0), d);
+}
