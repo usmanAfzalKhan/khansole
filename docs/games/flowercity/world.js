@@ -293,7 +293,7 @@ export async function buildWorld(d, step) {
   if (BREATH.due()) await BREATH(); setIn(blds);
   if (BREATH.due()) await BREATH(); const HN = new Map(d.hn.map(h => [h[0], h])), addr = [], bins = [];
   if (BREATH.due()) await BREATH(); const prep = (b, F, parked, trees, shrubs, addr, T) => {
-    const k = b.k, rec = HN.get(b.i); b.h = k === 0 && T && b.lv === 1 ? H + .35 : k === 0 || k === 1 ? H * 2 + .1 : k === 2 ? H * (b.lv || 3) + .1 : k === 4 ? (b.A > 6000 ? 8.5 : b.lv > 1 ? b.lv * 3.6 + .8 : 5.6) : k === 5 ? (b.A < 200 ? 3.7 : b.A < 400 ? 4.2 : 8.2) : k === 6 ? max(b.lv || 5, b.st === 5 ? 3 : 4) * 3.05 + 1 : k === 7 ? 7.5 : k === 8 ? 4.8 : 2.4;
+    const k = b.k, rec = HN.get(b.i); b.h = k === 0 && T && b.lv === 1 ? H + .35 : k === 0 || k === 1 ? H * 2 + .1 : k === 2 ? H * (b.lv || 3) + .1 : k === 4 ? (b.look ? 3.3 : b.A > 6000 ? 8.5 : b.lv > 1 ? b.lv * 3.6 + .8 : 5.6) : k === 5 ? (b.A < 200 ? 3.7 : b.A < 400 ? 4.2 : 8.2) : k === 6 ? max(b.lv || 5, b.st === 5 ? 3 : 4) * 3.05 + 1 : k === 7 ? 7.5 : k === 8 ? 4.8 : T && k === 9 && b.A > 40 ? 4.5 : 2.4;
     if (k !== 8) for (let i = 0; i < b.p.length; i++) { const a = b.p[i], q = b.p[(i + 1) % b.p.length]; segs.add(...a, ...q, { a, b: q, h: b.h, T }); }
     if (k > 2) { if (rec) addr.push({ num: rec[4], st: d.names[rec[2]], x: b.c[0], z: b.c[1] }); return; }
     const nr = nearRoad(...b.c, 70, r => r.c === 3 || r.c === 2) || nearRoad(...b.c, 70, r => r.c < 8); if (!nr) return;
@@ -530,8 +530,9 @@ export async function buildWorld(d, step) {
   if (BREATH.due()) await BREATH(); makeLand({ scene, d, piece, merge, roads, rails, segs, posts, inst, mat: pmat, abs: propMat(false), nearRoad, along, edges });
   if (BREATH.due()) await BREATH(); const fences = d.fence ? makeFences(d.fence, { scene, segs, piece, merge, Walls, wmat, pmat, chunkAt, inBld, clear: (x, z) => offRoad(x, z, .1) }) : null, falls = makeFalls({ scene, inst, lampGeo, pmat, link: fences?.link, piece });
   function house(W, b) {
-    const S = [b.sd, b.h, b.un || 1, b.bits || 0], P = b.p, n = P.length, k = b.k; if (b.dtn) { S[2] = packC(b.dtn[4]); S[3] = packC(b.dtn[3]); } else if (k === 4 && b.h < 10) { const l = lookAt(b.c[0], b.c[1]); if (l) { S[2] = packC(l.pier); S[3] = packC(l.wall); } }
+    const S = [b.sd, b.h, b.un || 1, b.bits || 0], P = b.p, n = P.length, k = b.k; if (b.dtn) { S[2] = packC(b.dtn[4]); S[3] = packC(b.dtn[3]); } else if (k === 4 && b.h < 10) { const l = b.look || lookAt(b.c[0], b.c[1]); if (l) { S[2] = packC(l.pier); S[3] = packC(l.wall); } }
     if (b.i === CHURCH) { churchRoof(f => W.face(f, 3, S)); for (const [a, bb, c] of THREE.ShapeUtils.triangulateShape(P.map(p => new THREE.Vector2(p[0], p[1])), [])) W.face([P[a], P[bb], P[c]].map(p => [p[0], 3.7, p[1]]), 9, S); return; }
+    if (b.barn) return;
     if (b.i === LIB) return libraryWalls(W, b, S);
     const retail = k === 4 || k === 7, shops = []; if (k === 4) shopsAt.near(...b.c, b.r + 3, s => shops.push(s));
     P.forEach((a, i) => { const q = P[(i + 1) % n], l = hypot(q[0] - a[0], q[1] - a[1]); let c = 0; if (k <= 2) { const nx = (q[1] - a[1]) / l, nz = -(q[0] - a[0]) / l, dt = b.fr < 0 ? 0 : nx * b.nx + nz * b.nz; c = b.rl?.has(i) ? b.rl.get(i)[0] : i === b.fr ? b.rl?.size ? 0 : 1 : dt < -.7 ? 2 : 0; } else if (k === 4) { const s = shops.some(s => segD(s[2], s[3], a, q) < .6); let f = s; if (!f && l > 7) { const nx = (q[1] - a[1]) / l, nz = -(q[0] - a[0]) / l, x = (a[0] + q[0]) / 2 + nx * 9, z = (a[1] + q[1]) / 2 + nz * 9; f = !shops.length && !!inArea(x, z, e => e.k === 6); } c = f || b.lv === 3 || b.dtn && l > 5 ? 4 : 7; } else if (k === 5) c = 5; else if (k === 6) c = 6; else if (k === 7) c = 5; else if (k === 8) return; else c = 8; W.wall(a, q, 0, b.h, c, b.rl?.has(i) ? [b.sd, b.h, b.rl.get(i)[1], 0] : c === 1 || k === 4 && S[3] > 9 ? S : [b.sd + (c === 0 ? i * .0003 : 0), b.h, c === 2 ? b.un || 1 : 1, c === 5 || c === 6 ? b.st || 0 : 0]); });
