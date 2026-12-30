@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 // How each plaza really looks, noted down from street level pictures: [x, z, how far it reaches, look, when the picture was taken].
 // wall: main colour. pier and foot: brick or stone between the shops and under the glass. roof: canopy (flat, hangs over), mansard (sloped shingles), gable, cap (plain edge).
 // tower: every so many shops a taller piece. awn: awning colour, or 'stripe'. band: colour of the strip the signs sit on.
@@ -60,4 +61,22 @@ export const PLAZAS = [
 // a colour squeezed into one number, so a whole building can carry its plaza's wall and brick colours
 export const packC = h => { const n = parseInt(h.slice(1), 16), f = v => Math.round((v & 255) / 255 * 31); return 1 + f(n >> 16) * 1024 + f(n >> 8) * 32 + f(n); };
 const memo = new Map();
-export function lookAt(x, z) { const k = Math.round(x) + ',' + Math.round(z); if (memo.has(k)) return memo.get(k); let r = null, bs = 1; for (const [X, Z, R, l] of PLAZAS) { const d = Math.hypot(x - X, z - Z) / R; if (d < bs) { bs = d; r = l; } } memo.set(k, r); return r; }
+// Downtown Brampton, building by building, from May 2026 street pictures: [x, z, floors, street level colour, brick upstairs]. 2.1 is two floors with old windows upstairs.
+export const TOWN = [
+  [5282, -68, 3, '#7a5c49', '#7d5e4b'], [5275, -59, 3, '#7a5c49', '#7d5e4b'], [5296, -79, 3, '#ddd8cc', '#94392e'], [5231, -65, 2.1, '#c4b496', '#a99878'], [5291, -1, 2.1, '#b9ab93', '#b9a88a'], [5310, -19, 2.1, '#3e3431', '#6b4436'], [5326, -35, 3, '#4a3a34', '#63413a'],
+  [5317, 7, 3, '#b8a277', '#b39a68'], [5319, 18, 3, '#b8a277', '#a88c5c'], [5331, 23, 2.1, '#7c4535', '#8a4a38'], [5338, 34, 2.1, '#cfc4ae', '#8f4f3b'], [5266, 24, 2.1, '#b5aa98', '#b0a28a'], [5289, 46, 3, '#a4402f', '#d9ceb4'], [5251, 46, 2.1, '#c9b99e', '#c6b498'],
+  [5224, 14, 2.1, '#b39b73', '#ab9266'], [5218, -13, 3, '#2c3a34', '#94453a'], [5214, -21, 3, '#2c3a34', '#94453a'], [5199, -29, 1, '#23242a', '#23242a'], [5200, -41, 3, '#e3dfd4', '#cbb78f'], [5190, -41, 2.1, '#d6d0c2', '#74503c'], [5184, -48, 2.1, '#2f7f86', '#84523c'], [5179, -53, 2.1, '#3a3634', '#6e4d3a'],
+  [5173, -59, 2.1, '#2b2a2a', '#84694c'], [5165, -68, 2.1, '#a28a66', '#a28a66'], [5211, 27, 2.1, '#dcd8cc', '#d6d1c4'], [5190, 36, 2.1, '#e2dfd6', '#dedad0'], [5174, 50, 2.1, '#8d5140', '#8d5140'], [5224, 84, 2.1, '#cdbb9b', '#a07a55']
+];
+export function town(x, z, R = 8) { if (Math.abs(x - 5250) > 130 || Math.abs(z) > 130) return null; let r = null; for (const t of TOWN) { const d = Math.hypot(x - t[0], z - t[1]); if (d < R) { R = d; r = t; } } return r; }
+export function lookAt(x, z) { const k = Math.round(x) + ',' + Math.round(z); if (memo.has(k)) return memo.get(k); const tw = town(x, z, 20); let r = tw && { wall: tw[3], pier: tw[4], foot: tw[4], roof: 'none', cap: '#5a5148' }, bs = 1; for (const [X, Z, R, l] of PLAZAS) { const d = Math.hypot(x - X, z - Z) / R; if (d < bs) { bs = d; r = l; } } memo.set(k, r); return r; }
+
+// Garden Square at Main and Queen: the silver louvred canopy with the big screen under it, and the clock dome on the old post office
+export function square(out, piece) {
+  const X = 5251, Z = -36, ry = .34, at = (g, x, y, z, c, e = .11) => out.push(piece(g.translate(x, y, z).rotateY(ry).translate(X, 0, Z), c, e)), box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  for (const x of [-6.5, 6.5]) at(new THREE.CylinderGeometry(.2, .26, 9.4, 8), x, 4.7, -1, '#7d8387'); at(box(.3, .3, 6), -6.5, 9.3, 0, '#8d9296'); at(box(.3, .3, 6), 6.5, 9.3, 0, '#8d9296');
+  for (let i = 0; i < 13; i++) { const a = (i / 12 - .5) * 1.3; at(box(17, .1, .42).rotateX(.5), 0, 9.2 + Math.cos(a) * 1.5 - .6, i * .62 - 3.7, '#c9ced1'); }
+  at(box(10.4, 5.4, .5), 0, 5, -.9, '#1b1d20'); at(box(9.8, 4.8, .1), 0, 5, -.62, '#b23a5a', .3); at(box(9.8, 1.3, .06), 0, 3.4, -.56, '#24304e', .3); at(box(4.6, 1.5, .06), -1.6, 5.8, -.56, '#efe6ea', .3); at(box(11, 1.9, .9), 0, 1.4, -.9, '#3a3d40');
+  const C = 5279, D = -57, put = (g, y, c) => out.push(piece(g.translate(C, y, D), c, .11)); put(box(4.4, 2.6, 4.4), 12.6, '#7d5e4b'); put(box(4.8, .3, 4.8), 14, '#5a5148'); put(new THREE.CylinderGeometry(1.75, 1.9, 2.2, 8), 15.2, '#8a6b57'); put(new THREE.SphereGeometry(1.95, 12, 6, 0, 7, 0, Math.PI / 2), 16.3, '#4d5356'); put(new THREE.CylinderGeometry(.06, .1, 2, 5), 19, '#4d5356');
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .785, g = new THREE.CylinderGeometry(.8, .8, .12, 14).rotateX(Math.PI / 2).translate(0, 0, 1.86).rotateY(a); put(g, 15.3, '#f2eee2'); }
+}
