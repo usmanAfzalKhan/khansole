@@ -6,6 +6,8 @@ async function count(M) { for (const n of ['3', '2', '1']) { M.toast(n, .8); M.a
 const crowd = (M, x, z, n, r, from = 0) => Array.from({ length: n }, (_, i) => { const t = from + i / n * 2 * PI, p = M.free(x + sin(t) * r, z + cos(t) * r), a = M.actor('Neighbour', p.x, p.z); a.keep = true; a.yaw = atan2(x - p.x, z - p.z); return a; });
 const CHALO = { x: 2851, z: 5498 }, SQUARE = { x: 5290, z: 92 }, BCC = { x: 8422.4, z: -3230.4, a: 0.9154 };
 
+const me2 = (M, p) => hypot(M.me.x - p.x, M.me.z - p.z);
+
 export const more = [
   { // eggs
     id: 'eggs', ok: 1, any: 1, who: 'Raj', title: 'Egged', sub: 'They picked the wrong car', win: 'Breakfast is over', pay: 220,
@@ -162,5 +164,71 @@ export const more = [
       } catch (e) { r?.end(); M.leaveRoom(); throw e; } finally { r?.end(); }
     },
     after: M => [['Doug', M.has('frostbite') === 3 ? 'The library called ME. Seven kids in black jackets, sitting in the kids\' section, reading. The lady is scared. I told her it\'s fine.' : M.has('frostbite') === 2 ? 'Brayden\'s mom came. She took him by the ear past the Foot Locker, the Aldo and the food court. People clapped.' : 'Every hoodie is folded. It\'s never looked this good. The Gap wants to hire Brayden.']],
+  },
+  { // the driving test
+    id: 'dtest', ok: 1, any: 1, who: 'Linda', title: 'Ontario G2', sub: 'Legally, this time', win: 'You have a licence. God help us', pay: 90,
+    look: { parts: ['bun', 'jacket', 'glasses'], top: '#5d5470', bot: '#2a2c33', hair: '#a8693f', sk: 0, fem: true }, at: M => { const k = M.kerb(8640, 1462), p = M.free(k.x - cos(k.yaw) * 3.4, k.z + sin(k.yaw) * 3.4); return [p.x, p.z]; },
+    ask: 'Next! Drive test? Sit down. I\'ve been hit by six students this year, and it\'s been a GOOD year. Do you have a licence?', yes: 'That\'s... why I\'m here',
+    async go(M, a) {
+      const G = M.G, car = M.car, me = M.me; bringCar(M); await M.lines(a, ['You DROVE here? Without a licence? To your driving test?', ['You', 'Everybody here did'], 'I know. I watch the parking lot. It\'s like a nature show.']); await M.ride(a);
+      let bad = 0, over = 0, v0 = 0, x0 = car.x, z0 = car.z, soft = 0, grass = 0, free = false; const FIVE = 5, fault = (why, line) => { bad++; soft = G.t + 4; M.audio.play('fail', .4); M.toast(`${why}. Mistake ${bad} of ${FIVE}`, 3); M.radio('Linda', line); };
+      const SPD = ['It says SIXTY. Six. Zero.', 'Is somebody chasing you? Slow DOWN!', 'You know the sign is not a dare, right?'], HIT = ['That was a THING. You hit a THING.', 'I\'m writing. Do you hear me writing?', 'My neck. That\'s my good neck!'], LAWN = ['That\'s grass. This is a lawn. We are on a LAWN.', 'The road is the grey one!'];
+      const watch = () => { const v = hypot(car.vx, car.vz), far = hypot(car.x - x0, car.z - z0) > 9; if (!free && me.car && G.t > soft) { over = v * 3.6 > 66 ? over + 1 / 60 : 0; const off = v > 3 && M.W.offRoad(car.x, car.z, 0); grass = off ? grass + 1 / 60 : 0; if (!far && v0 - v > 3.2) fault('You hit something', HIT[bad % 3]); else if (over > 1.6) { over = 0; fault('Speeding', SPD[bad % 3]); } else if (grass > 1.3) { grass = 0; fault('Off the road', LAWN[bad % 2]); } } v0 = far ? 0 : v; x0 = car.x; z0 = car.z; if (!free) G.note = `${floor(v * 3.6)} km/h   ${bad} of ${FIVE} mistakes`; return bad >= FIVE ? 'Linda got out at a red light and walked home' : ''; };
+      G.limit = 60; G.score = 1; M.radio('Linda', 'Seat belt. Mirrors. Pull out slowly. SLOWLY. I have a daughter.'); const at = (x, z) => M.kerb(x, z), k1 = at(8870, 760);
+      await M.go('Drive to the end of First Gulf Boulevard. Sixty or under', k1.x, k1.z, { car: 1, r: 9, fail: watch }); await M.talk('Linda', [bad ? 'You stopped. In the end.' : 'That was... a full stop. Nobody has done a full stop here since 2009.', ['You', 'Thank you'], 'Don\'t get emotional. Next one.']);
+      const k2 = at(8255, 1090); soft = G.t + 3; await M.go('Kennedy and Steeles, nice and calm', k2.x, k2.z, { car: 1, r: 11, fail: watch });
+      await M.talk('Linda', ['Okay. Now we do the parallel... wait. WAIT. That silver car.', ['You', 'What about it?'], 'That\'s Gary. That\'s my ex-husband. He told the judge he doesn\'t HAVE a car.', ['You', 'Do you want me to...'], 'The test is paused. DRIVE.']);
+      const end = at(7360, 2240), P = M.route(car.x, car.z, end.x, end.z, true); if (P) { const q = M.along(P, min(P.len, 34)), r = M.fight.raider('sedan', { x: q[0] - q[3] * 1.8, z: q[1] + q[2] * 1.8, yaw: atan2(q[2], q[3]) }, { hp: 400, paint: '#c9ced4', look: { parts: ['hair', 'stache'], top: '#8a6b4a', hair: '#6b5a48', fem: false }, flee: { x: end.x, z: end.z, lane: 1.8, eggs: 1e9, go: true } }); let hit = 0, lost = 0; r.flee.hit = () => { hit++; M.radio(hit === 1 ? 'Linda' : hit === 2 ? 'Gary' : 'Linda', ['YES! Do it again! That\'s from my MOTHER!', 'Linda?! Is that LINDA?! Who is DRIVING?!', 'That\'s for the boat, Gary! You sold my BOAT!'][min(hit, 3) - 1]); };
+        free = true; G.limit = 0; G.note = ''; G.obj = 'Forget the speed limit. Bump Gary three times'; M.radio('Linda', 'Forget the sign! The sign is for people who are HAPPY!');
+        await M.until(() => { if (lost > 14) throw { fail: 'Gary got away again. He always gets away' }; return hit >= 3 || r.flee.at; }, dt => { const d = hypot(r.x - me.x, r.z - me.z); G.goal = { x: r.x, z: r.z, r: 1, car: 1, soft: 1 }; lost = d > 240 ? lost + dt : 0; G.note = `${hit} of 3 bumps`; }); r.flee.go = false; r.flee.at = true; G.goal = null; G.note = ''; await M.until(() => hypot(car.vx, car.vz) < 3 || hypot(r.x - me.x, r.z - me.z) > 60);
+      }
+      free = false; G.limit = 60; bad = max(0, bad - 1); soft = G.t + 4; await M.talk('Linda', ['...Okay. Okay. The test is back on. Fix your mirror.', ['You', 'Did I pass that part?'], 'What part? I didn\'t see anything. I was writing.']);
+      const k3 = at(8640, 1462); await M.go('Take Linda back, and park at the curb', k3.x, k3.z, { car: 1, r: 5, fail: watch }); G.limit = 0; G.note = ''; const off = abs(turn(car.yaw - k3.yaw)) * 57.3, neat = min(off, 180 - off) < 14; await M.ride(a, false);
+      await M.lines(a, [neat ? 'You\'re parked straight. I could cry. I\'m not going to.' : 'You call that parking? You left it like a shopping cart.', bad === 0 ? 'Zero mistakes. I have to call somebody. I don\'t know who. But somebody.' : `${bad} mistake${bad > 1 ? 's' : ''}. In this city, that makes you a professional.`, ['You', 'So I passed?'], 'You passed when you hit Gary the second time.']); if (neat) M.pay(60, 'Parked straight'); M.rep('street', 1); a.leave = 12;
+    },
+    after: () => [['Linda', 'Gary\'s lawyer called. I told him my student was very nervous. Please never come back.']],
+  },
+  { // first to the crash
+    id: 'tow', ok: 1, any: 1, who: 'Manny', title: 'First to the Crash', sub: 'A normal day for a tow truck', win: 'You hooked it first', pay: 160,
+    look: { parts: ['cap', 'beard', 'hood'], more: ['lime'], top: '#15161a', bot: '#1a1b1f', hair: '#17110d', sk: 2, wide: 1.15, fem: false }, at: M => { const k = M.kerb(5010, -4690), p = M.free(k.x - cos(k.yaw) * 3.2, k.z + sin(k.yaw) * 3.2); return [p.x, p.z]; },
+    ask: 'Boss, you drive? My driver quit. He became a REALTOR. There\'s a crash at Queen and Dixie, and in this city the first tow truck there gets the car. The second one gets a fight.', yes: 'Where\'s your truck?',
+    async go(M, a) {
+      const G = M.G, car = M.car, old = { k: car.k, paint: car.paint }, end = M.kerb(7950, -2650);
+      try {
+        await M.lines(a, ['Three other companies heard it on the radio too. They\'re at the light right now. They don\'t brake. They don\'t BLINK.', ['You', 'Is anybody hurt?'], 'Nobody\'s hurt. Two guys fighting over a bumper. It\'s beautiful. GO!']);
+        for (const [k, s, o, t, paint] of [['sedan', 17, 0, .5, '#8d1f22'], ['suv', 21.2, .7, 2.2, '#dfe2e4']]) M.fight.raider(k, { x: end.x + sin(end.yaw) * s + cos(end.yaw) * o, z: end.z + cos(end.yaw) * s - sin(end.yaw) * o, yaw: end.yaw + t }, { hp: 300, paint, flee: { at: true, x: end.x, z: end.z } }); bringCar(M, 1); car.k = 'tow'; car.paint = '#f2c418'; await inCar(M, 'Get in Manny\'s tow truck'); a.leave = 6; const P = M.route(car.x, car.z, end.x, end.z, true), T = [['#d8372b', 'Rocket Towing', 22.5], ['#2f7de0', 'Brothers Towing', 21], ['#f4f1e6', 'Sorry Towing', 19.5]];
+        const list = P ? T.map(([paint, n, race], i) => { const s = 12 + i * 9, lane = i % 2 ? 4.6 : 1.6, q = M.along(P, min(P.len, s)); return Object.assign(M.fight.raider('tow', { x: q[0] - q[3] * lane, z: q[1] + q[2] * lane, yaw: atan2(q[2], q[3]) }, { hp: 900, paint, look: { parts: ['cap', 'hood'], top: '#15161a', fem: false }, flee: { x: end.x, z: end.z, lane, eggs: 1e9, go: false, race } }), { nm: n }); }) : [];
+        await count(M); for (const r of list) r.flee.go = true; G.score = 2; const said = {}, talk = (k, w, t) => { if (!said[k]) { said[k] = 1; M.radio(w, t); } }; let bumps = 0; for (const r of list) r.flee.hit = () => { bumps++; if (bumps === 1) M.radio('Manny', 'You hit him? Good! That\'s how we say hello!'); if (bumps === 5) M.radio('Manny', 'If HE breaks down, tow him too! That\'s two cars!'); };
+        const len = P?.len || 1; let first = null; G.goal = { x: end.x, z: end.z, r: 14, car: 1 };
+        await M.until(() => { if (first) throw { fail: `${first} got there first. He took a selfie with the car` }; return me2(M, end) < 16; }, () => {
+          const mine = max(0, len - me2(M, end) * 1.25), ahead = list.filter(r => (r.flee.path?.len || len) - (r.flee.s || 0) < me2(M, end) * 1.2).length; first = list.find(r => r.flee.at)?.nm; const done = mine / len; G.obj = 'Get to the crash at Queen and Dixie first'; G.note = `${['1st', '2nd', '3rd', '4th'][min(3, ahead)]} of 4`;
+          if (done > .25) talk('a', 'Manny', 'Rocket Towing, that\'s Bobby! He towed his own mother! She was IN it!'); if (done > .5) talk('b', 'Manny', 'The insurance guy is asking whose truck this is. I told him wrong number.'); if (done > .75) talk('c', 'Manny', 'Almost there! If a cop asks, you were already parked!');
+        }); for (const r of list) { r.flee.go = false; r.flee.at = true; } G.goal = null; G.note = '';
+        const p = M.free(end.x + sin(end.yaw) * 13 + cos(end.yaw) * 3.4, end.z + cos(end.yaw) * 13 - sin(end.yaw) * 3.4), g = M.actor('Crash guy', p.x, p.z, { parts: ['hair', 'jacket'], top: '#3a5a86', hair: '#17110d', sk: 3, fem: false }); g.keep = true; await M.until(() => hypot(car.vx, car.vz) < 3); await M.meet(g, 'Talk to the guy who crashed', ['Already? I didn\'t even call anybody! I JUST hit him!', ['You', 'We felt it']]);
+        const q = await M.say('Crash guy', 'How much to move my car?', ['Four hundred. Cash', 'Nothing. You had a bad day', 'It\'s already on the hook, bro']);
+        await M.lines(g, [['Four HUNDRED? The car is worth three!', ['You', 'Then I\'ll take the car and you owe me one']], ['Nothing? ...What\'s the catch? This is Brampton. What\'s the CATCH?', ['You', 'No catch'], 'I\'m gonna cry. A tow truck driver was nice to me. Nobody\'s gonna believe this.'], ['WHAT? When did you... I was sitting IN it!', ['You', 'You weren\'t using it']]][q]);
+        M.pay([200, 40, 130][q], 'The tow'); M.rep('street', q === 1 ? 3 : 1);
+      } finally { Object.assign(car, old); }
+    },
+    after: () => [['Manny', 'Best driver I ever had. Two days off, no benefits, and you buy your own coffee. Think about it.']],
+  },
+  { // cows on the road
+    id: 'cows', ok: 1, any: 1, who: 'Bev', title: 'Moo Got Out', sub: 'Between Georgetown and Brampton', win: 'Everybody is home', pay: 90,
+    look: { parts: ['cap', 'long'], top: '#a8452f', bot: '#3d5480', hair: '#c9a15a', sk: 0, fem: true }, at: M => { const k = M.kerb(-4014, 2488), p = M.free(k.x + sin(k.yaw) * 4, k.z + cos(k.yaw) * 4 + 5); return [p.x, p.z]; },
+    ask: 'You! City person! Somebody left my gate open and three cows walked out. They\'re heading for Brampton. They won\'t last ten minutes in Brampton.', yes: 'How do you move a cow?',
+    async go(M, a) {
+      if (M.me.car) throw 'stop'; const G = M.G, me = M.me; a.keep = true; await M.lines(a, ['Walk up behind her and she walks away from you. That\'s it. That\'s farming.', ['You', 'What if she looks at me?'], 'Then you look away first. That\'s Princess. She bit a vet.']);
+      const pen = M.free(a.x + 3, a.z + 16), N = ['Princess', 'Brenda Two', 'Kevin'], L = []; G.score = 1;
+      try {
+        for (let i = 0; i < 3; i++) { const t = a.yaw + 2 * PI * (i / 3) + .6, p = M.free(pen.x + sin(t) * (34 + i * 8), pen.z + cos(t) * (34 + i * 8)), c = M.critters.add('cow', p.x, p.z); let moo = 2 + i * 2, eat = 0, way = 0; L.push(c); Object.assign(c, { hold: 1, hh: 1.2, nm: N[i], home: 0, hp: 1e9 });
+          c.mind = (c, dt) => { const d = hypot(c.x - me.x, c.z - me.z), away = atan2(c.x - me.x, c.z - me.z), D = hypot(c.x - pen.x, c.z - pen.z), to = atan2(pen.x - c.x, pen.z - c.z); let want = 0, dir = c.yaw; if (D < 6.5 && !c.home) { c.home = 1; M.audio.play('coin'); M.toast(`${c.nm} is home`, 2.5); } if (c.home) { if (D > 4) { want = .8; dir = to; } } else if (d < 7.5) { want = d < 3.5 ? 3 : 1.9; way += (random() - .5) * dt * (i === 0 ? 5 : 2.4); way *= 1 - dt * .6; dir = away + way; const e = turn(to - dir); if (abs(e) < .9) dir += e * .5; if (D > 75) dir = to; } else if ((eat -= dt) < 0) { eat = 3 + random() * 5; c.rest = random() < .6; c.dir = random() * 6.28; } else if (!c.rest) { want = .5; dir = D > 60 ? to : c.dir || 0; }
+            if ((moo -= dt) < 0) { moo = 4 + random() * 7; if (d < 45) M.audio.play('moo', max(.12, .6 - d / 70)); } c.run = want > 2; c.v += (want - c.v) * min(1, dt * 2.5); if (c.v > .05) c.yaw += turn(dir - c.yaw) * min(1, dt * 2.6); c.x += sin(c.yaw) * c.v * dt; c.z += cos(c.yaw) * c.v * dt; c.ph += c.v * dt * 3.2; c.up = 0; }; }
+        let said = 0; M.toast('Get behind a cow and walk. She goes where you push her', 6);
+        await M.until(() => L.every(c => c.home), () => { const left = L.filter(c => !c.home), n = left.sort((p, q) => hypot(p.x - me.x, p.z - me.z) - hypot(q.x - me.x, q.z - me.z))[0]; G.goal = { x: pen.x, z: pen.z, r: 6.5, soft: 1 }; G.marks = left.map(c => ({ x: c.x, z: c.z, n: c.nm })); G.obj = `Push the cows to the yellow circle`; G.note = `${3 - left.length} of 3 home` + (n ? `   ${n.nm} is ${round(hypot(n.x - me.x, n.z - me.z))} m away` : ''); if (left.length < 3 && !said) { said = 1; M.radio('Bev', 'One! You\'re a natural! You smell like one too!'); } if (left.length === 1 && said < 2) { said = 2; M.radio('Bev', left[0].nm === 'Kevin' ? 'Kevin\'s the last one. Kevin\'s a girl. Long story.' : 'Last one! Don\'t rush her! She holds a grudge!'); } });
+        G.goal = null; G.note = ''; G.marks = null; await M.meet(a, 'Go tell Bev', ['Three cows, no lawsuits. Best day this month.', ['You', 'Why were they going to Brampton?'], 'Same as everybody. They heard houses were cheaper.', ['You', 'They\'re not'], 'I KNOW. I told them.']);
+      } finally { G.marks = null; for (const c of L) { c.mind = null; c.hold = 0; } }
+      M.pay(60, 'A bag of cheese, and cash'); M.rep('street', 1);
+    },
+    after: () => [['Bev', 'Princess won\'t stop looking at the road. I think she misses you. Or she\'s planning something.']],
   },
 ];
