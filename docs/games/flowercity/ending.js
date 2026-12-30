@@ -1,7 +1,7 @@
 // The end of the story: a slow flight over the neighbourhood at sunset, what became of everybody, then the choice to stay or start again.
 const { sin, cos, PI, min, max } = Math, ease = t => t * t * (3 - 2 * t), mix = (a, b, t) => a + (b - a) * t;
 const FATE = {
-  ending: { law: 'The trial went ahead without Vic. Sana read all nine boxes out loud.', crew: 'Keisha runs the yard now. She calls before she tows. Sometimes.', cash: 'The boys split the safe. Zaid bought the same Civic again.', walk: 'You let Vic walk away once. He should have kept walking.' },
+  ending: { law: 'Vic got ten years. Sana read all nine boxes out loud. It took two days.', crew: 'Keisha runs the yard now. She calls before she tows. Sometimes.', cash: 'The boys split the safe. Zaid bought the same Civic again.', walk: 'You let Vic walk away. He sells used snowblowers in Barrie now. Badly.' },
   rehan: { forgive: 'Rehan pays you back twenty dollars a week. He has not missed one.', bait: 'Rehan still asks if you are even. You still have not answered.', cut: 'Rehan moved to Vancouver. He sends a picture of the mountains now and then.' },
 };
 export function makeEnding(X) {

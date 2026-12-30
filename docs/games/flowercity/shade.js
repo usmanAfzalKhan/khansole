@@ -15,7 +15,7 @@ export function makeShade(R, sun, UC) {
   const sig = o => { const g = o.geometry, m = o.matrixWorld.elements; let s = g.id * 7.13 + min(g.drawRange.count, 1e7) * .31 + m[12] * 1.37 + m[13] * 2.11 + m[14] * 3.17 + m[0] * 5.3 + m[8] * 9.7 + m[5] * 13.1 + m[6] * 17.9 + m[1] * 23.3; if (o.isInstancedMesh) s += o.count * 101.3 + o.instanceMatrix.version * 211.7; else if (g.isInstancedBufferGeometry) s += (g.instanceCount === Infinity ? 0 : g.instanceCount) * 101.3; const T = g.attributes; for (const k in T) s += (T[k].isInterleavedBufferAttribute ? T[k].data.version : T[k].version) * 57.9; return s; };
   const alone = o => o.children.length ? o.__one ||= Object.create(o, { children: { value: NONE } }) : o;
   let total = 0; const F = sh._frustum || sh.getFrustum();
-  const walk = (o, cam) => { if (!o.visible) return; if (o.isMesh && o.castShadow && o.layers.test(cam.layers) && (!o.frustumCulled || F.intersectsObject(o))) {
+  const walk = (o, cam) => { if (!o.visible) return; if (o.isMesh && o.count !== 0 && o.geometry.instanceCount !== 0 && o.castShadow && o.layers.test(cam.layers) && (!o.frustumCulled || F.intersectsObject(o))) {
       const q = o.__sh ||= { s: NaN, n: 0, t: -1e9, id: ++last, till: -1 }, s = sig(o); if (s !== q.s) { q.n = fr - q.t < 4 ? q.n + 1 : 0; if (q.n > 3) q.till = fr + 90; q.s = s; q.t = fr; }
       if (q.till > fr || o.userData.move) moving.push(alone(o)); else { still.push(alone(o)); total += s + q.id * 1009.7; } }
     const c = o.children; for (let i = 0; i < c.length; i++) walk(c[i], cam); };

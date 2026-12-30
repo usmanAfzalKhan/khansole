@@ -1,9 +1,9 @@
 // Crashes with weight: cars get shoved and spun, drivers climb out and shout, people get knocked over and get back up, and the police notice.
 const { sin, cos, hypot, atan2, abs, min, max, random, PI } = Math;
 const clamp = (x, a, b) => min(b, max(a, x)), wrap = a => atan2(sin(a), cos(a)), pick = a => a[random() * a.length | 0];
-const MAD = ['Bro! My mom JUST paid this car off!', 'Bhenchod, do you know what my insurance is? This is BRAMPTON!', 'What the fuck, man! I had it washed today!', 'Are you serious right now? I am late for prayer AND work!', 'Teri maa di! Get out of the car! No, wait, stay in the car!', 'Low key that is a write-off, bro. That is a WRITE-OFF.', 'I am calling my cousin! He is a paralegal!', 'You hit me? In a parking lot speed zone? With THAT car?'];
-const HIT = ['My leg! My fucking leg! Oh wait, it is fine.', 'Bhenchod! I saw my whole life! It was mostly Tim Hortons!', 'I am suing you AND your dad!', 'Who hits people, bro? WHO?', 'My phone! You owe me a phone!'];
-const SEE = ['Yo! Did you see that?', 'World star, bro! World star!', 'Somebody call the cops!', 'That is why nobody insures us!', 'Hai rabba! Look at this guy!', 'Bro thinks he is in GTA!'];
+const MAD = ['Bro! My mom JUST paid this car off!', 'Bhenchod, do you know what my insurance is? This is BRAMPTON!', 'What the fuck, man! I had it washed today!', 'Are you serious right now? I\'m late for prayer AND work!', 'Teri maa di! Get outta the car! No, wait, stay in the car!', 'Low key that\'s a write-off, bro. That\'s a WRITE-OFF.', 'I\'m calling my cousin! He\'s a paralegal!', 'You hit me? In a parking lot speed zone? With THAT car?'];
+const HIT = ['My leg! My fucking leg! Oh wait, it\'s fine.', 'Bhenchod! I saw my whole life! It was mostly Tim Hortons!', 'I\'m suing you AND your dad!', 'Who hits people, bro? WHO?', 'My phone! You owe me a phone!'];
+const SEE = ['Yo! Did you see that?', 'World star, bro! World star!', 'Somebody call the cops!', 'That\'s why nobody insures us!', 'Hai rabba! Look at this guy!', 'Bro thinks he\'s in GTA!'];
 export function makeCrash(X) {
   const { G, me, car, cars, peds, audio } = X; let quiet = 0, wrecks = 0, bust = 0, alarm = 0, alarmN = 0;
   const near = o => clamp(1 - hypot(o.x - me.x, o.z - me.z) / 45, 0, 1);

@@ -5,8 +5,8 @@ import { merge, piece } from './world.js';
 import { randomLook, mask, hex } from './people.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, abs } = Math;
 const TOPS = ['#d8453a', '#f0b429', '#3b82c4', '#4fa35a', '#e87fa8', '#7a5bb0', '#f07a35', '#e8e4da'].map(hex);
-const KID = ['Catch me if you can!', 'My turn on the slide!', 'Mom, watch this!', 'You are it!', 'No fair, you cheated!', 'Five more minutes, please!', 'Look how high I can jump!', 'Last one there is a rotten samosa!'];
-const MUM = ['He finally fell asleep. Please, no honking.', 'Beautiful day for a walk, eh?', 'This stroller cost more than my first car.', 'She likes looking at the ducks.', 'Two naps today. I am a new person.'];
+const KID = ['Catch me if you can!', 'My turn on the slide!', 'Mom, watch this!', 'You\'re it!', 'No fair, you cheated!', 'Five more minutes, please!', 'Look how high I can jump!', 'Last one there\'s a rotten samosa!'];
+const MUM = ['He finally fell asleep. Please, no honking.', 'Beautiful day for a walk, eh?', 'This stroller cost more than my first car.', 'She likes looking at the ducks.', 'Two naps today. I\'m a new person.'];
 const wrap = a => atan2(sin(a), cos(a));
 export function makeKids({ G, me, car, scene, voice, along, W }) {
   const kids = [], fam = [], ph = { t: 0, say: 6 };
@@ -52,7 +52,7 @@ export function makeKids({ G, me, car, scene, voice, along, W }) {
       f.pt += dt; const near = hypot(f.x - me.x, f.z - me.z), stop = near < 2.4 && !me.car, sp = stop ? 0 : 1.05; f.s += f.d * sp * dt; if (f.s < 1 || f.s > f.w.len - 1) { f.d *= -1; f.s = max(1, min(f.w.len - 1, f.s)); } const p = along(f.w, f.s), away = me.car && near < 14 ? min(3, 14 - near) : 0; f.off = (f.off || 0) + ((away ? 2.6 : .5) - (f.off || 0)) * min(1, dt * 4); const yw = atan2(p[2] * f.d, p[3] * f.d); f.yaw += wrap(yw - f.yaw) * min(1, dt * 5); f.x = p[0] + cos(yw) * f.off; f.z = p[1] - sin(yw) * f.off; f.am = sp ? .6 : 0; f.ph += dt * sp * 5.4;
       if (f.kid) { const k = f.kid; k.x = f.x - cos(f.yaw) * .75; k.z = f.z + sin(f.yaw) * .75; k.yaw = f.yaw + sin(f.pt * .7) * .3; k.am = sp ? .75 : 0; k.ph += dt * sp * 7.6; k.pt += dt; }
     }
-    if ((ph.say -= dt) < 0) { ph.say = 9 + random() * 14; const L = [...kids.map(k => [k, KID, 1.7]), ...fam.map(f => [f, MUM, 1.05])].filter(([o]) => hypot(o.x - me.x, o.z - me.z) < 20); if (L.length && !voice.busy && !G.sub && !me.car && !G.room) { const [o, S, pitch] = L[random() * L.length | 0], s = S[random() * S.length | 0]; o.word = { s, t: 3.5 }; voice.speak(S === KID ? 'Mina' : 'Fatima', s, { vol: max(.15, .8 - hypot(o.x - me.x, o.z - me.z) / 26), pitch }); } }
+    if ((ph.say -= dt) < 0) { ph.say = 9 + random() * 14; const L = [...kids.map(k => [k, KID, 1.7]), ...fam.map(f => [f, MUM, 1.05])].filter(([o]) => hypot(o.x - me.x, o.z - me.z) < 20); if (L.length && !me.car && !G.room && G.turn(4)) { const [o, S, pitch] = L[random() * L.length | 0], s = S[random() * S.length | 0]; o.word = { s, t: 3.5 }; voice.speak(S === KID ? 'Mina' : 'Fatima', s, { vol: max(.15, .8 - hypot(o.x - me.x, o.z - me.z) / 26), pitch }); } }
     for (const o of [...kids, ...fam]) if (o.word && (o.word.t -= dt) < 0) o.word = null;
   }
   function put(crowd) { if (G.room) { pram.count = 0; return; } for (const k of kids) crowd.put(k); let n = 0; for (const f of fam) { crowd.put(f); if (f.kid) crowd.put(f.kid); if (n < 8) pram.setMatrixAt(n++, m.compose(v.set(f.x + sin(f.yaw) * 1.1, 0, f.z + cos(f.yaw) * 1.1), q.setFromAxisAngle(UP, f.yaw), one)); } pram.count = n; pram.instanceMatrix.needsUpdate = true; }

@@ -6,7 +6,7 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b
 // free kicks: how far out and how far to the side
 const KICKS = [[17, 0], [18.5, -6], [20, 5], [22, -9], [24.5, 2]], SHOTS = [[4.4, 0], [5, -2.6], [5, 2.6], [6.9, -1.5], [7, 1.8]];
 // somebody in the crowd who is very, very proud of you
-export const FAN = ['Oh my GOD, that is my man!', 'YES! That is MY man right there! Look at him GO!', 'Oh my god, did you SEE that? I am sweating. I need to sit down!', 'Somebody hold my purse! That is my MAN!', 'Work it, baby! Oh, he is so GOOD at this!'];
+export const FAN = ['Oh my GOD, that\'s my man!', 'YES! That\'s MY man right there! Look at him GO!', 'Oh my god, did you SEE that? I\'m sweating. I need to sit down!', 'Somebody hold my purse! That\'s my MAN!', 'Work it, baby! Oh, he\'s so GOOD at this!'];
 export function makeGames(X) {
   const { G, me, I, C, audio, toast, rumble, scene, key } = X, mat = o => new THREE.MeshLambertMaterial(o), grp = new THREE.Group(); scene.add(grp);
   const add = (g, m) => { const q = new THREE.Mesh(g, m); q.visible = false; q.frustumCulled = false; grp.add(q); return q; };
