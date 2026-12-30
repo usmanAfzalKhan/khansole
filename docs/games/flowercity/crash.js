@@ -50,7 +50,7 @@ export function makeCrash(X) {
     if (c.ot > G.t) want = 1.7; c.ov = (c.ov || 0) + (want - (c.ov || 0)) * min(1, dt * (want ? 3 : 1)); return want;
   }
   function step(dt) {
-    wrecks = max(0, wrecks - dt / 25); if (car.dmg > .55 && car.on && random() < dt * 14 * car.dmg) X.smoke(car.x + sin(car.yaw) * 1.8, 1, car.z + cos(car.yaw) * 1.8, 1);
+    wrecks = max(0, wrecks - dt / 25); if (car.dmg > .55 && car.on && random() < dt * 14 * car.dmg) X.smoke(car.x + sin(car.yaw) * 1.8, 1, car.z + cos(car.yaw) * 1.8, 0, 1);
     if (alarmN > 0 && (alarm -= dt) < 0) { alarm = .5; alarmN--; audio.play('alarm'); }
     // one star: they want to pull you over, not shoot you
     if (G.heat === 1 && me.hp > 0) { const v = me.car ? hypot(car.vx, car.vz) : me.sp, c = X.raiders().some(r => r.cop && r.hp > 0 && hypot(r.x - me.x, r.z - me.z) < (r.out ? 21 : 10)) || X.foes().some(f => f.kind === 'cop' && !f.dead && hypot(f.x - me.x, f.z - me.z) < 9); bust = c && v < 1.6 ? bust + dt : 0; if (bust > 2.4) { bust = 0; const n = min(X.money(), 120); X.pay(-n); X.calm(); G.ran = 0; X.toast(n ? `Pulled over. That is a $${n} ticket, boss` : 'Pulled over. They looked at your bank balance and let you go', 5); } } else bust = 0;
