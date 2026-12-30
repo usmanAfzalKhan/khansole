@@ -19,7 +19,7 @@ export function H(x, z) { const e = min(x - X0, XE - x, z - Z0, ZE - z) / RIM; i
 export const decks = [], bumps = [];
 export function setDecks(br, bu) {
   decks.length = bumps.length = 0; for (const [k, ax, az, bx, bz, w, ya, yb] of br) { const l = hypot(bx - ax, bz - az); decks.push({ k, ax, az, bx, bz, w, ya, yb, l, ux: (bx - ax) / l, uz: (bz - az) / l, x: (ax + bx) / 2, z: (az + bz) / 2, r: hypot(l, w) / 2 + 2 }); }
-  for (const d of decks) if (d.k === 1 || d.k === 2) { d.ya = H(d.ax, d.az); d.yb = H(d.bx, d.bz); }
+  for (const d of decks) if (d.k === 1 || d.k === 2 || d.k === 4) { d.ya = H(d.ax, d.az); d.yb = H(d.bx, d.bz); }
   for (const [t, x, z, a, l] of bu) bumps.push({ t, x, z, a, s: sin(a), c: cos(a), h: t ? .1 : .085, l: t ? 2.6 : .75 });
 }
 const lv = (d, f) => { const t = min(max(f / d.l, 0), 1); return d.ya + (d.yb - d.ya) * t + (d.k === 2 ? .16 + sin(t * PI) * .22 * min(1, d.l / 14) : 0); };
@@ -31,13 +31,14 @@ export function setLids(L) { if (!L || !L[0]?.length) return; const d = decks.fi
 function lid(x, z) { const dx = x - lids.x, dz = z - lids.z; if (abs(dx) > 125 || abs(dz) > 125) return -1e9; const s = dx * lids.ux + dz * lids.uz, o = dx * -lids.uz + dz * lids.ux; for (const k of lids.L) { const e = (o - k.o) * (k.o < 0 ? -1 : 1), t = (s - k.s) / 5; if (e < .05 || e > 14 || t < 0 || t >= k.q.length - 1) continue; const i = floor(t), y = k.q[i][3] + (k.q[i + 1][3] - k.q[i][3]) * (t - i); return y; } return -1e9; }
 export function S(x, z, o) {
   let g = H(x, z); if (lids) g = max(g, lid(x, z)); if (cells?.has(floor(x / 1.5) * 9001 + floor(z / 1.5))) g += .28; if (o) { if (o.gx !== undefined && abs(o.gx - x) + abs(o.gz - z) > 14) { o.gy = undefined; o.low = false; } o.gx = x; o.gz = z; }
-  for (const d of decks) { if (d.k === 3 || abs(x - d.x) > d.r || abs(z - d.z) > d.r) continue; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz, s = (x - d.ax) * -d.uz + (z - d.az) * d.ux; if (f < 0 || f > d.l || abs(s) > d.w / 2) continue; const y = lv(d, f) + (d.k === 1 ? .28 : 0); if (y - g < .3) { if (o) { o.low = false; o.gy = max(y, g); } return max(y, g); } const from = o ? o.gy ?? (d.k === 1 ? g : y) : d.k === 1 ? g : y; if (o?.low || y - from > 2.2) { if (o) { o.low = true; o.gy = g; } return g; } if (o) o.gy = y; return y; }
+  for (const d of decks) { if (d.k === 3 || abs(x - d.x) > d.r || abs(z - d.z) > d.r) continue; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz, s = (x - d.ax) * -d.uz + (z - d.az) * d.ux; if (f < 0 || f > d.l || abs(s) > d.w / 2) continue; const y = lv(d, f) + (d.k === 1 || d.k === 4 ? .28 : 0); if (y - g < .3) { if (o) { o.low = false; o.gy = max(y, g); } return max(y, g); } const from = o ? o.gy ?? (d.k === 1 || d.k === 4 ? g : y) : d.k === 1 || d.k === 4 ? g : y; if (o?.low || y - from > 2.2) { if (o) { o.low = true; o.gy = g; } return g; } if (o) o.gy = y; return y; }
   if (o) { o.low = false; o.gy = g; } return g;
 }
 export function bump(x, z) { for (const b of bumps) { const dx = x - b.x, dz = z - b.z; if (abs(dx) > 9 || abs(dz) > 9) continue; const f = abs(dx * b.s + dz * b.c), q = abs(dx * b.c - dz * b.s); if (q > 4.4 || f > b.l) continue; return b.t ? b.h * min(1, (b.l - f) / 1.1) : b.h * (1 - (f / b.l) ** 2); } return 0; }
 export const rel = (x, z, o) => S(x, z, o) - UC.value;
+export const onRail = (x, z) => decks.some(d => { if (d.k !== 4 || abs(x - d.x) > d.r || abs(z - d.z) > d.r) return false; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; return f > 0 && f < d.l && abs((x - d.ax) * -d.uz + (z - d.az) * d.ux) < d.w / 2; });
 // how high the rails are; the track crosses a dipped road on its own bridge
-export function railY(x, z) {  for (const d of decks) if (d.k === 1 && abs(x - d.x) < d.r && abs(z - d.z) < d.r) { const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; if (f > 0 && f < d.l) return lv(d, f); } return H(x, z); }
+export function railY(x, z) {  for (const d of decks) if ((d.k === 1 || d.k === 4) && abs(x - d.x) < d.r && abs(z - d.z) < d.r) { const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; if (f > 0 && f < d.l) return lv(d, f); } return H(x, z); }
 
 const GL = `uniform sampler2D tHill,tFar;uniform float uHill;float hillAt(vec3 p){if(p.y<-20.)return 0.;vec2 d=min(p.xz-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}),vec2(${XE.toFixed(1)},${ZE.toFixed(1)})-p.xz);float e=clamp(min(d.x,d.y)/${RIM.toFixed(1)},0.,1.),h=0.;if(e>0.)h=texture2D(tHill,(p.xz-vec2(${(X0 - C / 2).toFixed(1)},${(Z0 - C / 2).toFixed(1)}))/vec2(${(NX * C).toFixed(1)},${(NZ * C).toFixed(1)})).r*e;if(e<1.)h+=texture2D(tFar,(p.xz-vec2(${(FX - FC / 2).toFixed(1)},${(FZ - FC / 2).toFixed(1)}))/vec2(${(FNX * FC).toFixed(1)},${(FNZ * FC).toFixed(1)})).r*(1.-e);return h-uHill;}\n`;
 const done = new WeakSet();
