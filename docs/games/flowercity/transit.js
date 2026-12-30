@@ -30,7 +30,7 @@ export function busBody(tag, merge, side, bx, zum) {
   for (const s of [-1, 1]) { G.push(tag(bx(.36, .18, .05, s * .98, .92, 6.09), '#fff6dc', 2), tag(bx(.12, .12, .05, s * .7, .92, 6.09), '#e8a02c'), tag(bx(.1, .5, .16, s * (X + .2), 2.25, 6.1), '#17191c'), tag(bx(.32, .05, .05, s * (X + .08), 2.56, 6), '#17191c'), tag(bx(.16, .5, .04, s * 1.1, 1.2, -6.115), '#c8160e', 3), tag(bx(.12, .12, .04, s * 1.1, 2.75, -6.1), '#c8160e', 3)); }
   for (const y of [.62, .84]) G.push(tag(bx(1.6, .035, .035, 0, y, 6.42), '#30353a')); for (const x of [-.8, 0, .8]) G.push(tag(bx(.035, .26, .035, x, .72, 6.42), '#30353a'), tag(bx(.035, .035, .3, x, .62, 6.26), '#30353a'));
   G.push(tag(bx(2.1, .8, .03, 0, 2.2, -6.1), '#15191c'), tag(bx(2, .7, .03, 0, 1.15, -6.115), zum ? '#e9ebec' : '#dfe2e4'), ...(zum ? [tag(bx(.9, .2, .035, 0, 1.3, -6.12), red)] : [tag(bx(2.4, .2, .035, 0, 1.28, -6.12), blue)]), tag(bx(1.5, .3, .036, 0, .98, -6.12), '#3a3f43'), tag(bx(.9, .2, .04, 0, 2.78, -6.09), '#ffb12a', .9), tag(bx(.32, .13, .03, 0, .66, -6.14), '#e6e9ec'));
-  for (const g of G) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'aC'].includes(k)) g.deleteAttribute(k); return merge(G);
+  for (const g of G) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'aC'].includes(k)) g.deleteAttribute(k); const r = merge(G); r.userData.hull = [[[[-5.9, .4], [5.9, .4], [5.6, 2.8], [5.4, 2.93], [-5.9, 2.93]], X - .08]]; return r;
 }
 // The ordinary shelter: dark posts, clear glass, a grey roof, a bench, and the grey three-hole bin beside it.
 export function shelter(P, glass) { // P(w, h, d, x, y, z, colour, glow): a box. x runs along the kerb and the road is on the +z side

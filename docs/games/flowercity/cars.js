@@ -53,5 +53,13 @@ export function carBody(tag, merge, o) {
   if (wing) { G.push(tag(new THREE.BoxGeometry(w * .82, .028, .24).rotateX(-.09).translate(0, tail + .2, -f + .2), '#101215')); for (const s of [-1, 1]) G.push(tag(new THREE.BoxGeometry(.03, .2, .13).translate(s * w * .3, tail + .1, -f + .22), '#101215')); }
   if (o.rails) for (const s of [-1, 1]) G.push(tag(new THREE.CapsuleGeometry(.017, (c - d) * .8, 2, 6).rotateX(PI / 2).translate(s * (wr - .05), roof + .012, (c + d) / 2), '#2a2d30')); if (o.fin) G.push(tag(new THREE.ConeGeometry(.045, .09, 5).scale(.5, 1, 1.5).translate(0, roof + .04, d + .22), BLK));
   for (const g of G) for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'aC'].includes(k)) g.deleteAttribute(k);
-  return merge(G);
+  const r = merge(G); r.userData.hull = [[[[-f + .1, .3], [f - .12, .3], [f - .12, nose - .07], [a, hood - .05], [e, tail - .07], [-f + .1, tail - .07]], w * .45], [[[a - .04, belt - .1], [c, roof - .05], [d, roof - .05], [e + .04, belt - .1]], w * .36]]; return r;
 }
+// A few flat faces hidden at the end of a shape. You never see them: they are all the sun draws, instead of every lamp, mirror and seam.
+export function withHull(g, parts) {
+  const P = [], tri = (a, b, c, m) => { const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], o = n[0] * (a[0] - m[0]) + n[1] * (a[1] - m[1]) + n[2] * (a[2] - m[2]); P.push(...a, ...(o < 0 ? c : b), ...(o < 0 ? b : c)); };
+  for (const [L, h] of parts) { const m = [0, 0, 0]; for (const p of L) { m[1] += p[1] / L.length; m[2] += p[0] / L.length; } L.forEach((p, i) => { const q = L[(i + 1) % L.length], A = [h, p[1], p[0]], B = [h, q[1], q[0]], C = [-h, p[1], p[0]], D = [-h, q[1], q[0]]; tri(A, B, C, m); tri(B, D, C, m); if (i > 0 && i + 1 < L.length) for (const s of [h, -h]) tri([s, L[0][1], L[0][0]], [s, p[1], p[0]], [s, q[1], q[0]], m); }); }
+  const n0 = g.attributes.position.count, k = P.length / 3, o = new THREE.BufferGeometry(); for (const n in g.attributes) { const a = g.attributes[n], b = new Float32Array((n0 + k) * a.itemSize); b.set(a.array); if (n === 'position') b.set(P, n0 * 3); if (n === 'normal') for (let i = 0; i < k; i++) b[(n0 + i) * 3 + 1] = 1; o.setAttribute(n, new THREE.BufferAttribute(b, a.itemSize)); } o.userData.cut = n0; o.userData.all = n0 + k; return o;
+}
+// what is seen and what throws the shadow are two parts of one shape
+export function hullShadow(m) { const g = m.geometry, { cut, all } = g.userData; m.userData.sp = 1; g.setDrawRange(0, cut); let n = 0; m.onBeforeShadow = () => { n = m.count; m.count = Math.min(n, m.userData.sc ?? n); g.setDrawRange(cut, all - cut); }; m.onAfterShadow = () => { m.count = n; g.setDrawRange(0, cut); }; }

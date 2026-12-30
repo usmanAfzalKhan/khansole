@@ -1,5 +1,5 @@
 // Everyone and everything that moves in Flower City, built from code: people, cars, a bus, the train and a dog.
-import { carBody } from './cars.js'; import { busBody } from './transit.js';
+import { carBody, withHull, hullShadow } from './cars.js'; import { busBody } from './transit.js';
 import * as THREE from 'three';
 import { TX } from './tex.js';
 import { rel, S, H, UC } from './hill.js';
@@ -300,7 +300,7 @@ const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), E = new THREE.Euler
 const wheelLow = merge([tag(new THREE.CylinderGeometry(.33, .33, .22, 10).rotateZ(PI / 2), '#17181a'), tag(new THREE.CylinderGeometry(.21, .21, .235, 8).rotateZ(PI / 2), '#7d8286')]);
 const FAR = merge([tag(bx(1.8, .56, 4.7, 0, .66, 0), '#ffffff', 1), tag(bx(1.56, .44, 2.7, 0, 1.13, -.35), '#14181b'), tag(bx(1.5, .06, 2.2, 0, 1.38, -.4), '#ffffff', 1), tag(bx(1.7, .36, 3.6, 0, .24, 0), '#17181a')]);
 export class Fleet {
-  constructor(scene, cap, low) { const mat = carMat(); this.m = {}; const mk = (g, n) => { const m = new THREE.InstancedMesh(g.clone(), mat, n); m.geometry.setAttribute('iK', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); return m; }; for (const k in CARS) this.m[k] = mk(CARS[k].g, cap); this.m.bus = mk(BUS.g, 10); this.m.zum = mk(ZUM.g, 4); this.w = mk(low ? wheelLow : wheelG, cap * 14); if (low) { for (const k in CARS) if (CARS[k].m) this.m['m_' + k] = mk(CARS[k].m, 160); this.m.far = mk(FAR, 600); this.m.far.castShadow = false; } }
+  constructor(scene, cap, low) { const mat = carMat(); this.m = {}; const mk = (g, n) => { const u = g.userData.hull, q = u ? withHull(g, u) : g.clone(); pack(q, true); const m = new THREE.InstancedMesh(q, mat, n); if (u) hullShadow(m); m.geometry.setAttribute('iK', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); m.frustumCulled = false; m.castShadow = true; m.count = 0; scene.add(m); return m; }; for (const k in CARS) this.m[k] = mk(CARS[k].g, cap); this.m.bus = mk(BUS.g, 10); this.m.zum = mk(ZUM.g, 4); this.w = mk(low ? wheelLow : wheelG, cap * 14); if (low) { for (const k in CARS) if (CARS[k].m) this.m['m_' + k] = mk(CARS[k].m, 160); this.m.far = mk(FAR, 600); this.m.far.castShadow = false; } }
   // parked cars far down the street: a few boxes with the right size and paint
   // whatever is added after this is too far off to throw a shadow you could see
   sunStop() { for (const m of [...Object.values(this.m), this.w]) { m.userData.sc = m.count; shadowPart(m); } }

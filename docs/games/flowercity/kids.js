@@ -1,7 +1,7 @@
 // Kids at the playgrounds and parents with strollers on the park paths. They are scenery on purpose:
 // nothing in the game can hurt them, and they head home as soon as there is any trouble.
 import * as THREE from 'three';
-import { merge, piece } from './world.js';
+import { merge, piece, pack } from './world.js'; import { withHull, hullShadow } from './cars.js';
 import { randomLook, mask, hex } from './people.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, abs } = Math;
 const TOPS = ['#d8453a', '#f0b429', '#3b82c4', '#4fa35a', '#e87fa8', '#7a5bb0', '#f07a35', '#e8e4da'].map(hex);
@@ -29,8 +29,8 @@ export function makeKids({ G, me, car, scene, voice, along, W }) {
   // the baby, tucked in
   ball(.082, 0, .765, -.06, SK, 1, 1.02, .98); ball(.087, 0, .785, -.075, '#e9c46a', 1, .9, .97); ball(.022, 0, .87, -.09, '#f4ead2'); for (const s of [-1, 1]) { ball(.0095, s * .029, .765, .017, '#17120f'); ball(.017, s * .045, .742, .005, '#b5714c', 1, .8, .6); ball(.021, s * .079, .757, -.055, SK, .5, 1, .8); ball(.03, s * .1, .655, .1, SK); tube([s * .085, .67, -.03], [s * .1, .655, .09], .03, '#f4ead2'); } ball(.011, 0, .749, .023, '#96593a'); ball(.013, 0, .727, .018, '#c65a4c', 1.5, .5, .5); ball(.1, 0, .635, -.03, '#f4ead2', 1, 1, .8);
   pad(.32, .1, .36, 0, .575, .14, .1, '#e8d9b4'); for (let k = 0; k < 3; k++) pad(.325, .102, .035, 0, .578 - k * .011, .04 + k * .1, .1, '#c9736a');
-  const geo = merge(P); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.aC.array), 4)); geo.deleteAttribute('aC'); { const c = geo.attributes.color; for (let i = 0; i < c.count; i++) c.setW(i, 1); }
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); const pram = new THREE.InstancedMesh(geo, mat, 8); pram.frustumCulled = false; pram.castShadow = true; pram.count = 0; scene.add(pram);
+  let geo = merge(P); geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(geo.attributes.aC.array), 4)); geo.deleteAttribute('aC'); { const c = geo.attributes.color; for (let i = 0; i < c.count; i++) c.setW(i, 1); } geo = withHull(geo, [[[[-.42, .42], [.3, .42], [.3, .72], [-.1, .95], [-.42, .8]], .2]]); { const c = geo.attributes.color; for (let i = geo.userData.cut; i < c.count; i++) c.setW(i, 1); } pack(geo, true);
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); const pram = new THREE.InstancedMesh(geo, mat, 8); pram.frustumCulled = false; pram.castShadow = true; hullShadow(pram); pram.count = 0; scene.add(pram);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), UP = new THREE.Vector3(0, 1, 0);
   const kidLook = () => { const g = random() < .5; return { ...randomLook(random), top: TOPS[random() * TOPS.length | 0], fem: g, tall: .62 + random() * .14, wide: .9, mask: g ? mask('long') : random() < .4 ? mask('hair', 'cap') : mask('hair') }; };
   let spot = null, look = 0;
