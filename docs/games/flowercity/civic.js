@@ -1,0 +1,52 @@
+// The tall and famous buildings away from home, drawn from photos: City Hall (Dec 2024), the Rose Theatre (Jun 2018),
+// the city's West Tower (May 2026); and proper windows for every other office, hotel and parkade over two floors
+import * as THREE from 'three';
+const { sin, cos, PI, hypot, floor, max, min, atan2, round } = Math;
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+export function pen(bits, piece) { // flat panels, gathered by colour
+  const by = new Map(), quad = (a, b, y0, y1, nx, nz, off, c) => { let q = by.get(c); if (!q) by.set(c, q = { p: [], n: [] }); const A = [a[0] + nx * off, y0, a[1] + nz * off], B = [b[0] + nx * off, y0, b[1] + nz * off], C = [B[0], y1, B[2]], D = [A[0], y1, A[2]];
+    const ok = (B[0] - A[0]) * nz - (B[2] - A[2]) * nx > 0; for (const v of ok ? [A, B, C, A, C, D] : [A, C, B, A, D, C]) { q.p.push(...v); q.n.push(nx, 0, nz); } };
+  return { quad, end() { for (const [c, q] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); bits.push(piece(g, c, .11)); } } };
+}
+export const area = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+export const edges = p => { const s = area(p) > 0 ? 1 : -1; return p.map((a, i) => { const b = p[(i + 1) % p.length], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; return { a, b, l, ux, uz, nx: uz * s, nz: -ux * s, at: u => [a[0] + ux * u, a[1] + uz * u] }; }); };
+export const mass = (bits, piece, p, y0, y1, c) => { const g = new THREE.ExtrudeGeometry(new THREE.Shape(p.map(q => new THREE.Vector2(q[0], -q[1]))), { depth: y1 - y0, bevelEnabled: false }).rotateX(-PI / 2).translate(0, y0, 0); g.deleteAttribute('uv'); bits.push(piece(g, c, .11)); };
+export const arch = (bits, piece, x, y, z, w, h, nx, nz, off, c) => { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(w / 2, h); s.absarc(0, h - w * .55, w * .744, .738, PI - .738, false); s.lineTo(-w / 2, 0); const g = new THREE.ShapeGeometry(s, 8); g.deleteAttribute('uv'); bits.push(piece(g.rotateY(atan2(nx, nz)).translate(x + nx * off, y, z + nz * off), c, .11)); };
+
+function cityHall(b, bits, piece) {
+  const H = 15.4, BR = '#a4573d', ST = '#cfc4b0', GL = '#27466b', P = pen(bits, piece), cx = 5320, cz = 92; mass(bits, piece, b.p, 0, H, BR); mass(bits, piece, b.p, H, H + .5, '#c0ae98');
+  for (const e of edges(b.p)) { const mx = (e.a[0] + e.b[0]) / 2, mz = (e.a[1] + e.b[1]) / 2, round_ = hypot(mx - cx, mz - cz) < 17 && mx > 5321;
+    P.quad(e.a, e.b, 0, 1.1, e.nx, e.nz, .06, ST);
+    if (round_) { P.quad(e.a, e.b, 0, 8.2, e.nx, e.nz, .08, '#1d2f45'); P.quad(e.a, e.b, 8.2, 12.4, e.nx, e.nz, .12, '#e2dccf'); const n = max(1, round(e.l / 2.4)); for (let i = 0; i < n; i++) { const w = e.l / n; P.quad(e.at(i * w + .3), e.at((i + 1) * w - .3), 9.2, 11.6, e.nx, e.nz, .18, GL); } for (const u of e.l > 5 ? [.6, e.l / 2] : [.3]) { const q = e.at(u); bits.push(piece(new THREE.CylinderGeometry(.42, .42, 8.4, 10).translate(q[0] + e.nx * .7, 4.2, q[1] + e.nz * .7), '#e6e1d6', .11)); } continue; }
+    if (e.l < 4.5) continue; const n = max(1, floor(e.l / 5.4)), w = e.l / n; for (let i = 0; i < n; i++) for (const [y, h, W] of [[1.3, 2.5, 4], [5, 3.4, 3.9], [9.4, 2.9, 3.9], [13.1, 1.4, 2]]) { const c = (i + .5) * w; P.quad(e.at(c - W / 2 - .15), e.at(c + W / 2 + .15), y - .15, y + h + .15, e.nx, e.nz, .05, '#d8cdb9'); P.quad(e.at(c - W / 2), e.at(c + W / 2), y, y + h, e.nx, e.nz, .1, GL); for (const u of W > 3 ? [-W / 6, W / 6] : [0]) P.quad(e.at(c + u - .05), e.at(c + u + .05), y, y + h, e.nx, e.nz, .14, '#c9d0d6'); if (h > 2.6) P.quad(e.at(c - W / 2), e.at(c + W / 2), y + h * .62, y + h * .62 + .09, e.nx, e.nz, .14, '#c9d0d6'); } }
+  P.end(); const at = (g, y, c) => bits.push(piece(g.translate(cx, y, cz), c, .11)); at(box(5, 6, 5).rotateY(PI / 4), H + 3, BR); at(new THREE.ConeGeometry(4.1, 5.4, 4), H + 8.7, '#4e5a5f'); for (let i = 0; i < 4; i++) at(new THREE.CylinderGeometry(1.35, 1.35, .14, 16).rotateX(PI / 2).translate(0, 0, 2.58).rotateY(i * PI / 2 + PI / 4), H + 4, '#f1ede2');
+  // three flags on the lawn
+  for (let i = 0; i < 3; i++) { const x = 5336 + i * 2.6, z = 117 + i * 2.8; bits.push(piece(new THREE.CylinderGeometry(.05, .08, 10, 6).translate(x, 5, z), '#dfe2e4', .11)); bits.push(piece(box(2, 1.1, .04).translate(x + 1.05, 9.3, z), i === 1 ? '#f0eee8' : '#c8202c', .11)); }
+}
+function rose(b, bits, piece) {
+  const H = 11, BR = '#9c5440', ST = '#cfc5b3', GL = '#26353c', P = pen(bits, piece), T = [5231, -118.2], near = q => hypot(q[0] - T[0], q[1] - T[1]) < 9.2; mass(bits, piece, b.p, 0, H, BR); mass(bits, piece, b.p, H, H + .7, ST);
+  let k = 0; for (const e of edges(b.p)) { if (near(e.a) && near(e.b)) continue; P.quad(e.a, e.b, 0, 1, e.nx, e.nz, .08, ST); if (e.l < 3.4) continue; const front = e.nz > .3 && e.a[1] > -146; const n = max(1, round(e.l / (front ? 6.4 : 9))), w = e.l / n; for (let i = 0; i < n; i++) { const m = e.at((i + .5) * w); if (front) { const W = min(4.4, w - 1.2); arch(bits, piece, m[0], 1, m[1], W + .5, 7.3, e.nx, e.nz, .06, ST); arch(bits, piece, m[0], 1, m[1], W, 7, e.nx, e.nz, .1, GL); for (const u of [-W / 4, 0, W / 4]) P.quad(e.at((i + .5) * w + u - .05), e.at((i + .5) * w + u + .05), 1, 8, e.nx, e.nz, .14, '#8d9aa0'); for (const y of [3.4, 5.8]) P.quad(e.at((i + .5) * w - W / 2), e.at((i + .5) * w + W / 2), y, y + .1, e.nx, e.nz, .14, '#8d9aa0'); if (k++ % 3 === 1) P.quad(e.at((i + .5) * w - W * .4), e.at((i + .5) * w + W * .4), 4, 7.6, e.nx, e.nz, .18, k % 2 ? '#d7a62e' : '#7d4f9b'); } else { P.quad(e.at(i * w + .8), e.at((i + 1) * w - .8), 7.4, 9.4, e.nx, e.nz, .06, '#c9c1b0'); P.quad(e.at(i * w + 1), e.at((i + 1) * w - 1), 1.2, 6.6, e.nx, e.nz, .05, '#b3664f'); } }
+    for (let i = 0; i <= n; i++) { const q = e.at(min(e.l - .3, max(.3, i * w))); P.quad(e.at(max(0, i * w - .35)), e.at(min(e.l, i * w + .35)), 0, H + .7, e.nx, e.nz, .16, ST); bits.push(piece(new THREE.CylinderGeometry(.3, .3, .5, 8).translate(q[0] + e.nx * .1, H + .9, q[1] + e.nz * .1), ST, .11)); } }
+  P.end(); const at = (g, y, c) => bits.push(piece(g.translate(T[0], y, T[1]), c, .11)), cy = (r, h, m = 24) => new THREE.CylinderGeometry(r, r, h, m); at(cy(7.4, 1), .5, ST); at(cy(7.2, 13.6), 7.4, BR); at(cy(7.45, .6), 14.3, ST); at(cy(6.6, 1.8), 15.4, '#37484f'); at(new THREE.SphereGeometry(6.9, 24, 6, 0, PI * 2, 0, PI / 2).scale(1, .3, 1), 16.2, '#4a5358');
+  for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; if (i % 4 === 3) continue; const g = new THREE.CylinderGeometry(7.28, 7.28, 11.4, 5, 1, true, a - .2, .4); at(g, 7, GL); for (const y of [3.4, 6.2, 9]) at(new THREE.CylinderGeometry(7.33, 7.33, .14, 5, 1, true, a - .2, .4), y, '#93a0a6'); }
+}
+function westTower(b, bits, piece) {
+  const p = b.p, H = 34, P = pen(bits, piece), CO = ['#eef1f3', '#5b86c4', '#a9c2df', '#dfe6ec', '#39507a', '#eef1f3', '#7fa3d2']; mass(bits, piece, p, 0, H, '#c9d2da'); mass(bits, piece, p, H, H + 1.1, '#e4e8ea'); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  for (const e of edges(p)) { P.quad(e.a, e.b, 0, 4.2, e.nx, e.nz, .06, '#26313b'); P.quad(e.a, e.b, 4.2, 9.4, e.nx, e.nz, .1, '#e8ebec'); const n = max(1, round(e.l / 1.6)), w = e.l / n; for (let f = 0; f < 6; f++) for (let i = 0; i < n; i++) P.quad(e.at(i * w + .05), e.at((i + 1) * w - .05), 9.7 + f * 4.02, 9.7 + f * 4.02 + 3.85, e.nx, e.nz, .08, CO[floor(r() * CO.length)]); for (let u = 3; u < e.l; u += 6) P.quad(e.at(u - .3), e.at(min(e.l, u + .3)), 0, 4.2, e.nx, e.nz, .12, '#dfe3e5'); }
+  P.end();
+}
+function office(b, bits, piece) {
+  const p = b.p, n = b.name, park = /park(ade|ing)/i.test(n), hotel = /hotel|hyatt|inn\b|suites/i.test(n), q = b.sd * 31 % 1, H = b.lv * (park ? 3.1 : 3.6) + .8, P = pen(bits, piece), wall = park ? '#b9b4aa' : hotel ? ['#d8d0bf', '#c9b79a', '#b9bcbd'][floor(q * 3)] : ['#8f6a55', '#b9ad99', '#a9aeb1', '#6f777c'][floor(q * 4)], gl = ['#33505f', '#2e4358', '#3f5560'][floor(q * 7 % 1 * 3)];
+  mass(bits, piece, p, 0, H, wall); mass(bits, piece, p, H, H + .6, '#8d8f8e'); const f = (H - .8) / b.lv;
+  for (const e of edges(p)) { if (e.l < 3) continue; for (let i = 0; i < b.lv; i++) { const y = i * f; if (park) { P.quad(e.at(.5), e.at(e.l - .5), y + 1.2, y + 2.6, e.nx, e.nz, .05, '#3a3d3f'); continue; } if (hotel && i) { const m = max(1, floor(e.l / 3.6)), w = e.l / m; for (let j = 0; j < m; j++) P.quad(e.at((j + .5) * w - .8), e.at((j + .5) * w + .8), y + .8, y + 2.7, e.nx, e.nz, .06, gl); continue; } P.quad(e.at(.5), e.at(e.l - .5), i ? y + 1 : .4, y + f - .5, e.nx, e.nz, .05, gl); if (!hotel) { const m = max(1, round(e.l / 3)), w = (e.l - 1) / m; for (let j = 1; j < m; j++) P.quad(e.at(.5 + j * w - .07), e.at(.5 + j * w + .07), i ? y + 1 : .4, y + f - .5, e.nx, e.nz, .09, '#aab2b6'); } } if (!park && e.l > 14) for (let u = 0; u <= e.l; u += e.l / max(1, round(e.l / 9))) P.quad(e.at(max(0, u - .4)), e.at(min(e.l, u + .4)), 0, H, e.nx, e.nz, .14, wall); }
+  P.end(); if (!park) { const o = b.b; bits.push(piece(box(min(o.hu, 9), 2.6, min(o.hv, 6)).rotateY(-atan2(o.z, o.x)).translate(b.c[0], H + 1.8, b.c[1]), '#9a9d9c', .11)); }
+}
+// Garden Square: pale paving from the theatre to the shops, darker bands across it, and the stepped round fountain
+export function gardenSquare(F, bits, piece, K, col) {
+  F.low.poly([[5222, -106], [5238, -111], [5262, -114], [5286, -139], [5297, -122], [5296, -100], [5272, -72], [5246, -70], [5228, -86]], col('#c9c1b3', 6)); for (let i = 0; i < 5; i++) F.low.line([[5232 + i * 11, -92 - i * 6], [5250 + i * 9, -76 - i * 9]], .9, col('#a79c8c', 6));
+  const at = (r, y, h, c) => bits.push(piece(new THREE.CylinderGeometry(r, r, h, 28).translate(5248, y, -98), c, .11)); at(6.4, .25, .5, '#b7ad9d'); at(5.9, .52, .06, '#5f8794'); at(3.9, .6, 1.2, '#c2b9aa'); at(3.5, 1.22, .06, '#6b96a3'); at(1.7, 1.1, 2, '#cbc3b5'); at(1.4, 2.12, .06, '#7aa6b3');
+}
+export const TALL = { 'Brampton City Hall': [cityHall, 15.4], 'The Rose Theatre Brampton': [rose, 11], 'City of Brampton West Tower': [westTower, 34] };
+export function civic(b, bits, piece) { const t = TALL[b.name]; if (t) t[0](b, bits, piece); else office(b, bits, piece); }
+export const isCivic = b => b.k === 4 && !b.dtn && (!!TALL[b.name] || b.lv >= 3);
+export const civicH = b => TALL[b.name] ? TALL[b.name][1] : b.lv * (/park(ade|ing)/i.test(b.name) ? 3.1 : 3.6) + .8;
