@@ -39,6 +39,8 @@ export const PLAZAS = [
   [13225, -9600, 80, { wall: '#a2604a', pier: '#8f4f3c', foot: '#8f4f3c', band: '#d9c9a4', roof: 'cap', cap: '#8c7a62', tower: 5, towerC: '#a2604a' }, '2022-06'],
   [3235, -1935, 85, { wall: '#c9c6bd', pier: '#a9a59a', foot: '#a9a59a', band: '#ece9e0', roof: 'canopy', cap: '#3f9a78' }, '2022-05'],
   [889, -4259, 60, { wall: '#cbb391', pier: '#bda27e', foot: '#a8906c', roof: 'cap', cap: '#a88f6c' }, '2022-05'],
+  [6346, -3107, 62, { wall: '#d3c3a0', pier: '#c19c62', foot: '#c19c62', band: '#e9e5da', roof: 'mansard', cap: '#8b7b68', awn: '#1f5f48' }, '2022-05'],
+  [2764, -2679, 48, { wall: '#a2583f', pier: '#93503a', foot: '#93503a', band: '#cfc3ab', roof: 'mansard', cap: '#5f9173' }, '2022-05'],
   [4588, -800, 65, { wall: '#8a5a42', pier: '#7c4f3a', foot: '#6d4533', band: '#b3532c', roof: 'mansard', cap: '#6b5038' }, '2022-08'],
   [135, -5532, 80, { wall: '#d8c8a6', pier: '#98452f', foot: '#b3a68f', roof: 'round', cap: '#c9b78f' }, '2026-06'],
   [7990, -2100, 75, { wall: '#9c5b40', pier: '#8f5038', foot: '#8f5038', band: '#e4e0d6', roof: 'mansard', cap: '#2f2e2f' }, '2022-05'],

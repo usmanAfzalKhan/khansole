@@ -19,6 +19,8 @@ export function makeWash({ scene, car, me, G, W, puff, audio, pay, toast, money 
   function place() {
     near = list.filter(w => abs(w.x - me.x) < 260 && abs(w.z - me.z) < 260).sort((a, b) => hypot(a.x - me.x, a.z - me.z) - hypot(b.x - me.x, b.z - me.z)).slice(0, CAP);
     near.forEach((w, i) => { M.makeRotationY(w.a).setPosition(w.x, 0, w.z); for (const m of [body, glass, sign]) m.setMatrixAt(i, M); if (!solid.has(w)) { solid.add(w); for (const s of [-1, 1]) for (let k = -L; k <= L; k += .7) { const px = w.x + w.s * k + w.c * s * HW, pz = w.z + w.c * k - w.s * s * HW; W().posts.add(px, pz, px, pz, { x: px, z: pz, r: .16 }); } } });
+    // nobody parks in the wash or in front of its doors
+    for (const w of near) W().parkG?.near(w.x, w.z, L + 9, p => { if (p.gone) return; const dx = p.x - w.x, dz = p.z - w.z; if (abs(dx * w.s + dz * w.c) < L + 7 && abs(dx * w.c - dz * w.s) < HW + 2) p.gone = true; });
     for (const m of [body, glass, sign]) { m.count = near.length; m.instanceMatrix.needsUpdate = true; }
   }
   function step(dt) {
