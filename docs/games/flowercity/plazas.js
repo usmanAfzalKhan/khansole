@@ -2,6 +2,9 @@ import * as THREE from 'three';
 // How each plaza really looks, noted down from street level pictures: [x, z, how far it reaches, look, when the picture was taken].
 // wall: main colour. pier and foot: brick or stone between the shops and under the glass. roof: canopy (flat, hangs over), mansard (sloped shingles), gable, cap (plain edge).
 // tower: every so many shops a taller piece. awn: awning colour, or 'stripe'. band: colour of the strip the signs sit on.
+// Neighbourhoods where the street pictures show which bricks were used: [x, z, how far, bricks]. 0 orange, 1 tan, 2 dark red, 3 red brown, 4 dark brown, 5 pinkish tan, 6 pale.
+const BRICKS = [[12600, -9560, 420, [5, 0, 5, 0, 6]] /* Jun 2022 */, [-1760, -1400, 230, [2, 4, 2, 3]] /* May 2022 */, [-60, -7790, 330, [3, 2, 0, 3]] /* Jun 2026 */];
+export const brickAt = (x, z, sd) => { for (const [X, Z, R, L] of BRICKS) if (Math.abs(x - X) < R && Math.hypot(x - X, z - Z) < R) { const q = L[Math.floor(sd * 997) % L.length], f = sd * 5.3 % 1; return sd + ((q + .2 + sd * .6 % .6) / 7 - f) / 5.3; } return sd; };
 export const PLAZAS = [
   [975, 340, 34, { wall: '#8e949b', pier: '#8d7d6c', foot: '#8d7d6c', roof: 'canopy', cap: '#5b6269' }, '2019-09'],
   [937, 411, 34, { wall: '#8f4634', pier: '#7a3b2c', foot: '#6d3527', roof: 'cap', cap: '#3a3c3f', arch: 1 }, '2019-09'],
@@ -39,6 +42,20 @@ export const PLAZAS = [
   [1649, -289, 40, { wall: '#c7aa78', pier: '#94483a', foot: '#94483a', roof: 'mansard', cap: '#5a5450' }, '2018-10'],
   [5256, -6054, 105, { wall: '#d3c6a8', pier: '#bdae90', foot: '#a99a7d', roof: 'mansard', cap: '#3f8a7a', tower: 5, towerC: '#d3c6a8' }, '2026-06'],
   [10378, -6535, 62, { wall: '#c4b294', pier: '#8c7f6e', foot: '#8c7f6e', roof: 'cap', cap: '#4b4037', tower: 3, towerC: '#a8977c', awn: '#1d1e20' }, '2026-05'],
+  [8000, -2085, 75, { wall: '#a4583a', pier: '#94492f', foot: '#94492f', roof: 'cap', cap: '#4a3a32' }, '2022-05'],
+  [10212, -4025, 75, { wall: '#aeb4b8', pier: '#6c6660', foot: '#7a736b', roof: 'canopy', cap: '#aeb4b8' }, '2022-05'],
+  [4485, 5900, 85, { wall: '#c5b08d', pier: '#8d8273', foot: '#8d8273', roof: 'cap', cap: '#6f8a7c', awn: '#8a2333', tower: 4, towerC: '#b5a488' }, '2024-06'],
+  [-6940, 3945, 90, { wall: '#c9c4b8', pier: '#8a4a38', foot: '#8a4a38', roof: 'canopy', cap: '#3a3f45' }, '2026-07'],
+  [8362, 2988, 75, { wall: '#a5452f', pier: '#a5452f', foot: '#8f3b29', roof: 'canopy', cap: '#4b4a48' }, '2023-03'],
+  [13058, -9688, 80, { wall: '#d9bf83', pier: '#d9bf83', foot: '#b06045', band: '#b8674c', roof: 'mansard', cap: '#5a4a40', tower: 4, towerC: '#d9bf83' }, '2022-06'],
+  [3173, -2392, 75, { wall: '#cdb594', pier: '#a03e2c', foot: '#b98a58', roof: 'cap', cap: '#8f7a60', awn: '#1d1e20' }, '2024-03'],
+  [8775, 5214, 75, { wall: '#cbb287', pier: '#bfa67c', foot: '#a8977c', roof: 'cap', cap: '#a89068', glass: 1 }, '2022-07'],
+  [8850, -4420, 75, { wall: '#7c97ad', pier: '#a08068', foot: '#a08068', roof: 'mansard', cap: '#56789a' }, '2022-05'],
+  [6750, -1810, 70, { wall: '#b9ae98', pier: '#8a4634', foot: '#8a4634', roof: 'cap', cap: '#7c7260' }, '2026-05'],
+  [-6282, 3870, 80, { wall: '#cbbfae', pier: '#cbbfae', foot: '#b3a897', roof: 'cap', cap: '#a89c8b' }, '2026-07'],
+  [9515, -5485, 60, { wall: '#a58c74', pier: '#94795f', foot: '#94795f', roof: 'cap', cap: '#5a5048' }, '2022-06'],
+  [8382, 929, 80, { wall: '#8a7f74', pier: '#4a4c50', foot: '#6b5a4c', roof: 'cap', cap: '#2e3033', tower: 3, towerC: '#a89c8c', glass: 1 }, '2021-01'],
+  [7349, -9704, 80, { wall: '#a04a34', pier: '#8f4230', foot: '#8f4230', band: '#ddd2bd', roof: 'gable', cap: '#4a4a50' }, '2022-06'],
   [13225, -9600, 80, { wall: '#a2604a', pier: '#8f4f3c', foot: '#8f4f3c', band: '#d9c9a4', roof: 'cap', cap: '#8c7a62', tower: 5, towerC: '#a2604a' }, '2022-06'],
   [3235, -1935, 85, { wall: '#c9c6bd', pier: '#a9a59a', foot: '#a9a59a', band: '#ece9e0', roof: 'canopy', cap: '#3f9a78' }, '2022-05'],
   [889, -4259, 60, { wall: '#cbb391', pier: '#bda27e', foot: '#a8906c', roof: 'cap', cap: '#a88f6c' }, '2022-05'],
