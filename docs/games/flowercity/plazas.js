@@ -23,7 +23,18 @@ export const PLAZAS = [
   [4975, -4830, 62, { wall: '#c9ac79', pier: '#b89a68', foot: '#b5a789', roof: 'round', cap: '#d9c79f' }, '2018-10'],
   [4873, -4879, 22, { wall: '#8d4c38', pier: '#7d3a2c', foot: '#7d3a2c', roof: 'cap', cap: '#4a2c24', awn: '#a81f24' }, '2016-09'],
   [2083, -1211, 14, { wall: '#3b3d40', pier: '#9a5a32', foot: '#55575a', roof: 'cap', cap: '#26282a' }, '2026-06'],
-  [2118, -1178, 16, { wall: '#9a9b98', pier: '#85868a', foot: '#6d6e70', roof: 'cap', cap: '#6d6e70' }, '2026-06']
+  [2118, -1178, 16, { wall: '#9a9b98', pier: '#85868a', foot: '#6d6e70', roof: 'cap', cap: '#6d6e70' }, '2026-06'],
+  [-822, -2162, 48, { wall: '#c9b58f', pier: '#8c4a38', foot: '#8c4a38', band: '#7b4434', roof: 'gable', cap: '#5f6a5c' }, '2022-05'],
+  [208, 1121, 30, { wall: '#d8c7a4', pier: '#8e4a38', foot: '#c9b48e', roof: 'cap', cap: '#b7a27c' }, '2022-07'],
+  [289, 1127, 40, { wall: '#93503c', pier: '#cbb78f', foot: '#cbb78f', roof: 'cap', cap: '#c9b48e' }, '2022-08'],
+  [611, -737, 46, { wall: '#cdb08c', pier: '#b89a78', foot: '#b89a78', roof: 'mansard', cap: '#b8453a' }, '2022-05'],
+  [1483, -103, 55, { wall: '#94483a', pier: '#7f3c30', foot: '#b9b4aa', roof: 'cap', cap: '#d9d6cd', awn: '#8e2730' }, '2022-08'],
+  [-1456, 759, 48, { wall: '#bdb7ac', pier: '#a7a196', foot: '#6f6c66', big: '#c4beb2', roof: 'canopy', cap: '#c8202f' }, '2018-10'],
+  [297, -1361, 18, { wall: '#b9a88e', pier: '#d3121d', foot: '#a7967c', roof: 'canopy', cap: '#5d6064', tower: 1, towerC: '#d3121d' }, '2022-05'],
+  [148, -1342, 26, { wall: '#b3b2ae', pier: '#8f4634', foot: '#8f4634', roof: 'cap', cap: '#8b8a86' }, '2022-05'],
+  [1003, 181, 44, { wall: '#a9654c', pier: '#8c4a38', foot: '#8c4a38', band: '#d0b48c', roof: 'cap', cap: '#6b5a4c' }, '2022-05'],
+  [753, 448, 60, { wall: '#d3c09a', pier: '#a8543f', foot: '#a8543f', roof: 'canopy', cap: '#7b7e80' }, '2022-05'],
+  [1649, -289, 40, { wall: '#c7aa78', pier: '#94483a', foot: '#94483a', roof: 'mansard', cap: '#5a5450' }, '2018-10']
 ];
 // a colour squeezed into one number, so a whole building can carry its plaza's wall and brick colours
 export const packC = h => { const n = parseInt(h.slice(1), 16), f = v => Math.round((v & 255) / 255 * 31); return 1 + f(n >> 16) * 1024 + f(n >> 8) * 32 + f(n); };
