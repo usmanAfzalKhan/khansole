@@ -73,7 +73,10 @@ export function makeFences(F, X) {
   const { scene, segs, piece, merge, Walls, wmat, pmat, chunkAt, inBld, clear } = X, all = []; let n = 0;
   const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'); x.strokeStyle = '#c9cdcb'; x.lineWidth = 3.2; for (const o of [-64, 0, 64]) { x.beginPath(); x.moveTo(o, 0); x.lineTo(o + 64, 64); x.moveTo(o + 64, 0); x.lineTo(o, 64); x.stroke(); } const T = new THREE.CanvasTexture(cv); T.wrapS = T.wrapT = THREE.RepeatWrapping; T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4;
   const link = new THREE.MeshLambertMaterial({ map: T, transparent: true, depthWrite: false, side: THREE.DoubleSide }); const HT = [1.75, 1.5, 1.9, 2.3];
-  for (let i = 0; i < F.length; i += 5) { const a = [F[i] / 10, F[i + 1] / 10], b = [F[i + 2] / 10, F[i + 3] / 10], t = F[i + 4], l = hypot(b[0] - a[0], b[1] - a[1]), k = max(1, round(l / 2.6)), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (inBld(...m) || !clear(...m) || inPlaza(...m)) continue; for (let j = 0; j < k; j++) { const A = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], B = [a[0] + (b[0] - a[0]) * (j + 1) / k, a[1] + (b[1] - a[1]) * (j + 1) / k], p = { a: A, b: B, t, h: HT[t], sd: (i * .0137) % 1, off: false, r: null }; if (onDeck(A) || onDeck(B) || !clear((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue; /* fences stop at a bridge or a road, they never cross it */ segs.add(...A, ...B, { a: A, b: B, h: p.h, p, see: t === 1 || t === 2 }); const c = chunkAt((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); (c.f ||= []).push(p); n++; } }
+  const put = (a, b, t, i, T, cs, len = 2.6) => { const l = hypot(b[0] - a[0], b[1] - a[1]), k = max(1, round(l / len)), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (inBld(...m) || !clear(...m) || inPlaza(...m)) return; for (let j = 0; j < k; j++) { const A = [a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k], B = [a[0] + (b[0] - a[0]) * (j + 1) / k, a[1] + (b[1] - a[1]) * (j + 1) / k], p = { a: A, b: B, t, h: HT[t], sd: (i * .0137) % 1, off: false, r: null, T }; if (onDeck(A) || onDeck(B) || !clear((A[0] + B[0]) / 2, (A[1] + B[1]) / 2)) continue; /* fences stop at a bridge or a road, they never cross it */ segs.add(...A, ...B, { a: A, b: B, h: p.h, p, T, see: t === 1 || t === 2 }); const c = chunkAt((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); (c.f ||= []).push(p); cs?.add(c); n++; } };
+  for (let i = 0; i < F.length; i += 5) put([F[i] / 10, F[i + 1] / 10], [F[i + 2] / 10, F[i + 3] / 10], F[i + 4], i);
+  // the rest of the city: the same map, handed over square by square
+  function* add(E, x, z, T, cs) { x *= 10; z *= 10; for (let i = 0; i < E.length; i += 5) { const a = [(x += E[i]) / 10, (z += E[i + 1]) / 10], b = [(x += E[i + 2]) / 10, (z += E[i + 3]) / 10]; put(a, b, E[i + 4], i, T, cs, 4); if (i % 100 === 95) yield; } }
   function onDeck(p) { return decks.some(d => { if (d.k !== 0) return false; const f = (p[0] - d.ax) * d.ux + (p[1] - d.az) * d.uz, s = (p[0] - d.ax) * -d.uz + (p[1] - d.az) * d.ux; return f > -14 && f < d.l + 14 && abs(s) < d.w / 2 + 2; }); }
   const four = (W, p, q, r, h, c, S) => { const s = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => [p[0] + u, p[1] + v]); for (let i = 0; i < 4; i++) W.wall(s[(i + 1) % 4], s[i], 0, h, c, S); };
   function* build(c) { // solid boards in one mesh, wire in another, posts in a third that only shows up close
@@ -83,7 +86,7 @@ export function makeFences(F, X) {
   }
   const near = (c, x, z) => { if (c.fm) c.fm[2].visible = max(abs(c.x - x), abs(c.z - z)) < 185; };
   function hide(p, c) { p.off = true; if (c?.fm && p.r) for (const [m, i, k] of p.r) { const A = c.fm[m].geometry.attributes.position; for (let j = i; j < i + k; j++) A.setXYZ(j, p.a[0], -.5, p.a[1]); A.needsUpdate = true; } }
-  return { build, near, hide, link, count: n };
+  return { build, near, hide, link, add, count: n };
 }
 
 /* things knocked flat by a car */
