@@ -288,6 +288,7 @@ function field(M) { const a = M.areaAt(/^cricket$/, -481, 143), b = a.box, q = a
 
 export const chat = {
   // the road closed at the edge of the map: what the officer tells you, and what the people stuck in the jam say
+  station: { hi: ['Morning. Are you reporting something, or just standing there?', 'You here to turn yourself in? That would be really easy for me.', 'Front desk is inside. The line is about three hours. Bring a snack.'], again: ['You\'re back. Did you do something?', 'Still here, huh? You know this isn\'t a mall, right?'], cars: ['Nice, right? Don\'t touch it. The last kid who touched it, I had to do forty minutes of paperwork.', 'Four of these got stolen last year. From HERE. Don\'t laugh.', 'It\'s got lights, a siren and half a bagel. That\'s the whole job.'] },
   edge: {
     // Brampton: they are digging. They are always digging
     work: { who: 'Flagger',
@@ -362,7 +363,7 @@ export const chat = {
     again: ['You again? It\'s still closed.', 'Did you think it opened? It didn\'t open.', 'I remember you. Still no.'],
     what: ['So. What do you need?', 'Anything else?', 'I\'m here till six. Ask me whatever.'],
     no: ['Everybody lives over there, man. Everybody. I\'ve heard it forty times today.', 'Then you\'re sleeping over here tonight. Call a cousin.', 'I believe you. It\'s still fucking closed.'],
-    bye: ['Appreciate it. You\'re the first one who didn\'t call me a name.', 'Thank you. Drive slow. I can\'t do two of these today.', 'Good man. Signal when you turn. Somebody has to.'],
+    bye: ['Appreciate it. You\'re the first one who didn\'t call me a name.', 'Thank you. Drive slow. I can\'t do two of these today.', '[Good man|Thank you]. Signal when you turn. Somebody has to.'],
     stories: [
       ['Okay, so. Guy\'s driving a Corolla, and he\'s making butter chicken.', ['Making it?'], 'Making it. Camping stove. Passenger seat. The seat belt was on the pot.', ['Not on him?'], 'Not on him. He brakes, the pot doesn\'t. Eleven cars slid on that sauce, man. ELEVEN.', 'He\'s fine. He asked me if I wanted some. I did. It was fucking incredible.'],
       ['It\'s a G2 road test. Kid\'s first one.', ['Oh no.'], 'Examiner says turn left. Kid turns left. There was no left. It was a Popeyes.', 'He went in the drive-through, out the drive-through, and he still had his signal on.', ['Did he pass?'], 'Buddy, he paid six hundred bucks under the table. Of course he fucking passed.'],
