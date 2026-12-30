@@ -12,7 +12,7 @@ export const games = [
   {
     slug: 'flowercity',
     title: 'Flower City',
-    line: 'Free roam all of Mount Pleasant, Brampton. Drive the real streets, outrun the tow truck crew, and find out which friend sold you out.',
+    line: 'Free roam all of Brampton. Drive the real streets, outrun the tow truck crew, and find out which friend sold you out.',
     alt: 'Four neighbours and a small brown dog wave beside a red sports car on a street of brick houses',
     controls: flowercity,
   },
