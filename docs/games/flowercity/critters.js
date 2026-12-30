@@ -25,6 +25,11 @@ const K = {
   possum: () => { const G = '#8f8d86', D = '#55534f', W = '#ece8dd', P = '#d79a92'; return { leg: .11, r: .021, lc: '#2b2624', feet: [[.058, .11], [-.06, -.14]], eye: [.026, .182, .312], len: .4, g: merge([
     loft([[.405, .148, .009, .009], [.385, .15, .017, .016], [.335, .163, .03, .029], [.285, .175, .045, .043], [.235, .18, .052, .05], [.17, .178, .055, .057], [.08, .185, .078, .08], [-.04, .197, .097, .098], [-.15, .192, .092, .094], [-.22, .17, .05, .056], [-.24, .165, .02, .02]], (i, a) => i < 1 ? P : i < 5 ? i === 3 && a > .7 && a < 1.3 ? '#4a4643' : W : (i + floor(a * 3)) % 3 ? a > 2.2 ? '#c9c5ba' : G : D),
     loft([[-.21, .16, .02, .021], [-.27, .13, .016, .016], [-.33, .09, .013, .013], [-.4, .055, .011, .011], [-.47, .035, .009, .009], [-.53, .03, .007, .007], [-.58, .035, .003, .003]], i => i < 2 ? D : P, 7), ball(.022, .045, .225, .245, '#1c1a1b', 1, 1, .4), ball(.022, -.045, .225, .245, '#1c1a1b', 1, 1, .4)]) }; },
+  // a Canada goose: brown body, black neck, white chin strap, and a temper
+  goose: () => { const B = '#6f5c4b', D = '#171513', W = '#eee9dc'; return { leg: .2, r: .016, lc: '#26221f', feet: [[.07, .02], [-.07, .02]], eye: [.03, .82, .36], len: .42, g: merge([
+    loft([[.3, .36, .03, .04], [.26, .36, .1, .11], [.16, .35, .15, .16], [0, .35, .17, .18], [-.16, .36, .15, .15], [-.3, .39, .09, .08], [-.4, .42, .05, .03], [-.46, .43, .01, .01]], (i, a) => i > 5 ? D : i > 4 ? a > 2 ? W : D : a > 2.3 ? W : i < 2 ? '#b9a78f' : B),
+    loft([[.2, .38, .06, .06], [.27, .47, .05, .05], [.3, .58, .038, .038], [.3, .7, .034, .034], [.31, .78, .04, .042], [.35, .81, .042, .044], [.4, .805, .03, .03], [.42, .8, .01, .01]], () => D, 9), ball(.044, 0, .785, .335, W, 1.02, .5, .55), paint(new THREE.ConeGeometry(.02, .085, 6).scale(1, 1, .7).rotateX(PI / 2).translate(0, .8, .455), '#0d0c0b'),
+    ball(.15, .1, .37, -.05, '#5d4c3e', .55, .8, 1.7), ball(.15, -.1, .37, -.05, '#5d4c3e', .55, .8, 1.7)]) }; },
 };
 const NAMES = Object.keys(K);
 export function makeCritters(X) {
@@ -38,8 +43,9 @@ export function makeCritters(X) {
   function step(dt) {
     if (dark() && (T -= dt) < 0) { T = 3 + random() * 4; if (all.length < CAP) { const a = random() * 6.28, d = 26 + random() * 40, p = X.free(me.x + sin(a) * d, me.z + cos(a) * d), D = hypot(p.x - me.x, p.z - me.z); if (D > 20 && D < 80) { const k = NAMES[floor(random() * 3)]; add(k, p.x, p.z); if (k === 'raccoon' && random() < .5) add(k, p.x + .8, p.z + .5); } } }
     for (let i = all.length - 1; i >= 0; i--) {
-      const c = all[i], d = hypot(c.x - me.x, c.z - me.z); c.t += dt; if (d > 95 || !dark() && d > 30 && !c.dead) { all.splice(i, 1); continue; }
+      const c = all[i], d = hypot(c.x - me.x, c.z - me.z); c.t += dt; if (!c.hold && (d > 95 || !dark() && d > 30 && !c.dead)) { all.splice(i, 1); continue; }
       if (c.dead) { c.roll += (1.5 * c.side - c.roll) * min(1, dt * 9); if (c.t > 7) { c.fade = min(1, (c.t - 7) / 2.5); if (c.fade >= 1) all.splice(i, 1); } continue; }
+      if (c.mind) { c.mind(c, dt); bump(c); continue; }
       if (me.car && car.on) { const s = sin(car.yaw), z = cos(car.yaw), dx = c.x - car.x, dz = c.z - car.z, f = dx * s + dz * z, l = dx * z - dz * s, v = hypot(car.vx, car.vz); if (v > 2.5 && abs(f) < 2.4 && abs(l) < 1) { kill(c, 'car'); c.x += car.vx * .05; c.z += car.vz * .05; X.bump(); continue; } }
       if (c.play > 0) { c.play -= dt; c.v = 0; c.roll += (1.45 * c.side - c.roll) * min(1, dt * 6); if (c.play <= 0 && d < 7) c.play = 1; continue; } c.roll *= exp(-dt * 6);
       const near = me.car ? 13 : me.crouch ? 3.2 : 6.5; let want = 0; if (d < near && !(c.brave > G.t)) { if (c.crit === 'possum' && !me.car && random() < .5 && !c.did) { c.did = 1; c.play = 5 + random() * 3; c.side = random() < .5 ? 1 : -1; audio.play('squeak', .3); continue; } if (c.crit === 'skunk' && !me.car && d < 3) { if (!c.did) { c.did = 1; c.yaw = atan2(c.x - me.x, c.z - me.z); stink(c); audio.play('hiss', .5); } } if (!c.run) { c.run = 1; if (random() < .5) audio.play(c.crit === 'raccoon' ? 'chitter' : 'squeak', .3); } const a = atan2(c.x - me.x, c.z - me.z) + sin(c.ph) * .3; c.tx = c.x + sin(a) * 9; c.tz = c.z + cos(a) * 9; want = c.crit === 'raccoon' ? 4.6 : 3; } else c.run = 0;

@@ -1,4 +1,5 @@
 // The people of Flower City and what they need. Every character here is made up.
+import { more } from './more.js';
 const pl = (M, n) => { const p = M.W.places.find(p => p.n === n), a = !p && M.W.areas.find(a => a.name === n); return p ? { x: p.x, z: p.z, n } : { x: a.c[0], z: a.c[1], n }; };
 const spot = (M, name, x, z) => { const s = M.shopAt(name, x, z), k = M.kerb(s.x, s.z); return { ...s, kx: k.x, kz: k.z }; };
 const near = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -279,6 +280,7 @@ export const missions = [
       await M.lines(a, r > 14 ? ['Holy! That one landed in Mississauga!', 'They charged it insurance on the way in.'] : r > 5 ? ['Good swing. Good eye. Terrible stance. We\'ll work on it.'] : ['You swing like you\'re killing a wasp.', 'It\'s fine. The Jays do it for forty million a year.']);
     },
   },
+  ...more.filter(m => m.ok || globalThis.location?.hostname !== 'usmanafzalkhan.github.io'),
 ];
 // where the games are played: a real goal, a real court and an open field, all around Creditview Sandalwood Park
 const goalAt = M => { const a = M.areaAt(/soccer/, -623, 319), b = a.box, q = a.Q(-b.hu * .92, 0); return [q[0], q[1], Math.atan2(b.x, b.z) + Math.PI]; };
