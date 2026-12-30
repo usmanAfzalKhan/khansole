@@ -22,21 +22,21 @@ export function makeCrash(X) {
   // a car that has been hit slides and spins to a stop on its own
   function stepWreck(c, dt) {
     const w = c.wk; if (!w) return false; w.t += dt; const v = hypot(w.vx, w.vz), k = max(0, 1 - 8.5 * dt / max(v, .01)); w.vx *= k; w.vz *= k; w.w *= Math.exp(-dt * (v < 1 ? 7 : 1.7)); c.x += w.vx * dt; c.z += w.vz * dt; c.yaw += w.w * dt; c.brk = 1; c.v = 0; c.spin += (w.vx * sin(c.yaw) + w.vz * cos(c.yaw)) * dt / .33;
-    const p = { x: c.x, z: c.z }; if (X.W().push(p, 1) > .001) { const vn = w.vx * p.nx + w.vz * p.nz; if (vn < 0) { w.vx -= p.nx * vn * 1.3; w.vz -= p.nz * vn * 1.3; if (vn < -4 && near(c) > 0) audio.play('bump', near(c) * .6); } c.x = p.x; c.z = p.z; }
-    if (v > 1) for (const o of cars) if (o !== c && abs(o.x - c.x) < 4 && abs(o.z - c.z) < 4) { const dx = c.x - o.x, dz = c.z - o.z, d = hypot(dx, dz) || 1; if (d > 2.9) continue; const nx = dx / d, nz = dz / d, vn = -(w.vx * nx + w.vz * nz); if (vn < 1) continue; w.vx += nx * vn; w.vz += nz * vn; o.wk ??= { vx: 0, vz: 0, w: (random() - .5) * vn * .3, t: 0, hard: vn }; o.wk.vx -= nx * vn * .7; o.wk.vz -= nz * vn * .7; o.v = 0; audio.play('bump', near(c) * min(1, vn / 10) * .7); }
+    const p = { x: c.x, z: c.z }; if (X.W().push(p, 1) > .001) { const vn = w.vx * p.nx + w.vz * p.nz; if (vn < 0) { w.vx -= p.nx * vn * 1.3; w.vz -= p.nz * vn * 1.3; if (vn < -4 && near(c) > 0) audio.at('bump', .6, c, 6, 60); } c.x = p.x; c.z = p.z; }
+    if (v > 1) for (const o of cars) if (o !== c && abs(o.x - c.x) < 4 && abs(o.z - c.z) < 4) { const dx = c.x - o.x, dz = c.z - o.z, d = hypot(dx, dz) || 1; if (d > 2.9) continue; const nx = dx / d, nz = dz / d, vn = -(w.vx * nx + w.vz * nz); if (vn < 1) continue; w.vx += nx * vn; w.vz += nz * vn; o.wk ??= { vx: 0, vz: 0, w: (random() - .5) * vn * .3, t: 0, hard: vn }; o.wk.vx -= nx * vn * .7; o.wk.vz -= nz * vn * .7; o.v = 0; audio.at('bump', min(1, vn / 10) * .7, c, 6, 60); }
     if (w.hard > 12 && random() < dt * 9) X.smoke(c.x + sin(c.yaw) * 1.7, 1, c.z + cos(c.yaw) * 1.7, 1);
-    if (v < .4 && w.t > .8 && !w.out && w.hard > 3.5 && c.k !== 'bus' && hypot(c.x - me.x, c.z - me.z) < 45) { w.out = true; const L = X.look(), x = c.x + cos(c.yaw) * 1.7, z = c.z - sin(c.yaw) * 1.7; const p = { x, z, yaw: 0, ph: 0, am: 0, look: L, name: X.name(L), pt: 0, pose: 17, wait: 0, mad: { c, t: 7 + random() * 3 } }; X.W().push(p, .35); peds.push(p); audio.play('door'); say(p, pick(MAD), true); }
+    if (v < .4 && w.t > .8 && !w.out && w.hard > 3.5 && c.k !== 'bus' && hypot(c.x - me.x, c.z - me.z) < 45) { w.out = true; const L = X.look(), x = c.x + cos(c.yaw) * 1.7, z = c.z - sin(c.yaw) * 1.7; const p = { x, z, yaw: 0, ph: 0, am: 0, look: L, name: X.name(L), pt: 0, pose: 17, wait: 0, mad: { c, t: 7 + random() * 3 } }; X.W().push(p, .35); peds.push(p); audio.at('door', 0, p, 4, 45); say(p, pick(MAD), true); }
     if (w.t > (w.out ? 13 : 2.2 + w.hard * .15)) free(c); return true;
   }
   function free(c) { c.wk = null; let b = 0, bd = 1e9; const e = c.e; for (let s = 0; s <= e.len; s += 1.5) { const h = X.at(e, c.d, s, c.l), d = hypot(h[0] - c.x, h[1] - c.z); if (d < bd) { bd = d; b = s; } } c.s = b; c.stuck = 0; }
   function knock(p, v, nx, nz) {
-    if (v > 15) { p.dead = 1; X.medic?.(p); } p.down = { vx: nx * v * .8 + (random() - .5), vz: nz * v * .8 + (random() - .5), vy: 2 + v * .16, t: 0 }; p.pose = 12; p.pt = 0; p.am = 0; p.jump = 0; p.yaw = atan2(-nx, -nz); p.y = .1; audio.play('thud', min(.8, .3 + v / 30)); audio.play('ouch'); G.shake = max(G.shake, min(.5, v / 30)); X.rumble(.6, 160); car.vx *= .86; car.vz *= .86; crowd(p.x, p.z, 26); G.ran = (G.ran || 0) + 1; X.yell('ran', 1.1); if (!G.bot) X.heat(1);
+    if (v > 15) { p.dead = 1; X.medic?.(p); } p.down = { vx: nx * v * .8 + (random() - .5), vz: nz * v * .8 + (random() - .5), vy: 2 + v * .16, t: 0 }; p.pose = 12; p.pt = 0; p.am = 0; p.jump = 0; p.yaw = atan2(-nx, -nz); p.y = .1; audio.at('thud', min(.8, .3 + v / 30), p, 4, 45); audio.at('ouch', 0, p, 4, 45); G.shake = max(G.shake, min(.5, v / 30)); X.rumble(.6, 160); car.vx *= .86; car.vz *= .86; crowd(p.x, p.z, 26); G.ran = (G.ran || 0) + 1; X.yell('ran', 1.1); if (!G.bot) X.heat(1);
   }
   // true when this has taken care of the person for this frame
   function stepPed(p, i, dt) {
     if (p.word && (p.word.t -= dt) < 0) p.word = null;
     if (p.down) { const d = p.down; d.t += dt; if (p.y > 0 || d.vy > 0) { d.vy -= 14 * dt; p.y = max(0, p.y + d.vy * dt); } const k = p.y > 0 ? 1 : Math.exp(-dt * 5); d.vx *= k; d.vz *= k; p.x += d.vx * dt; p.z += d.vz * dt; X.W().push(p, .35); if (p.dead) { if (d.t > 2.5) p.down = null; return true; } if (d.t > 4.6) { p.down = null; p.y = 0; p.pose = 0; say(p, pick(HIT), true); p.scare = 5; p.fx = me.x; p.fz = me.z; } return true; }
-    if (p.mad) { const m = p.mad, c = m.c; m.t -= dt; p.yaw += wrap(atan2(me.x - p.x, me.z - p.z) - p.yaw) * min(1, dt * 7); p.pose = m.t > 4.5 ? 17 : 1; if (!p.word && m.t > 3 && random() < dt * .5) say(p, pick(MAD)); if (m.t < 0 && !p.talking || c.dead || !cars.includes(c)) { peds.splice(i, 1); if (c.wk) { audio.play('door'); free(c); } } return true; }
+    if (p.mad) { const m = p.mad, c = m.c; m.t -= dt; p.yaw += wrap(atan2(me.x - p.x, me.z - p.z) - p.yaw) * min(1, dt * 7); p.pose = m.t > 4.5 ? 17 : 1; if (!p.word && m.t > 3 && random() < dt * .5) say(p, pick(MAD)); if (m.t < 0 && !p.talking || c.dead || !cars.includes(c)) { peds.splice(i, 1); if (c.wk) { audio.at('door', 0, c, 4, 45); free(c); } } return true; }
     return false;
   }
   // people see it coming: most jump clear, a few freeze if you are going fast. Children always get out of the way.
@@ -46,7 +46,7 @@ export function makeCrash(X) {
   }
   // cars ahead tuck in to the kerb when you lean on the horn, come up fast behind, or are about to hit them head on
   function yieldTo(c, dt) {
-    let want = 0; if (me.car) { const fx = sin(c.yaw), fz = cos(c.yaw), rx = c.x - car.x, rz = c.z - car.z, d = hypot(rx, rz); if (d < 42) { const v = hypot(car.vx, car.vz), hx = sin(car.yaw), hz = cos(car.yaw), a = rx * hx + rz * hz, l = abs(rx * -hz + rz * hx), same = hx * fx + hz * fz; if (a > 0 && l < 3.4) { if (same > .6 && (v > c.v + 4 && v > 9 || G.t - (G.horn || -9) < 2.5)) c.ot = G.t + 2.4; if (same < -.6 && v > 4 && l < 2.2) { c.ot = G.t + 1.6; if (c.honk < G.t) { c.honk = G.t + 4; audio.play('honk'); } } } } }
+    let want = 0; if (me.car) { const fx = sin(c.yaw), fz = cos(c.yaw), rx = c.x - car.x, rz = c.z - car.z, d = hypot(rx, rz); if (d < 42) { const v = hypot(car.vx, car.vz), hx = sin(car.yaw), hz = cos(car.yaw), a = rx * hx + rz * hz, l = abs(rx * -hz + rz * hx), same = hx * fx + hz * fz; if (a > 0 && l < 3.4) { if (same > .6 && (v > c.v + 4 && v > 9 || G.t - (G.horn || -9) < 2.5)) c.ot = G.t + 2.4; if (same < -.6 && v > 4 && l < 2.2) { c.ot = G.t + 1.6; if (c.honk < G.t) { c.honk = G.t + 4; audio.at('honk', 0, c, 6, 70); } } } } }
     if (c.ot > G.t) want = 1.7; c.ov = (c.ov || 0) + (want - (c.ov || 0)) * min(1, dt * (want ? 3 : 1)); return want;
   }
   function step(dt) {
