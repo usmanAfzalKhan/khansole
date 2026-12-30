@@ -71,7 +71,7 @@ class Flat {
   }
 }
 const col = (h, k = 0) => { const c = new THREE.Color(h); return [c.r, c.g, c.b, k]; };
-const GR = col('#c4c2b4', 1), LAWN = col('#d6d8c4', 1), ASPH = col('#6f6c67', 2), ROAD = col('#8c867b', 2), CONC = col('#a39d92', 3), CURB = col('#979287', 3), WHITE = col('#c9c7be', 4), YEL = col('#c08f26', 4), WATER = col('#33545f', 5), DRIVE = col('#3a3b3d', 2);
+const GR = col('#c4c2b4', 1), LAWN = col('#d6d8c4', 1), ASPH = col('#5c5f63', 2), ROAD = col('#6d7074', 2), CONC = col('#a39d92', 3), CURB = col('#979287', 3), WHITE = col('#c9c7be', 4), YEL = col('#c08f26', 4), WATER = col('#33545f', 5), DRIVE = col('#3a3b3d', 2);
 // random numbers baked into a small picture: one read instead of four sums
 const TN = (() => { const a = new Uint8Array(128 * 128); let s = 7; for (let i = 0; i < a.length; i++) { s = s * 16807 % 2147483647; a[i] = s >> 8 & 255; } const t = new THREE.DataTexture(a, 128, 128, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return { value: t }; })();
 const NOISE = `
