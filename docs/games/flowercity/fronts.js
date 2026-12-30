@@ -60,6 +60,7 @@ export function* wallFronts({ b, w, room, list, bits, piece, panes, side = 0 }) 
     if (lk.roof === 'canopy') { bx(v, top + .06, .45, room, .16, 1.3, c); for (let i = -1; i < 2; i++) bx(v + i * room * .36, top - .16, .4, .1, .26, 1, c); }
     else if (lk.roof === 'mansard') { shape(v, y + .78, .75, room, 1.7, .3, c, 1.5); bx(v, y + .76, .7, room, .14, .6, '#4c3f35'); }
     else if (lk.roof === 'gable') { bx(v, y + .82, .5, room, .16, .9, c); if (slot % 2 === 0) { shape(v, y + .9, .5, room * .98, min(2.6, room * .3), .5, lk.wall, 0, 1); shape(v, y + .98, .3, room * 1.08, min(2.9, room * .33), .5, c, 0, 1); } else shape(v, y + .88, .55, room, 1.5, .2, c, 1.5); }
+    else if (lk.roof === 'round') { bx(v, top + .02, .2, room, .3, .7, c); if (slot % 2 === 0) for (let i = 0; i < 9; i++) { const q = (i + .5) / 9 * 2 - 1, hh = 1.5 * Math.sqrt(1 - q * q * .8); bx(v + q * room * .48, top + hh / 2, .14, room * .108, hh, .5, lk.wall); bx(v + q * room * .48, top + hh + .06, .18, room * .112, .16, .7, c); } else for (const e of [-1, 1]) { bx(v + e * (room / 2 - .5), top / 2 + .4, .34, .9, top + .8, .7, lk.wall); bx(v + e * (room / 2 - .5), top + .9, .34, 1.3, .3, 1.1, c); } }
     else bx(v, top + .02, .2, room, .3, .7, c);
     if (up && lk.towerC) { const t = min(wd * .55, 4.4); bx(v, top + 1, .3, t, 2.2, 1.3, lk.towerC); bx(v, top + 2.1, .3, t + .5, .3, 1.8, lk.towerC); bx(v, top + 2.4, .3, t + .1, .3, 1.4, c); }
     else if (up) { bx(v, top + 1.1, -1.6, 2.4, 3, 2.4, lk.wall); shape(v, top + 2.6, -1.6, 3, .9, 3, c, 0, 1); }

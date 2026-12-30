@@ -20,7 +20,10 @@ export const PLAZAS = [
   [850, -480, 48, { wall: '#ddd0b6', pier: '#8a4a38', foot: '#8a4a38', roof: 'cap', cap: '#2b332f' }, '2022-05'],
   [2021, -1477, 60, { wall: '#d8d6d0', pier: '#a9826a', foot: '#a9826a', big: '#dcdad4', roof: 'cap', cap: '#c4c1b9' }, '2022-05'],
   [2146, -1298, 16, { wall: '#a9622f', pier: '#8d5128', foot: '#6d4a34', roof: 'cap', cap: '#4a5054' }, '2025-03'],
-  [4975, -4830, 60, { wall: '#c9ac79', pier: '#b89a68', foot: '#a08d70', roof: 'cap', cap: '#8f7a55', tower: 4, towerC: '#c9ac79' }, '2018-10']
+  [4975, -4830, 62, { wall: '#c9ac79', pier: '#b89a68', foot: '#b5a789', roof: 'round', cap: '#d9c79f' }, '2018-10'],
+  [4873, -4879, 22, { wall: '#8d4c38', pier: '#7d3a2c', foot: '#7d3a2c', roof: 'cap', cap: '#4a2c24', awn: '#a81f24' }, '2016-09'],
+  [2083, -1211, 14, { wall: '#3b3d40', pier: '#9a5a32', foot: '#55575a', roof: 'cap', cap: '#26282a' }, '2026-06'],
+  [2118, -1178, 16, { wall: '#9a9b98', pier: '#85868a', foot: '#6d6e70', roof: 'cap', cap: '#6d6e70' }, '2026-06']
 ];
 // a colour squeezed into one number, so a whole building can carry its plaza's wall and brick colours
 export const packC = h => { const n = parseInt(h.slice(1), 16), f = v => Math.round((v & 255) / 255 * 31); return 1 + f(n >> 16) * 1024 + f(n >> 8) * 32 + f(n); };
