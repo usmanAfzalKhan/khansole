@@ -1,7 +1,7 @@
 // The brick of each street, from Street View. The wall painter knows seven bricks:
 // 0 orange brown, 1 tan, 2 dark red, 3 red, 4 dark brown, 5 light orange, 6 beige
 const S = { // street: bricks, the common ones written more than once (years are when the street was photographed)
-  'Pertosa Drive': [3, 3, 3, 0, 2], // 2021
+  'Heatherdale Drive': [0, 3, 5, 0], 'Morgandale Road': [1, 0, 4, 1, 3, 6], /* 2026, 2022 */ 'Pertosa Drive': [3, 3, 3, 0, 2], // 2021
   'Melissa Court': [3, 0, 4, 1, 3, 0], // 2020
   'Marotta Avenue': [3, 0, 1, 3, 5], // 2022
   'Blue Lake Avenue': [3, 2, 3, 0], // 2022
