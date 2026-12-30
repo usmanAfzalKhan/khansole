@@ -1,6 +1,7 @@
 // What there is to do inside the malls: food, shopping, people who won't leave you alone, and a few jobs.
 import * as THREE from 'three';
 import { LINES, FOLK, CLAW } from './mallfolk.js';
+import { makeRiot } from './riot.js';
 const { sin, cos, PI, hypot, atan2, random, floor, min, max } = Math, pick = a => a[random() * a.length | 0];
 // what each counter really sells
 const MENU = [[/jimmy/i, [['Chicken souvlaki plate', 15], ['Greek salad', 9], ['Garlic potatoes', 6]]], [/osmow/i, [['Chicken on the rocks', 14], ['Shawarma wrap', 11], ['Extra garlic sauce', 2]]], [/new york fries|potato/i, [['Large poutine', 11], ['Regular fries', 7]]], [/kfc/i, [['Big Crunch', 9], ['Ten pieces', 27]]], [/popeyes/i, [['Chicken sandwich', 9], ['Tenders and a biscuit', 12]]], [/a&w/i, [['Teen Burger', 10], ['Root beer', 4]]], [/burger king/i, [['Whopper', 9], ['Onion rings', 5]]], [/mcdonald/i, [['Big Mac', 8], ['McFlurry (machine broken)', 5]]], [/taco bell/i, [['Crunchwrap', 8], ['Fries Supreme', 6]]], [/subway/i, [['Footlong', 13], ['Three cookies', 4]]], [/pita|burrito/i, [['Big wrap', 13], ['Bowl', 14]]], [/edo|sushi/i, [['Chicken teriyaki', 13], ['California roll', 9]]], [/shanghai|szechuan|thai|bourbon/i, [['Two-item combo', 14], ['Spring roll', 3]]], [/charley/i, [['Philly steak sub', 13], ['Lemonade', 5]]], [/rajdhani/i, [['Chole bhature', 12], ['Samosa', 2], ['Mango lassi', 5]]], [/poulet/i, [['Quarter chicken', 13], ['Rice', 4]]], [/dairy|yogen|baskin/i, [['Blizzard-size cup', 8], ['One scoop', 5]]], [/bubble|coco|kin-kin/i, [['Brown sugar bubble tea', 8], ['Mango slush', 7]]], [/puffs/i, [['Hot puffs with honey', 9]]], [/cinnabon/i, [['Cinnamon roll', 7]]], [/tim h/i, [['Double double', 2], ['Ten Timbits', 4], ['Farmer\'s wrap', 6]]], [/second cup/i, [['Latte', 6], ['Hot chocolate', 5]]], [/booster|freshly|juice/i, [['Fresh juice', 8]]], [/kernels/i, [['Bag of popcorn', 6]]], [/laura|purdys/i, [['Box of chocolates', 18]]], [/craig|cake/i, [['Giant cookie', 5]]], [/cotton/i, [['Cotton candy', 6]]], [/pickle/i, [['Smoked meat sandwich', 19], ['Matzo ball soup', 11]]], [/jollibee/i, [['Chickenjoy', 12], ['Jolly Spaghetti', 8]]], [/metro/i, [['Dhania', 1], ['Rotisserie chicken', 13], ['Chips', 4]]], [/shoppers/i, [['Water', 2], ['Painkillers', 9]]], [/dollarama/i, [['Party hat', 1], ['Candy', 2], ['Suspicious batteries', 3]]]];
@@ -14,6 +15,7 @@ export function makeFun(X) {
   const go = (w, dt, sp) => { const p = w.path[0]; if (!p) return false; const du = p[0] - w.u, dv = p[1] - w.v, d = hypot(du, dv), s = sp * dt; if (d <= s + .05) { w.path.shift(); return w.path.length > 0; } w.u += du / d * s; w.v += dv / d * s; const a = atan2(du, dv) + api.YAW; w.yaw += Math.atan2(sin(a - w.yaw), cos(a - w.yaw)) * min(1, dt * 8); w.ph += dt * sp * 2.4; return true; };
   const stop = why => { if (!job) return; const j = job; job = null; thief = null; mark.visible = false; G.note = ''; if (why) toast(why, 4); j.rej?.(new Error('off')); };
   // walk to a spot in the mall; the light shows the escalator first when it is on the other floor
+  const riot = makeRiot(X, uv);
   const reach = (f, u, v, text, r = 2.4) => new Promise((res, rej) => { Object.assign(job, { f, u, v, text, r, res, rej }); });
   const front = s => [s.w.u - s.w.nu * 1.1, s.w.v - s.w.nv * 1.1], store = re => { const L = mall().lv.flatMap(l => l.stores.filter(s => s.w && re.test(s.name)).map(s => ({ s, f: l.f }))); return pick(L); };
   async function run(p) {
@@ -30,8 +32,8 @@ export function makeFun(X) {
     mark.visible = false; G.note = '';
   }
   return {
-    get busy() { return !!job; }, stop, dbg: () => job && { ...job, thief },
-    near(u, v) { place(); let b = null, bd = 2.3; for (const p of people) if (p.f === mall().floor) { const d = hypot(p.u - u, p.v - v); if (d < bd) { bd = d; b = p; } } return b && { o: b, t: `Talk to the ${b.who.toLowerCase()}`.replace('santa', 'Santa').replace('farmer walt', 'farmer'), x: b.x, z: b.z }; },
+    get busy() { return !!job || !!riot.on; }, riot, stop, dbg: () => job && { ...job, thief },
+    near(u, v) { if (riot.on) return null; place(); let b = null, bd = 2.3; for (const p of people) if (p.f === mall().floor) { const d = hypot(p.u - u, p.v - v); if (d < bd) { bd = d; b = p; } } return b && { o: b, t: `Talk to the ${b.who.toLowerCase()}`.replace('santa', 'Santa').replace('farmer walt', 'farmer'), x: b.x, z: b.z }; },
     async talk(p) { G.lock = true; try { p.yaw = atan2(me.x - p.x, me.z - p.z); for (;;) { const c = await say(p.who, p.talk[p.k++ % p.talk.length], p.task ? ['Need any help?', 'Go on...', 'Later'] : ['Go on...', 'Later']); if (p.task && c === 0) { G.lock = false; await run(p); return; } if (c === (p.task ? 2 : 1)) return; } } catch { } finally { G.lock = false; } },
     // a store with its own things to sell. Says false when the ordinary shop talk should do it
     async shop(s) {
@@ -50,15 +52,17 @@ export function makeFun(X) {
       } catch { } finally { G.lock = false; } return true;
     },
     step(dt) {
-      const M = mall(); place(); const f = M.floor, [u, v] = uv();
-      for (const w of walk) if (w.f === f && !go(w, dt, w.sp)) w.path = M.path(f, [w.u, w.v], M.at(...M.rnd(f)), 60);
+      const M = mall(); place(); const f = M.floor, [u, v] = uv(); riot.step(G.lock ? 0 : dt);
+      for (const w of walk) if (w.f === f && !go(w, dt, riot.on ? 4 : w.sp)) w.path = M.path(f, [w.u, w.v], M.at(...M.rnd(f)), 60);
       if (!job) { mark.visible = false; return; } if (G.lock) return; if (job.t) { job.t = max(0, job.t - dt); if (!job.t && job.text) return stop('Out of time'); }
       if (thief) { const d = hypot(thief.u - u, thief.v - v); thief.trip -= dt; const sp = thief.trip < 0 ? 1.6 : d < 5 ? 5.4 : 4.6; if (thief.trip < -1.1) thief.trip = 3.5 + random() * 4; if (!go(thief, dt, sp)) thief.path = M.path(f, [thief.u, thief.v], M.at(...M.rnd(f)), 400); if (d < 1.5 && f === thief.f) { audio.play('hit'); job.res(); return; } if (d > 60) return stop(job.lost); mark.position.set(...(q => [q[0], X.deep + M.y(), q[1]])(api.out(thief.u, thief.v))); mark.visible = true; }
       else if (job.text) { let q = [job.u, job.v], up = ''; if (job.f !== f) { const l = M.nearLift(u, v); q = l; up = f ? ' (take the escalator down)' : ' (take the escalator up)'; } else if (hypot(job.u - u, job.v - v) < job.r) { const r = job.res; job.text = ''; mark.visible = false; r(); return; } job.up = up; const p = api.out(...q); mark.position.set(p[0], X.deep + M.y(), p[1]); mark.visible = true; }
       mark.rotation.y = G.t * 2; mark.children[1].position.y = 2.5 + sin(G.t * 4) * .12; if (job.text) G.note = `${job.text}${job.up || ''}  ${floor(job.t / 60)}:${String(floor(job.t % 60)).padStart(2, '0')}`;
     },
-    crowd(put, y, u, v) { const f = mall().floor; for (const p of people) if (p.f === f && hypot(p.u - u, p.v - v) < 45) put({ x: p.x, z: p.z, yaw: p.yaw, look: p.lk, pose: 0, pt: G.t + p.i, y }); for (const w of [...walk, ...(thief ? [thief] : [])]) if (w.f === f && hypot(w.u - u, w.v - v) < 45) { const q = api.out(w.u, w.v); put({ x: q[0], z: q[1], yaw: w.yaw, look: w.look, pose: w === thief && w.trip < 0 ? 0 : 0, sp: w === thief ? 5 : w.sp, am: 1, ph: w.ph, pt: w.ph, y }); } },
-    dots: () => { const f = mall().floor, o = people.filter(p => p.f === f && p.x !== undefined).map(p => [p.x, p.z, p.task ? '#ffc62e' : '#fff', p.task ? 6 : 4]); if (mark.visible) o.push([mark.position.x, mark.position.z, '#ffd23b', 8, 1]); return o; },
-    person: who => { if (/thief|Shoplifter/.test(who) && thiefWas) return thiefWas; const p = people.find(q => q.who === who); return p ? { x: p.x, z: p.z, yaw: p.yaw, look: p.lk } : null; },
+    crowd(put, y, u, v) { riot.crowd(put, y, u, v); const f = mall().floor; for (const p of people) if (p.f === f && hypot(p.u - u, p.v - v) < 45) put({ x: p.x, z: p.z, yaw: p.yaw, look: p.lk, pose: 0, pt: G.t + p.i, y }); for (const w of [...walk, ...(thief ? [thief] : [])]) if (w.f === f && hypot(w.u - u, w.v - v) < 45) { const q = api.out(w.u, w.v); put({ x: q[0], z: q[1], yaw: w.yaw, look: w.look, pose: w === thief && w.trip < 0 ? 0 : 0, sp: w === thief ? 5 : w.sp, am: 1, ph: w.ph, pt: w.ph, y }); } },
+    dots: () => { const f = mall().floor, o = people.filter(p => p.f === f && p.x !== undefined).map(p => [p.x, p.z, p.task ? '#ffc62e' : '#fff', p.task ? 6 : 4]); if (mark.visible) o.push([mark.position.x, mark.position.z, '#ffd23b', 8, 1]); if (riot.on) return [...o.filter(q => q[4]), ...riot.dots()]; return o; },
+    // the yellow light for a mission: walk to this store. Null puts it out
+    lead(re) { const o = re && store(re); if (!o) { stop(); return null; } stop(); job = { t: 0 }; return reach(o.f, ...front(o.s), `Get to ${o.s.name}`, 6).then(() => { job = null; }); },
+    person: who => { const rp = riot.on && riot.who(who); if (rp) return rp; if (/thief|Shoplifter/.test(who) && thiefWas) return thiefWas; const p = people.find(q => q.who === who); return p ? { x: p.x, z: p.z, yaw: p.yaw, look: p.lk } : null; },
   };
 }

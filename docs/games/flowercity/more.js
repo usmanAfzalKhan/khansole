@@ -4,18 +4,18 @@ function bringCar(M, k) { const c = M.car, me = M.me; if (hypot(c.x - me.x, c.z 
 async function inCar(M, text) { const G = M.G, c = M.car; await M.until(() => M.me.car, () => { G.obj = text; if (!G.goal || abs(G.goal.x - c.x) + abs(G.goal.z - c.z) > 2) G.goal = { x: c.x, z: c.z, r: 3, car: 1 }; }); G.goal = null; }
 async function count(M) { for (const n of ['3', '2', '1']) { M.toast(n, .8); M.audio.play('notch'); await M.wait(.8); } M.toast('GO!', 1); M.audio.play('win'); }
 const crowd = (M, x, z, n, r, from = 0) => Array.from({ length: n }, (_, i) => { const t = from + i / n * 2 * PI, p = M.free(x + sin(t) * r, z + cos(t) * r), a = M.actor('Neighbour', p.x, p.z); a.keep = true; a.yaw = atan2(x - p.x, z - p.z); return a; });
-const CHALO = { x: 2746, z: 5512 }, SQUARE = { x: 5290, z: 92 };
+const CHALO = { x: 2851, z: 5498 }, SQUARE = { x: 5290, z: 92 }, BCC = { x: 8422.4, z: -3230.4, a: 0.9154 };
 
 export const more = [
   { // eggs
-    id: 'eggs', any: 1, who: 'Raj', title: 'Egged', sub: 'They picked the wrong car', win: 'Breakfast is over', pay: 220,
-    look: { parts: ['cap', 'beard'], top: '#c8452c', bot: '#22252b', sk: 2 }, at: M => { const p = M.free(1452, -28); return [p.x, p.z]; },
+    id: 'eggs', ok: 1, any: 1, who: 'Raj', title: 'Egged', sub: 'They picked the wrong car', win: 'Breakfast is over', pay: 220,
+    look: { parts: ['cap', 'beard'], top: '#c8452c', bot: '#22252b', sk: 2, fem: false }, at: M => { const p = M.free(1452, -28); return [p.x, p.z]; },
     ask: 'Bro, don\'t park there. Three cars full of guys keep driving past throwing eggs at people. I\'ve been hit four times today. I smell like a fucking omelette.', yes: 'Let them try me',
     async go(M, a) {
       const G = M.G, car = M.car; bringCar(M); M.yolk?.reset();
       await M.lines(a, ['They hit an auntie at the bus stop. She caught it, bro. She caught the egg and she threw it back.', ['You', 'Who are they?'], 'Some fucking losers from the FreshCo plaza on Mississauga Road. They buy the eggs there. They have a points card.', ['You', 'They have a points card for this?'], 'Oh shit, that\'s them. Get in your car!']); a.leave = 25;
-      await inCar(M, 'Get in your car'); const P = M.route(M.me.x, M.me.z, CHALO.x, CHALO.z, true), LOOK = { parts: ['hood'], top: '#e8c33a' };
-      const list = P ? [['sport', 34, 1.4, '#e8c33a'], ['sedan', 48, 3.2, '#f4f1e6'], ['suv', 63, 1.6, '#20242a']].map(([k, s, lane, paint]) => { const q = M.along(P, min(P.len, s)); return M.fight.raider(M.cars[k] ? k : 'sedan', { x: q[0] - q[3] * lane, z: q[1] + q[2] * lane, yaw: atan2(q[2], q[3]) }, { hp: 120, paint, look: LOOK, flee: { x: CHALO.x, z: CHALO.z, lane, eggs: 1.9, go: false } }); }) : [];
+      await inCar(M, 'Get in your car'); const P = M.route(M.me.x, M.me.z, CHALO.x, CHALO.z, true), LOOK = { parts: ['hood'], top: '#e8c33a', fem: false };
+      const list = P ? [['sport', 34, 1.4, '#e8c33a'], ['sedan', 48, 3.2, '#f4f1e6'], ['suv', 63, 1.6, '#20242a']].map(([k, s, lane, paint]) => { const q = M.along(P, min(P.len, s)); return M.fight.raider(M.cars[k] ? k : 'sedan', { x: q[0] - q[3] * lane, z: q[1] + q[2] * lane, yaw: atan2(q[2], q[3]) }, { hp: 120, paint, look: LOOK, flee: { x: CHALO.x, z: CHALO.z, lane, eggs: 4.6, go: false } }); }) : [];
       M.yolk?.toss(list[0]?.x ?? 0, list[0]?.z ?? 0); G.score = 2; M.radio('Egg guy', 'EGG DELIVERY, BITCH!'); await M.wait(1.4); for (const r of list) r.flee.go = true;
       const len = P?.len || 1, said = {}, talk = (k, w, t) => { if (!said[k]) { said[k] = 1; M.radio(w, t); } }; let lost = 0, bumps = 0; G.obj = 'Chase the egg cars. Ram them, shoot them, stay close'; for (const r of list) r.flee.hit = () => bumps++;
       await M.until(() => { if (lost > 12) throw { fail: 'They got away, and your car is an omelette' }; return !list.length || list.every(r => r.flee.at) && hypot(M.me.x - CHALO.x, M.me.z - CHALO.z) < 190; }, dt => {
@@ -23,9 +23,9 @@ export const more = [
         if (eggs > 0) talk('first', 'You', 'On my windshield? I JUST washed this car!'); if (bumps > 0) talk('bump', 'Egg guy', 'He\'s hitting us! Bro, it\'s an EGG! It\'s just an egg! Calm down!'); if (done > .22) talk('a', 'Egg guy', 'You want fried or scrambled?'); if (eggs > 5) talk('many', 'You', 'How many fucking eggs do you people HAVE?'); if (done > .42) talk('b', 'Raj', 'Bro, I\'m listening on the police app. A lady called and said it\'s raining breakfast.'); if (done > .6) talk('c', 'Egg guy', 'We\'re running low! Use the brown ones! No, not the organic ones, those are mine!'); if (bumps > 5) talk('d', 'Egg guy', 'My mom\'s gonna kill me! This is my MOM\'S CAR!'); if (done > .82) talk('e', 'You', 'Keep driving. I know where you live. You live in a FreshCo.');
       });
       G.goal = null; G.note = ''; let men = 0; for (const r of list) { men += r.hp < 60 ? 1 : 2; r.out = true; r.men = []; r.end = 90; } if (!men) men = 5; const hurt = list.filter(r => r.hp < 60).length, c = list[0] ? list[1] : CHALO, kinds = ['goon', 'flank', 'rusher', 'goon', 'flank', 'goon'].slice(0, max(3, men));
-      const foes = kinds.map((k, i) => { const t = i / kinds.length * 2 * PI; return M.fight.foe(k, c.x + sin(t) * 6, c.z + cos(t) * 6, LOOK); }); foes.push(M.fight.foe('boss', c.x + 3, c.z + 2, { parts: ['hood', 'beard'], top: '#f4f1e6' })); if (hurt) M.toast(`${hurt} car${hurt > 1 ? 's' : ''} wrecked on the way, so fewer of them can fight`, 5);
+      const foes = kinds.map((k, i) => { const t = i / kinds.length * 2 * PI; return M.fight.foe(k, c.x + sin(t) * 6, c.z + cos(t) * 6, LOOK); }); foes.push(M.fight.foe('boss', c.x + 3, c.z + 2, { parts: ['hood', 'beard'], top: '#f4f1e6', fem: false })); if (hurt) M.toast(`${hurt} car${hurt > 1 ? 's' : ''} wrecked on the way, so fewer of them can fight`, 5);
       M.radio('Egg guy', 'Okay! We\'re out of eggs! We\'re out of eggs, but we have GUNS!'); M.fight.alertAll(); await M.clear('Finish it in the plaza', foes); M.me.hp = min(100, M.me.hp + 40);
-      const p = M.free(M.me.x + 2.4, M.me.z + 2), e = M.actor('Egg guy', p.x, p.z, { parts: ['hood'], top: '#e8c33a', sk: 1, tall: .96 }); e.keep = true; e.pose = 8;
+      const p = M.free(M.me.x + 2.4, M.me.z + 2), e = M.actor('Egg guy', p.x, p.z, { parts: ['cap', 'hood'], top: '#e8c33a', hair: '#17110d', sk: 1, tall: .96, fem: false }); e.keep = true; e.pose = 8;
       await M.meet(e, 'One of them is hiding behind a cart. Talk to him', ['Okay! Okay! I give up! I didn\'t even throw! I just hold the carton!', ['You', 'Why eggs? Out of everything in the world, why the fuck eggs?'], 'Bricks are illegal, bro.']);
       const q = await M.say('Egg guy', 'So what now? You gonna shoot me? Over a dozen large?', ['You\'re washing my car', 'Eat this one. Raw', 'Give me the points card']);
       await M.lines(e, [['Yeah. Yeah, okay. That\'s fair. Do you want wax?', 'With my hands? I don\'t have a sponge, bro.'], ['...It has shell in it.', ['You', 'That\'s calcium. Chew.'], 'This is the worst day of my fucking life.'], ['NO! There\'s eleven thousand points on there! That\'s a free TURKEY!', ['You', 'It\'s my turkey now']]][q]); if (q === 2) M.pay(80, 'Points card'); if (q === 0) { M.G.carHp = 100; M.toast('Your car is clean and fixed', 4); } M.rep('street', 2); M.flag('eggs'); e.pose = 0; e.leave = 10;
@@ -33,7 +33,7 @@ export const more = [
     after: () => [['Raj', 'Bro, the whole plaza is talking about it. The auntie wants your number. She says you have a good arm but hers is better.']],
   },
   { // five corners
-    id: 'corners', any: 1, again: 0, who: 'Simran', title: 'Five Corners', sub: 'Any order. One clock', win: 'You own downtown', pay: 100,
+    id: 'corners', ok: 1, any: 1, again: 0, who: 'Simran', title: 'Five Corners', sub: 'Any order. One clock', win: 'You own downtown', pay: 100,
     look: { parts: ['long', 'jacket'], top: '#17171b', bot: '#17171b', hair: '#17110d', sk: 2, fem: true }, at: M => { const p = M.free(SQUARE.x, SQUARE.z); return [p.x, p.z]; },
     ask: 'You see this bike? Five corners of downtown, any order you want, then back to me. My record\'s five and a half minutes. If you scratch it, you marry it.', yes: 'Give me the keys',
     async go(M, a) {
@@ -52,8 +52,8 @@ export const more = [
     after: M => [['Simran', (M.SV.best?.corners || 999) < 330 ? 'I went out again last night. Still can\'t beat you. I hate it here.' : 'Come back when you learn what a shortcut is.']],
   },
   { // uncles
-    id: 'uncles', any: 1, who: 'Uncle Balbir', title: 'Uncles Never Lose', sub: '30 runs. 12 balls. One dhol', win: 'The uncles paid up', pay: 60,
-    look: { parts: ['pagri', 'beard', 'glasses'], top: '#e9e4d6', bot: '#e9e4d6', hair: '#d8d5cc', sk: 2, wide: 1.2 }, at: () => [3340, 2098],
+    id: 'uncles', ok: 1, any: 1, who: 'Uncle Balbir', title: 'Uncles Never Lose', sub: '30 runs. 12 balls. One dhol', win: 'The uncles paid up', pay: 60,
+    look: { parts: ['pagri', 'beard', 'glasses'], top: '#e9e4d6', bot: '#e9e4d6', hair: '#d8d5cc', sk: 2, wide: 1.2, fem: false }, at: () => [3340, 2098],
     ask: 'Son. We have been playing here every Sunday since 1994. The young boys ran away. You need 30 runs from 12 balls. If you lose, you carry all the chairs.', yes: 'I\'m not carrying any chairs',
     async go(M, a) {
       if (M.me.car) throw 'stop'; a.keep = true; const x = 3334, z = 2123, L = crowd(M, x, z + 10, 9, 25, .3); L.forEach((q, i) => { if (i % 2) q.pose = 8; });
@@ -65,11 +65,11 @@ export const more = [
     after: () => [['Uncle Balbir', 'My wife heard I lost to you. She\'s so happy. Thirty years she waited for this. Come for dinner.']],
   },
   { // stadium penalties
-    id: 'stadium', any: 1, who: 'Coach Tony', title: 'Extra Time', sub: 'Three goals or nobody eats', win: 'The bus is singing', pay: 70,
-    look: { parts: ['cap', 'jacket'], top: '#1f5b3a', bot: '#17191c', hair: '#c9c4ba', sk: 0, wide: 1.15 }, at: () => [8428, -4352],
+    id: 'stadium', ok: 1, any: 1, who: 'Coach Tony', title: 'Extra Time', sub: 'Three goals or nobody eats', win: 'The bus is singing', pay: 70,
+    look: { parts: ['cap', 'jacket'], top: '#1f5b3a', bot: '#17191c', hair: '#c9c4ba', sk: 0, wide: 1.15, fem: false }, at: () => [8428, -4352],
     ask: 'You! You have legs! My best striker ate gas station sushi and he\'s in the washroom for the rest of his life. Five free kicks. I need three.', yes: 'Give me the shirt',
     async go(M, a) {
-      if (M.me.car) throw 'stop'; a.keep = true; const x = 8437, z = -4398, mk = (n, look, i) => { const q = M.actor(n, x + i, z + 6, look); q.keep = true; q.name = n; return q; }, keep = mk('Keeper', { parts: ['hair'], top: '#f28c1b', bot: '#17191c', sk: 3, tall: 1.08 }, 1), wall = [0, 1, 2].map(i => mk('Defender', { parts: [['hair', 'beard'], ['cap'], ['waves']][i], top: '#2b4fa8', bot: '#ffffff', sk: [0, 3, 2][i] }, i + 2)), L = crowd(M, x, z + 22, 10, 27, 1.2);
+      if (M.me.car) throw 'stop'; a.keep = true; const x = 8437, z = -4398, mk = (n, look, i) => { const q = M.actor(n, x + i, z + 6, look); q.keep = true; q.name = n; return q; }, keep = mk('Keeper', { parts: ['hair'], top: '#f28c1b', bot: '#17191c', sk: 3, tall: 1.08, fem: false }, 1), wall = [0, 1, 2].map(i => mk('Defender', { parts: [['hair', 'beard'], ['cap'], ['waves']][i], top: '#2b4fa8', bot: '#ffffff', sk: [0, 3, 2][i] }, i + 2)), L = crowd(M, x, z + 22, 10, 27, 1.2);
       await M.lines(a, ['The winner gets pizza. The loser watches the winner eat pizza. I\'ve seen grown children cry.', ['You', 'What if I miss?'], 'Then you\'re walking home and I\'m telling people it was you with the sushi.']);
       const r = await M.play('kick', { x, z, yaw: PI, keep, wall }), won = r >= 3, p = M.free(M.me.x + 1.6, M.me.z + 1.2); a.x = p.x; a.z = p.z; a.pose = won ? 3 : 0; if (!won) { await M.lines(a, [`${r}. We needed three.`, 'It\'s fine. It\'s only a trophy. It\'s only my whole fucking life.']); throw { fail: 'No pizza for anybody' }; }
       L.forEach(q => { q.pose = 3; }); M.audio.play('cheer'); M.pay(r * 40, `${r} goals`); await M.lines(a, r === 5 ? ['FIVE! I\'M NOT CRYING! There\'s grass in my eye!', ['You', 'It\'s turf, coach'], 'THERE\'S TURF IN MY EYE!'] : ['We did it! Pizza! PIZZA! Somebody go tell the guy in the washroom!', ['Keeper', 'Can I have pizza?'], 'No.']); M.rep('street', 1);
@@ -77,8 +77,8 @@ export const more = [
     after: () => [['Coach Tony', 'The kid is out of the washroom. He wants his spot back. I told him to wash his hands first.']],
   },
   { // football
-    id: 'yards', any: 1, who: 'Coach Dre', title: 'Fourth and Everything', sub: 'Run. Don\'t get hit', win: 'TOUCHDOWN', pay: 90,
-    look: { parts: ['cap', 'hood'], top: '#5b1f7a', bot: '#17191c', sk: 4, wide: 1.25, tall: 1.06 }, at: () => [6704, -8920],
+    id: 'yards', ok: 1, any: 1, who: 'Coach Dre', title: 'Fourth and Everything', sub: 'Run. Don\'t get hit', win: 'TOUCHDOWN', pay: 90,
+    look: { parts: ['cap', 'hood'], top: '#5b1f7a', bot: '#17191c', sk: 4, wide: 1.25, tall: 1.06, fem: false }, at: () => [6704, -8920],
     ask: 'My running back moved to Oshawa. I don\'t wanna talk about it. Sixty yards, four tries, five very large boys. You run, they hit. Simple game.', yes: 'Give me the ball',
     async go(M, a) {
       if (M.me.car) throw 'stop'; a.keep = true; const me = M.me, G = M.G, X = 6704, Z0 = -8896, len = 56, mk = i => { const q = M.actor('Defender', X + (i - 2) * 6, Z0 + 20, { parts: [['cap'], ['hair'], ['waves']][i % 3], top: '#b0201f', bot: '#f2f2ee', sk: [4, 1, 3, 0, 2][i], wide: 1.28, tall: 1.06 }); q.keep = true; return q; }, D = [0, 1, 2, 3, 4].map(mk);
@@ -96,14 +96,14 @@ export const more = [
     after: () => [['Coach Dre', 'Tiny asked about you. He says you made him feel something. I think it was his hamstring.']],
   },
   { // the baraat
-    id: 'baraat', any: 1, who: 'Gurpreet', title: 'The Groom Is Late', sub: 'His mother isn\'t', win: 'They got married. Barely', pay: 200,
-    look: { parts: ['pagri', 'beard', 'kameez'], top: '#a5182f', bot: '#efe3c4', hair: '#17110d', sk: 2 }, at: M => { const k = M.kerb(4640, -7820), p = M.free(k.x + cos(k.yaw) * 3, k.z - sin(k.yaw) * 3); return [p.x, p.z]; },
+    id: 'baraat', ok: 1, any: 1, who: 'Gurpreet', title: 'The Groom Is Late', sub: 'His mother isn\'t', win: 'They got married. Barely', pay: 200,
+    look: { parts: ['pagri', 'beard', 'kameez'], top: '#a5182f', bot: '#efe3c4', hair: '#17110d', sk: 2, fem: false }, at: M => { const k = M.kerb(4640, -7820), p = M.free(k.x + cos(k.yaw) * 3, k.z - sin(k.yaw) * 3); return [p.x, p.z]; },
     ask: 'Bro! Do you have a car? I\'m getting married in ten minutes, on the other side of the city. The horse didn\'t show up. The HORSE, bro. He got a better offer.', yes: 'Get in, dulha',
     async go(M, a) {
       const G = M.G, car = M.car; bringCar(M); await M.lines(a, ['Two rules. Don\'t crease the clothes, and if my mother calls, we\'re five minutes away.', ['You', 'Are we five minutes away?'], 'We\'ve been five minutes away since eleven o\'clock.']); await M.ride(a);
       const end = M.kerb(11340, -330), mid = M.kerb(6846, -5600), t = M.fair([mid, end], 60, 420); G.score = 1; G.timer = t; G.late = 'His mother gave the bride to a dentist'; let v0 = 0, x0 = car.x, z0 = car.z, soft = 0, crease = 0; const watch = () => { const v = hypot(car.vx, car.vz), far = hypot(car.x - x0, car.z - z0) > 9; if (!far && v0 - v > 3.5 && G.t > soft) { soft = G.t + 1.5; crease++; M.toast(crease === 1 ? 'He dropped a laddoo on his lap' : 'More creases', 2.5); if (crease === 1) M.radio('Gurpreet', 'THE LADDOO! It\'s on the pants! It\'s ORANGE!'); if (crease === 4) M.radio('Gurpreet', 'I look like I slept in a washing machine.'); } v0 = far ? 0 : v; x0 = car.x; z0 = car.z; return ''; };
       M.radio('Groom\'s mother', 'Gurpreet? Where are you? The DJ has played the same song eleven times.'); M.radio('Gurpreet', 'Five minutes, Mummy! I can SEE the hall!'); M.radio('Gurpreet', 'Bro, stop on the way. My cousin has the rings. If he ate them again, I\'m calling it off.');
-      await M.go('Pick up the rings from his cousin', mid.x, mid.z, { car: 1, r: 13, fail: watch }); const p = M.free(mid.x + 3, mid.z + 2), c = M.actor('Cousin Happy', p.x, p.z, { parts: ['hair', 'jacket'], top: '#1f3f7a', sk: 2, wide: 1.2 }); c.keep = true;
+      await M.go('Pick up the rings from his cousin', mid.x, mid.z, { car: 1, r: 13, fail: watch }); const p = M.free(mid.x + 3, mid.z + 2), c = M.actor('Cousin Happy', p.x, p.z, { parts: ['hair', 'jacket'], top: '#1f3f7a', sk: 2, wide: 1.2, fem: false }); c.keep = true;
       const q = await M.say('Cousin Happy', 'Heyyy, the dulha! Okay, so. Don\'t get mad. I have ONE ring.', ['Where\'s the other one, Happy?', 'Give me one of yours', 'We don\'t have time. Get in the trunk']);
       await M.talk('Cousin Happy', [['I proposed to a girl at Wendy\'s with it. She said no.', ['Gurpreet', 'And she KEPT it?'], 'She said it was the principle.'], ['This is my lucky ring! ...Okay, fine. It turns your finger green. Tell her it\'s an emerald.'], ['The trunk? I\'m wearing a SUIT!', ['Gurpreet', 'Get in the fucking trunk, Happy!']]][q]); c.leave = q === 2 ? 1 : 8;
       M.radio('Groom\'s mother', 'The bride\'s uncle is giving a speech. He\'s on 1987. Hurry.'); M.radio('Gurpreet', 'Do you think she\'ll be mad?'); M.radio('You', 'Bro, she\'s been standing next to your cousins for two hours. She\'s way past mad.');
@@ -114,7 +114,7 @@ export const more = [
     after: () => [['Gurpreet', 'We\'re married! She laughed about the ring! Then she stopped laughing. Anyway, thank you, bro.']],
   },
   { // the goose
-    id: 'goose', any: 1, who: 'Wendy', title: 'Gerald', sub: 'He knows what he did', win: 'Never speak of this', pay: 60,
+    id: 'goose', ok: 1, any: 1, who: 'Wendy', title: 'Gerald', sub: 'He knows what he did', win: 'Never speak of this', pay: 60,
     look: { parts: ['bun', 'jacket', 'glasses'], top: '#3a7a86', bot: '#39465a', hair: '#8a5a34', sk: 0, fem: true }, at: M => { const p = M.free(7345, -6655); return [p.x, p.z]; },
     ask: 'Excuse me! That goose has my car keys. I\'m serious. I\'ve been talking to him for an hour. He\'s not a good listener.', yes: 'I\'ll fight a goose for you',
     async go(M, a) {
@@ -131,5 +131,36 @@ export const more = [
       M.pay(80, 'Goose fighting'); M.rep('street', 1);
     },
     after: () => [['Wendy', 'He\'s on my car. He\'s just standing on my car. He\'s looking at the house.']],
+  },
+  { // the riot at BCC
+    id: 'riot', ok: 1, any: 1, who: 'Doug', title: 'Everything Must Go', sub: 'Bramalea City Centre is being emptied', win: 'The mall is still standing', pay: 300,
+    look: { parts: ['cap', 'vest', 'beard'], top: '#1d2430', bot: '#15181d', hair: '#b9b4aa', sk: 0, wide: 1.2, fem: false }, at: M => { const p = M.free(BCC.x + sin(BCC.a) * 7, BCC.z + cos(BCC.a) * 7); return [p.x, p.z]; },
+    ask: 'Hey! HEY! You look like you can fight! There\'s a riot in my mall! Kids in ski masks, all in black, cleaning out every clothing store! I called for backup and backup is on his LUNCH.', yes: 'How many of them?',
+    async go(M, a) {
+      const G = M.G, me = M.me; let r = null; a.keep = true; const lost = () => { if (!M.mallFun) throw { fail: 'You left. They took the rest' }; if (r.on?.fail) throw { fail: r.on.fail }; }, shout = (w, t) => M.radio(w, t), say = (w, t, o) => { r.face(w); return M.say(w, t, o); }, talk = async (w, L) => { r.face(w); await M.talk(w, L); };
+      try {
+        await M.lines(a, ['All of them! It was on their phones! "Free fits at BCC, four o\'clock, wear black!" Four o\'clock! They waited for school to finish!', ['You', 'They\'re STUDENTS?'], 'One of them asked me to validate his PARKING! Go! Stop them before they reach the doors! I\'ve got a bad knee and I make sixteen dollars an hour!']);
+        await M.go('Get to the doors', BCC.x + sin(BCC.a) * 2, BCC.z + cos(BCC.a) * 2, { foot: 1, r: 3.4 }); await M.until(() => M.mallFun, () => { G.obj = 'Go inside Bramalea City Centre'; }); const fun = M.mallFun; r = fun.riot; r.begin(shout); M.audio.play('alarm'); M.radio('Doug', 'I locked the north doors! They all gotta come out THIS way! Stand your ground!'); M.toast('Punch: X, F or click. Every third punch hits harder', 5);
+        r.run(14, 6); await M.until(() => { lost(); return r.on.got >= 7; }, () => { G.obj = 'Stop the looters before they reach the doors'; G.note = `${r.on.got} of 7 stopped   ${r.on.gone} of 6 got away`; if (!r.on.left && !r.list().some(w => w.st === 'run')) r.on.left = 4; });
+        M.audio.play('win'); G.note = ''; r.on.mode = ''; M.radio('Doug', 'Good! GOOD! Now upstairs! They\'re in the shoes! Oh god, they\'re in the SHOES!'); M.radio('You', 'Why aren\'t you up here, Doug?'); M.radio('Doug', 'The escalator is going the wrong way for me, emotionally!');
+        const w = fun.lead(/jd sports/i); G.obj = 'Get upstairs to JD Sports'; let there = 0; w?.then(() => { there = 1; }).catch(() => {}); await M.until(() => { lost(); return there; }, () => { G.obj = 'Get upstairs to JD Sports'; });
+        M.radio('Looter', 'Yo, it\'s ONE guy! There\'s five of us! We\'re literally a basketball team!'); r.gang(5); await M.until(() => { lost(); return r.on.got >= 5; }, () => { G.obj = 'They want to fight. Fight them'; G.note = `${5 - r.on.got} left`; });
+        G.note = ''; M.audio.play('win'); await M.wait(1.4); M.radio('Frostbite', 'Move. MOVE. Y\'all are embarrassing me. I\'m Frostbite. You know who I am?'); M.radio('You', 'You\'re a kid in a wool mask. In a mall. It\'s twenty-three degrees in here.'); await M.wait(1); r.boss(); await M.until(() => { lost(); return r.on.got >= 1; }, () => { G.obj = 'Beat Frostbite. Step aside when he charges'; });
+        M.audio.play('blast', .3); G.shake = 1; await M.wait(1.8); r.lineUp(7); G.obj = ''; await talk('Frostbite', ['Okay. Okay! Mask\'s off! It was so ITCHY, bro!', ['You', 'How old are you?'], 'Grade eleven.', ['You', 'And what\'s Frostbite\'s real name?'], '...Brayden.']);
+        const c1 = await say('Frostbite', 'Just let us go, man. It\'s only clothes.', ['ONLY clothes. Exactly. Look around, Brayden', 'You\'re not even gangsters', 'What\'s in the bag?']);
+        await talk('Frostbite', [
+          [['You', 'You hit forty stores. FORTY. You took jackets, you took jeans, one of you took a single left shoe.'], 'It was on display...', ['You', 'You know what nobody touched? The comic store. The card store. The calendar guy is just STANDING there, Brayden. He\'s hurt.']],
+          [['You', 'Real gangsters don\'t have a school bag with a lunch in it. Is that a NOTE from your mom?'], 'Don\'t read it.', ['You', '"Have a great day, my little wolf."'], 'Bro. BRO. Not in front of the guys.'],
+          ['Shoes. Hoodies. A belt. Another belt.', ['You', 'You\'re wearing a belt.'], 'It\'s for my OTHER pants.', ['You', 'You stole those too!'], '...Yeah.'],
+        ][c1]);
+        await talk('You', [['You', 'All these years I hear, "they\'re looting, they\'re desperate." Desperate for WHAT? Slides? Nobody in the history of looting ever ran out of a store with a book.'], ['Looter', 'There\'s no bookstore in here, though.'], ['You', 'There\'s a LIBRARY across the road! It\'s FREE! You can loot it LEGALLY! They give you a CARD!'], ['Looter', 'Wait. It\'s free? Like, free free?'], ['You', 'You put on a ski mask to rob a mall and you never robbed the one place that wants you to take the shit home!'], ['Frostbite', 'I do have an essay due tomorrow.']]);
+        const c2 = await say('Frostbite', 'So... what happens to us?', ['Put it all back. FOLDED', 'Call your moms. On speaker', 'Everybody takes out one book']);
+        if (c2 === 0) await talk('Frostbite', ['Folded? Bro, I don\'t know how to fold a hoodie.', ['You', 'Then today you learn. Sleeves in. No. In. IN, Brayden.'], ['Looter', 'Is it bad that this is kind of relaxing?'], ['You', 'Keep folding.']]);
+        else if (c2 === 1) { await talk('Frostbite', ['No. No no no. Send me to jail. Please. JAIL.', ['Brayden\'s mom', 'Brayden? Why are you calling? You\'re at robotics.'], 'Hi, Mom.', ['Brayden\'s mom', 'Why do I hear a food court?'], ['You', 'Ma\'am, your little wolf robbed forty stores.'], ['Brayden\'s mom', 'I am putting on my shoes.'], 'She\'s putting on her SHOES, bro! You killed me! You actually killed me!']); }
+        else await talk('Frostbite', ['What book?', ['You', 'Any book. And I\'m gonna ask you about it.'], ['Looter', 'Can it be one with pictures?'], ['You', 'It can be one with pictures.'], ['Looter', 'Okay, this is actually the best riot I\'ve been to.']]);
+        M.rep('street', 1); M.flag('frostbite', c2 + 1); r.end(); M.leaveRoom(); await M.wait(.6); a.pose = 3; M.audio.play('cheer'); await M.lines(a, ['You did it! You saved the mall! I\'m gonna tell everybody I helped!', ['You', 'You were outside, Doug.'], 'I was securing the outside!']); a.pose = 0; M.pay(150, 'From the store owners');
+      } catch (e) { r?.end(); M.leaveRoom(); throw e; } finally { r?.end(); }
+    },
+    after: M => [['Doug', M.has('frostbite') === 3 ? 'The library called ME. Seven kids in black jackets, sitting in the kids\' section, reading. The lady is scared. I told her it\'s fine.' : M.has('frostbite') === 2 ? 'Brayden\'s mom came. She took him by the ear past the Foot Locker, the Aldo and the food court. People clapped.' : 'Every hoodie is folded. It\'s never looked this good. The Gap wants to hire Brayden.']],
   },
 ];
