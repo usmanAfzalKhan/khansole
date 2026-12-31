@@ -3,8 +3,9 @@ import * as THREE from 'three';
 // wall: main colour. pier and foot: brick or stone between the shops and under the glass. roof: canopy (flat, hangs over), mansard (sloped shingles), gable, cap (plain edge).
 // tower: every so many shops a taller piece. awn: awning colour, or 'stripe'. band: colour of the strip the signs sit on.
 // Neighbourhoods where the street pictures show which bricks were used: [x, z, how far, bricks]. 0 orange, 1 tan, 2 dark red, 3 red brown, 4 dark brown, 5 pinkish tan, 6 pale.
-const BRICKS = [[12600, -9560, 420, [5, 0, 5, 0, 6]] /* Jun 2022 */, [-1760, -1400, 230, [2, 4, 2, 3]] /* May 2022 */, [-60, -7790, 330, [3, 2, 0, 3]] /* Jun 2026 */];
-export const brickAt = (x, z, sd) => { for (const [X, Z, R, L] of BRICKS) if (Math.abs(x - X) < R && Math.hypot(x - X, z - Z) < R) { const q = L[Math.floor(sd * 997) % L.length], f = sd * 5.3 % 1; return sd + ((q + .2 + sd * .6 % .6) / 7 - f) / 5.3; } return sd; };
+const BRICKS = [[12600, -9560, 420, [5, 0, 5, 0, 6]] /* Jun 2022 */, [-1760, -1400, 230, [2, 4, 2, 3]] /* May 2022 */, [-60, -7790, 330, [3, 2, 0, 3]] /* Jun 2026 */, [-2585, -350, 135, [1, 6, 1, 3, 6, 5], 1] /* Dake Meadows, Finegan, May 2026: stone below, arched windows */];
+const hv = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }; // the same dice the wall shader rolls
+export const brickAt = (x, z, sd) => { for (const [X, Z, R, L, ST] of BRICKS) if (Math.abs(x - X) < R && Math.hypot(x - X, z - Z) < R) { const q = L[Math.floor(sd * 997) % L.length], f = sd * 5.3 % 1; if (ST) for (let i = 0; i < 300; i++) { const s = (Math.floor(hv(sd * 9 + i) * 7) + (q + .15 + .7 * hv(sd * 5 + i * 3)) / 7) / 5.3, g = hv(s * 17); if (hv(s * 3) < .43 && hv(s * 71) < .48 && hv(s * 7) < .82 && hv(s * 31) < .73 && (g < .34 || g > .77 && g < .87)) return s; } return sd + ((q + .2 + sd * .6 % .6) / 7 - f) / 5.3; } return sd; };
 export const PLAZAS = [
   [8172, 3122, 48, { wall: '#1f5a3c', pier: '#a4503a', foot: '#a4503a', band: '#1f5a3c', roof: 'cap', cap: '#8f4634' }, '2021-01'],
   [9763, -683, 75, { wall: '#9aa1a8', pier: '#8b929a', foot: '#7c838b', roof: 'cap', cap: '#6d747c' }, '2020-09'],
