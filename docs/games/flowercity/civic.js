@@ -47,9 +47,19 @@ export function gardenSquare(F, bits, piece, K, col) {
   const at = (r, y, h, c) => bits.push(piece(new THREE.CylinderGeometry(r, r, h, 28).translate(5248, y, -98), c, .11)); at(6.4, .25, .5, '#b7ad9d'); at(5.9, .52, .06, '#5f8794'); at(3.9, .6, 1.2, '#c2b9aa'); at(3.5, 1.22, .06, '#6b96a3'); at(1.7, 1.1, 2, '#cbc3b5'); at(1.4, 2.12, .06, '#7aa6b3');
 }
 export const TALL = { 'Brampton City Hall': [cityHall, 15.4], 'The Rose Theatre Brampton': [rose, 11], 'City of Brampton West Tower': [westTower, 34] };
-export function civic(b, bits, piece) { if (isRBC(b)) return rbc(b, bits, piece); const t = TALL[b.name]; if (t) t[0](b, bits, piece); else office(b, bits, piece); }
+export function civic(b, bits, piece) { if (isRBC(b)) return rbc(b, bits, piece); if (is21(b)) return div21(b, bits, piece); const t = TALL[b.name]; if (t) t[0](b, bits, piece); else office(b, bits, piece); }
 // the RBC on the corner of Queen and Main: ribbed tan concrete with tall dark slits (May 2026)
 const isRBC = b => hypot(b.c[0] - 5229, b.c[1] + 1) < 9 && b.A > 400;
 function rbc(b, bits, piece) { const H = 6.6, P = pen(bits, piece); mass(bits, piece, b.p, 0, H, '#a39682'); for (const e of edges(b.p)) { P.quad(e.a, e.b, 0, .5, e.nx, e.nz, .05, '#7d7466'); if (e.l < 4) continue; const m = Math.max(1, Math.floor(e.l / 2.6)), s = e.l / m; for (let i = 0; i < m; i++) { P.quad(e.at((i + .5) * s - .42), e.at((i + .5) * s + .42), .9, H - .9, e.nx, e.nz, .06, '#2b3338'); P.quad(e.at(i * s + .1), e.at(i * s + .5), .5, H, e.nx, e.nz, .22, '#b3a791'); } } P.end(); }
-export const isCivic = b => b.k === 4 && isRBC(b) || b.k === 4 && !b.dtn && (!!TALL[b.name] || b.lv >= 3);
-export const civicH = b => isRBC(b) ? 6.6 : TALL[b.name] ? TALL[b.name][1] : b.lv * (/park(ade|ing)/i.test(b.name) ? 3.1 : 3.6) + .8;
+// 21 Division, 10 Peel Centre Drive (pictures from May 2026 and May 2023): white and blue glass floors over a brown brick base, the glass corner over the door
+const is21 = b => hypot(b.c[0] - 8321, b.c[1] + 3741) < 16 && b.A > 1500;
+function div21(b, bits, piece) {
+  const P = pen(bits, piece), W = (s, v) => [8335.3 - .625 * s + .781 * v, -3790.9 + .781 * s + .624 * v], rect = (s0, s1, v0, v1) => [W(s0, v0), W(s0, v1), W(s1, v1), W(s1, v0)], BR = '#7b6354', WH = '#e4e7e8', GL = '#3d5f7c', DK = '#22364a', H = 22.4, T = rect(0, 74, 0, 34.4), B = rect(-.35, 34, 8, 38.8);
+  mass(bits, piece, b.p, 0, 4.4, '#cfd5d8'); mass(bits, piece, T, 4.4, H, WH); mass(bits, piece, rect(13, 63, 8, 27), H, H + 3.4, '#a7adb0'); mass(bits, piece, B, 0, 10, BR); mass(bits, piece, B, 10, 10.35, '#5f4c40');
+  for (const e of edges(T)) { P.quad(e.at(.4), e.at(e.l - .4), .3, 3.9, e.nx, e.nz, .1, GL); const m = max(1, round(e.l / 1.6)), w = (e.l - .8) / m; for (let f = 0; f < 4; f++) { const y = 5.5 + f * 4.15; P.quad(e.a, e.b, y, y + 2, e.nx, e.nz, .07, DK); P.quad(e.a, e.b, y + 2, y + 2.9, e.nx, e.nz, .07, '#8fb0c6'); for (let i = 0; i < m; i++) if ((i * 7 + f * 5) % 6 > 1) P.quad(e.at(.4 + i * w + .06), e.at(.4 + (i + 1) * w - .06), y + .05, y + 1.95, e.nx, e.nz, .1, GL); } for (let i = 1; i < m; i++) P.quad(e.at(.4 + i * w - .04), e.at(.4 + i * w + .04), .3, 3.9, e.nx, e.nz, .13, '#c7d0d5'); }
+  edges(B).forEach((e, k) => { if (k > 1) return; const q = k ? 0 : e.l - 6.5; P.quad(e.at(q), e.at(q + 6.5), 5.2, 9.2, e.nx, e.nz, .1, GL); P.quad(e.at(q), e.at(q + 6.5), .1, 3.9, e.nx, e.nz, .1, DK); P.quad(e.at(q), e.at(q + 6.5), 3.9, 5.2, e.nx, e.nz, .14, '#d9dcdc'); for (let i = 0; i <= 4; i++) for (const [a, z] of [[.1, 3.9], [5.2, 9.2]]) P.quad(e.at(q + i * 1.62 - .04), e.at(q + i * 1.62 + .06), a, z, e.nx, e.nz, .14, '#c7d0d5'); // slits in the brick, and the long window above
+    const r0 = k ? 8 : 2, r1 = k ? e.l - 2 : e.l - 8; for (let u = r0; u < r1; u += 3.1) P.quad(e.at(u), e.at(u + .75), 1.2, 4.3, e.nx, e.nz, .08, DK); P.quad(e.at(k ? 9 : r1 - 13), e.at(k ? 21 : r1 - 1), 7, 8.3, e.nx, e.nz, .08, DK); });
+  P.end();
+}
+export const isCivic = b => b.k === 4 && is21(b) || b.k === 4 && isRBC(b) || b.k === 4 && !b.dtn && (!!TALL[b.name] || b.lv >= 3);
+export const civicH = b => is21(b) ? 22.4 : isRBC(b) ? 6.6 : TALL[b.name] ? TALL[b.name][1] : b.lv * (/park(ade|ing)/i.test(b.name) ? 3.1 : 3.6) + .8;

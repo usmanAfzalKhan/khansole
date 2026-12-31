@@ -28,6 +28,8 @@ const D = {
 // [sign, metres along the wall from its middle (to the right as you look at it), height, width of the sign cell]
 const ENTRANCE = { h: 9.8, c: BLUE, out: .5, door: 8.4, signs: [['walmart', 0, 7.2, 15], ['supercentre', 0, 5.3, 10.5]] };
 export const STORES = [
+  // 21 Division: the building itself is in civic.js, this keeps the plain shop fronts off it
+  { name: /^Peel Police 21/, others: /^(Tim Hortons|Garden Street Cafe|Region of Peel)/, at: [8327, -3745], walls: [{ a: [8365.6, -3766.7], b: [8319.3, -3708.7], h: .35, c: '#8e8f8c', out: .12, stand: [[-22, 1.2, 'Tim Hortons', 'cafe'], [-29, 1.2, 'Garden Street Cafe', 'fast_food']] }] },
   // Brampton Corners, Bovaird and Main (Street View Jul 2019 and May 2026)
   { name: /^PetSmart/, at: [3236, -2305], walls: [{ a: [3265.3, -2310.4], b: [3240.5, -2276.8], h: 7.2, c: '#b9bcc0', box: [[-18.8, 3, 5, BRICK, .4], [-8, 2.6, 5, BRICK, .4], [8.1, 2.7, 5, BRICK, .4], [19.3, 3, 5, BRICK, .4], [0, 13.4, 7.2, '#e6e8ea', .5]], band: [[-13.2, 7.8, .5, 4.9, PALE, .3], [13.6, 8.3, .5, 4.9, PALE, .3], [-3.6, 5.4, .5, 4, PALE, .56], [3, 5.6, 3.1, 3.6, '#8b8f92', 1.8]], signs: [['pets', 0, 5.9, 7.6, .5], ['petsub', 0, 4.6, 7.4, .5]], way: [[2.7, 4.6, 2, .5]], stand: [[2.7, .6]] }] },
   { name: /^Second Cup/, others: /^(First Choice|Pizza Pizza|RBC)/, at: [3272.7, -2322.9], walls: [{ a: [3295.9, -2346.5], b: [3271.6, -2315.7], h: 6.8, c: '#cdbfa6', box: [[0, 39.2, 3.9, BRICK, .26], [.3, 2.6, 8, '#cdbfa6', .6], [17.8, 3.8, 7.8, '#b8a48e', .6]], band: [[0, 39.2, 3.75, 4.05, '#8d7d6a', .5], ...[4.5, 5.1, 5.7, 6.3].map(y => [1.4, 3.6, y - .12, y + .12, '#4b4f55', .75])],
