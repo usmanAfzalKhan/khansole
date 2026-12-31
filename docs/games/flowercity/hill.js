@@ -20,7 +20,7 @@ export const decks = [], bumps = [];
 // the last stretch of ground before a road bridge: laid extra closely, so the hidden plate under it never covers the road
 let ends = []; const atEnd = (x, z) => { for (const d of ends) { const dx = x - d.x, dz = z - d.z; if (abs(dx) > d.e || abs(dz) > d.e) continue; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz, s = (x - d.ax) * -d.uz + (z - d.az) * d.ux; if (abs(s) < d.w / 2 + 8 && (f > -29 && f < 3 || f > d.l - 3 && f < d.l + 29)) return true; } return false; };
 export function setDecks(br, bu) {
-  decks.length = bumps.length = 0; for (const [k, ax, az, bx, bz, w, ya, yb, x5, pr, sk] of br) { const l = hypot(bx - ax, bz - az); decks.push({ hw: x5 ? 1 : 0, pr, sk, k, ax, az, bx, bz, w, ya, yb, l, ux: (bx - ax) / l, uz: (bz - az) / l, x: (ax + bx) / 2, z: (az + bz) / 2, r: hypot(l, w) / 2 + 2 }); }
+  decks.length = bumps.length = 0; for (const [k, ax, az, bx, bz, w, ya, yb, x5, pr, sk] of br) { const l = hypot(bx - ax, bz - az); decks.push({ hw: x5 || 0, pr, sk, k, ax, az, bx, bz, w, ya, yb, l, ux: (bx - ax) / l, uz: (bz - az) / l, x: (ax + bx) / 2, z: (az + bz) / 2, r: hypot(l, w) / 2 + 2 }); }
   ends = decks.filter(d => d.k === 0); for (const d of ends) d.e = hypot(d.l / 2 + 30, d.w / 2 + 8);
   for (const d of decks) if (d.k === 1 || d.k === 2 || d.k === 4) { d.ya = H(d.ax, d.az); d.yb = H(d.bx, d.bz); }
   for (const [t, x, z, a, l] of bu) bumps.push({ t, x, z, a, s: sin(a), c: cos(a), h: t ? .1 : .085, l: t ? 2.6 : .75 });
