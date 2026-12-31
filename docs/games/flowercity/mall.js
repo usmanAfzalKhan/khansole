@@ -5,9 +5,9 @@ const { PI, sin, cos, min, max, abs, hypot, floor, ceil, atan2 } = Math;
 const DW = 2.6;
 // one mall: S metres in one step of its own map, TH how it is turned, AT where its zero point is on the street map
 const makeSite = q => { const { S, TH, OX, OY, AT } = q, out = (u, v) => [AT[0] + cos(TH) * u - sin(TH) * v, AT[1] + sin(TH) * u + cos(TH) * v], loc = (X, Z) => { const a = X - AT[0], b = Z - AT[1]; return [cos(TH) * a + sin(TH) * b, -sin(TH) * a + cos(TH) * b]; }, mx = x => (x - OX) * S, my = y => (y - OY) * S;
-  return { ...q, out, loc, mx, my, YAW: -TH, AT0: AT, CS: q.C * S, GATES: q.gates.map(([name, x, vi, vo, yaw, plain]) => { const p = out(mx(x), my(vo)); return { name, plain, u: mx(x), v: my(vi), yaw, ou: mx(x), ov: my(vo), x: p[0], z: p[1], a: (yaw ? 0 : PI) - TH }; }) }; };
+  return { ...q, out, loc, mx, my, YAW: -TH, AT0: AT, CS: q.C * S, GATES: q.gates.map(([name, x, vi, vo, yaw, plain, ox = x]) => { const p = out(mx(ox), my(vo)); return { name, plain, u: mx(x), v: my(vi), yaw, ou: mx(ox), ov: my(vo), x: p[0], z: p[1], a: (yaw ? 0 : PI) - TH }; }) }; };
 const BCC = (() => { const S = .37643514, TH = -52.4474 * PI / 180, OX = 1442, OY = 1285, R = [S * cos(TH), S * sin(TH)]; return makeSite({ id: 'bcc', name: 'Bramalea City Centre', file: 'mall.json?v=1', S, TH, OX, OY, X0: 1110, Y0: 905, C: 3, UP: 6.4, HT: [5, 6.6], AT: [7604.545 + R[0] * OX - R[1] * OY, -3168.273 + R[1] * OX + R[0] * OY],
-  gates: [['Bramalea City Centre, north doors', 1672, 914, 884, 0], ['Bramalea City Centre, main entrance', 1455, 1604, 1622, PI, 1]],
+  gates: [['Bramalea City Centre, grand entrance', 1672, 914, 878, 0, 2, 1645.7], ['Bramalea City Centre, main entrance', 1455, 1604, 1622, PI, 1]],
   // the escalators from the same map: where you step on downstairs and where you get off
   LIFTS: [[1640, 1349, 1657, 1280], [1247, 1349, 1216, 1290], [1230, 1140, 1182, 1072], [1532, 1112, 1435, 1040], [1673, 1023, 1645, 945], [1454, 1514, 1400, 1430]],
   court: [null, [1292, 1366, 1436, 1460]], counter: (f, u, v) => f === 1, mid: [[1420, 1114], [1420, 1035]], floorC: [[104, 82, 64], [206, 188, 160]], roofC: ['#b5aa97', '#cdc6b8'], front: { frame: '#1c2f55', wall: '#d8cdb8', big: 1, words: 'BRAMALEA CITY CENTRE' },
