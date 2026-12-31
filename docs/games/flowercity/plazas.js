@@ -6,6 +6,11 @@ import * as THREE from 'three';
 const BRICKS = [[12600, -9560, 420, [5, 0, 5, 0, 6]] /* Jun 2022 */, [-1760, -1400, 230, [2, 4, 2, 3]] /* May 2022 */, [-60, -7790, 330, [3, 2, 0, 3]] /* Jun 2026 */];
 export const brickAt = (x, z, sd) => { for (const [X, Z, R, L] of BRICKS) if (Math.abs(x - X) < R && Math.hypot(x - X, z - Z) < R) { const q = L[Math.floor(sd * 997) % L.length], f = sd * 5.3 % 1; return sd + ((q + .2 + sd * .6 % .6) / 7 - f) / 5.3; } return sd; };
 export const PLAZAS = [
+  [8172, 3122, 48, { wall: '#1f5a3c', pier: '#a4503a', foot: '#a4503a', band: '#1f5a3c', roof: 'cap', cap: '#8f4634' }, '2021-01'],
+  [9763, -683, 75, { wall: '#9aa1a8', pier: '#8b929a', foot: '#7c838b', roof: 'cap', cap: '#6d747c' }, '2020-09'],
+  [7504, 2236, 42, { wall: '#9c4a35', pier: '#9c4a35', foot: '#8a402e', roof: 'mansard', cap: '#8f5540' }, '2023-09'],
+  [3229, -2272, 26, { wall: '#d9c8a6', pier: '#9c4f3a', foot: '#9c4f3a', roof: 'cap', cap: '#c7b48f' }, '2023-05'],
+  [3278, -2334, 26, { wall: '#d9c8a6', pier: '#9c4f3a', foot: '#9c4f3a', roof: 'cap', cap: '#c7b48f' }, '2023-05'],
   [975, 340, 34, { wall: '#8e949b', pier: '#8d7d6c', foot: '#8d7d6c', roof: 'canopy', cap: '#5b6269' }, '2019-09'],
   [937, 411, 34, { wall: '#8f4634', pier: '#7a3b2c', foot: '#6d3527', roof: 'cap', cap: '#3a3c3f', arch: 1 }, '2019-09'],
   [815, 283, 40, { wall: '#cbbfa9', pier: '#b9ab94', foot: '#8d7d6c', roof: 'cap', cap: '#a99c86' }, '2019-09'],
