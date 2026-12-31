@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 const { sin, cos, PI, hypot, floor, max, min, atan2, round } = Math;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-export function pen(bits, piece) { // flat panels, gathered by colour
+export function pen(bits, piece, glow = .11) { // flat panels, gathered by colour
   const by = new Map(), quad = (a, b, y0, y1, nx, nz, off, c) => { let q = by.get(c); if (!q) by.set(c, q = { p: [], n: [] }); const A = [a[0] + nx * off, y0, a[1] + nz * off], B = [b[0] + nx * off, y0, b[1] + nz * off], C = [B[0], y1, B[2]], D = [A[0], y1, A[2]];
     const ok = (B[0] - A[0]) * nz - (B[2] - A[2]) * nx > 0; for (const v of ok ? [A, B, C, A, C, D] : [A, C, B, A, D, C]) { q.p.push(...v); q.n.push(nx, 0, nz); } };
-  return { quad, end() { for (const [c, q] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); bits.push(piece(g, c, .11)); } } };
+  return { quad, end() { for (const [c, q] of by) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(q.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(q.n, 3)); bits.push(piece(g, c, glow)); } } };
 }
 export const area = p => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 export const edges = p => { const s = area(p) > 0 ? 1 : -1; return p.map((a, i) => { const b = p[(i + 1) % p.length], l = hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l; return { a, b, l, ux, uz, nx: uz * s, nz: -ux * s, at: u => [a[0] + ux * u, a[1] + uz * u] }; }); };
