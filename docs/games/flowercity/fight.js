@@ -13,12 +13,12 @@ export const GUNS = {
   // pistol: quick and tidy. smg: fast, sprays wide. shotgun: one shell at a time, brutal up close. rifle: three-round bursts with a red dot.
   // revolver: slow and huge. machine gun: steadier the longer you hold it, but heavy. sniper: scope and bolt. rocket: you know
   pistol: { n: 'Pistol', mag: 12, dmg: 27, rate: 6, range: 75, spread: .005, bloom: .16, kick: .011, snd: 'pistol', reload: 1.1, part: PART.gun, give: 48, price: 60, head: 2.6, fast: 1 },
-  smg: { n: 'SMG', mag: 32, dmg: 14, rate: 14, range: 42, spread: .017, bloom: .13, kick: .0055, auto: 1, snd: 'smg', reload: 1.5, part: PART.gun, give: 96, price: 180, head: 1.7, fast: 1 },
+  smg: { n: 'SMG', mag: 32, dmg: 20, rate: 14, range: 60, spread: .017, bloom: .13, kick: .0055, auto: 1, snd: 'smg', reload: 1.5, part: PART.gun, give: 96, price: 180, head: 1.7, fast: 1 },
   shotgun: { n: 'Shotgun', mag: 6, dmg: 17, pellets: 9, rate: 1.35, range: 24, spread: .046, kick: .045, snd: 'shotgun', reload: .46, shells: 1, part: PART.rifle, give: 18, price: 220, push: 1, head: 1.3 },
   rifle: { n: 'Rifle', mag: 30, dmg: 27, rate: 2.9, burst: 3, gap: .066, range: 130, spread: .0035, bloom: .1, kick: .008, auto: 1, snd: 'rifle', reload: 1.8, part: PART.rifle, give: 72, price: 300, head: 2.4, zoom: 34 },
   bat: { n: 'Cricket bat', dmg: 75, rate: 1.7, melee: 1, part: PART.bat, price: 40 },
   revolver: { n: 'Revolver', mag: 6, dmg: 78, rate: 1.9, range: 100, spread: .003, bloom: .5, kick: .04, snd: 'magnum', reload: 2.1, part: PART.gun, give: 30, price: 150, push: 1, head: 3 },
-  lmg: { n: 'Machine gun', mag: 80, dmg: 22, rate: 10.5, range: 95, spread: .03, steady: 1, kick: .0065, auto: 1, snd: 'lmg', reload: 3.6, part: PART.rifle, give: 160, price: 500, heavy: 1, head: 1.7 },
+  lmg: { n: 'Machine gun', mag: 80, dmg: 26, rate: 10.5, range: 95, spread: .03, steady: 1, kick: .0065, auto: 1, snd: 'lmg', reload: 3.6, part: PART.rifle, give: 160, price: 500, heavy: 1, head: 1.7 },
   sniper: { n: 'Sniper', mag: 5, dmg: 170, rate: .95, range: 300, spread: .0004, hip: 40, kick: .05, snd: 'sniper', reload: 2.6, part: PART.rifle, give: 15, price: 450, zoom: 13, scope: 1, push: 1, head: 4, heavy: 1 },
   rocket: { n: 'Rocket launcher', mag: 1, dmg: 0, rate: 1, range: 200, spread: .002, kick: .05, snd: 'launch', reload: 2.4, part: PART.rifle, give: 4, price: 800, rocket: 1, heavy: 1 },
 };
@@ -30,7 +30,7 @@ const KIND = {
   shooter: { hp: 80, want: 26, gun: 'rifle', aim: 1.25, peek: 1.9 },
   boss: { hp: 420, want: 14, gun: 'rifle', aim: 1.3, peek: .9, brave: .5 },
   brawl: { hp: 130, want: 1, gun: 'fist', aim: 1, peek: 1, brave: 1, fist: 1 },
-  cop: { hp: 80, want: 17, gun: 'pistol', aim: 1.1, peek: 1.4 },
+  cop: { hp: 70, want: 17, gun: 'pistol', aim: 1.1, peek: 1.4 },
 };
 const BARK = {
   spot: ['There he is, get him!', 'Oi! That\'s him, bhenchod!', 'Light him up!', 'Who invited this chutiya?'],
@@ -91,13 +91,13 @@ export function makeFight(X) {
   const TMP = [];
   function autos(x, z, r) { TMP.length = 0; W().parkG.near(x, z, r, o => { if (!o.gone && hypot(o.x - x, o.z - z) < r + 3 && !TMP.includes(o)) TMP.push(o); }); for (const c of X.cars) if (dist(c, { x, z }) < r + 3) TMP.push(c); for (const c of raiders) if (dist(c, { x, z }) < r + 3) TMP.push(c); if (car.on && dist(car, { x, z }) < r + 3) TMP.push(car); return TMP; }
   // distance along a 3D line to the first car or wall
-  function wall(x, y, z, dx, dy, dz, L, skip) {
-    const h = hypot(dx, dz) || 1e-6; let d = W().ray(x, z, dx / h, dz / h, L * h, max(.4, y + dy * min(L, 8) * .5)) / h, what = d < L - .01 ? 'wall' : null; if (dy < -1e-4) { const g = (y - .02) / -dy; if (g < d) { d = g; what = 'ground'; } }
-    for (const o of autos(x + dx * L / 2, z + dz * L / 2, L / 2)) { if (o === skip) continue; for (const k of [-1.35, 0, 1.35]) { const X2 = o.x + sin(o.yaw) * k - x, Z2 = o.z + cos(o.yaw) * k - z, t = X2 * dx / h + Z2 * dz / h; if (t < 0) continue; const l = abs(X2 * dz / h - Z2 * dx / h); if (l > .9) continue; const s = (t - Math.sqrt(.81 - l * l)) / h, Y = y + dy * s; if (s > 0 && s < d && Y < (k ? 1.02 : 1.45)) { d = s; what = o; } } }
+  function wall(x, y, z, dx, dy, dz, L, skip, hills) { const up = hills ? k => gS(x + dx * k, z + dz * k) - gS(me.x, me.z) : null; /* my shots follow the real ground, so people further down a hill can be hit */
+    const h = hypot(dx, dz) || 1e-6; let d = W().ray(x, z, dx / h, dz / h, L * h, max(.4, y + dy * min(L, 8) * .5)) / h, what = d < L - .01 ? 'wall' : null; if (up) { for (let k = 2; k < d; k += k < 40 ? 2 : 5) if (y + dy * k - up(k) < .02) { d = k; what = 'ground'; break; } } else if (dy < -1e-4) { const g = (y - .02) / -dy; if (g < d) { d = g; what = 'ground'; } }
+    for (const o of autos(x + dx * L / 2, z + dz * L / 2, L / 2)) { if (o === skip) continue; for (const k of [-1.35, 0, 1.35]) { const X2 = o.x + sin(o.yaw) * k - x, Z2 = o.z + cos(o.yaw) * k - z, t = X2 * dx / h + Z2 * dz / h; if (t < 0) continue; const l = abs(X2 * dz / h - Z2 * dx / h); if (l > .9) continue; const s = (t - Math.sqrt(.81 - l * l)) / h, Y = y + dy * s - (up ? up(s) : 0); if (s > 0 && s < d && Y < (k ? 1.02 : 1.45)) { d = s; what = o; } } }
     return { d: min(d, L), what };
   }
   const clear = (a, ay, b, by, skip) => { const dx = b.x - a.x, dy = by - ay, dz = b.z - a.z, L = hypot(dx, dy, dz); if (L < .5) return true; const q = wall(a.x, ay, a.z, dx / L, dy / L, dz / L, L, skip); return q.d > L - .35; };
-  function body(o, x, y, z, dx, dy, dz, L, lift = 0) { const h = hypot(dx, dz) || 1e-6, rx = o.x - x, rz = o.z - z, t = (rx * dx + rz * dz) / h; if (t < 0 || t / h > L) return null; const l = abs(rx * dz - rz * dx) / h, Y = y + dy * t / h - (lift ? gS(o.x, o.z) - gS(me.x, me.z) : 0), top = o.crit ? o.hh : o.crouch ? 1.18 : 1.78; if (l > (o.crit ? .27 : .32) || Y < 0 || Y > top + .05) return null; return { d: t / h, head: Y > top - .3 && l < .17 }; }
+  function body(o, x, y, z, dx, dy, dz, L, lift = 0) { const h = hypot(dx, dz) || 1e-6, rx = o.x - x, rz = o.z - z, t = (rx * dx + rz * dz) / h; if (t < 0 || t / h > L) return null; const l = abs(rx * dz - rz * dx) / h, Y = y + dy * t / h - (lift ? gS(o.x, o.z) - gS(me.x, me.z) : 0), top = o.crit ? o.hh : o.crouch ? 1.18 : 1.78; if (l > (o.crit ? .32 : lift ? .4 : .32) || Y < (lift ? -.1 : 0) || Y > top + .08) return null; return { d: t / h, head: Y > top - .32 && l < (lift ? .21 : .17) }; }
 
   /* ---------- hurting people ---------- */
   function bark(o, k, force) { if (!force && (G.t < barkT || random() < .35)) return; barkT = G.t + 2.2 + random() * 2; const s = pick(BARK[o.kind === 'cop' ? 'cop' : k]); X.voice(o, s, vol(o)); if (dist(o, me) < 45) o.word = { s, t: 2.4 }; }
@@ -114,7 +114,7 @@ export function makeFight(X) {
 
   /* ---------- shooting ---------- */
   function bullet(sh, x, y, z, dx, dy, dz, g, targets, dmg = g.dmg) {
-    const w = wall(x, y, z, dx, dy, dz, g.range, sh === me && me.car ? car : null); let best = null; for (const o of targets) { if (o.dead || o.hide) continue; const h = body(o, x, y, z, dx, dy, dz, w.d, sh === me); if (h && (!best || h.d < best.d)) best = { ...h, o }; }
+    const w = wall(x, y, z, dx, dy, dz, g.range, sh === me && me.car ? car : null, sh === me); let best = null; for (const o of targets) { if (o.dead || o.hide) continue; const h = body(o, x, y, z, dx, dy, dz, w.d, sh === me); if (h && (!best || h.d < best.d)) best = { ...h, o }; }
     const d = best ? best.d : w.d; trace.push({ x, y, z, dx, dy, dz, d, t: 2 }); const fall = clamp(1.25 - d / g.range, .35, 1);
     if (best) { if (best.o === me) hitMe(dmg * fall * (best.head ? 1.4 : 1), sh); else hurt(best.o, dmg * fall * (best.head ? sh === me ? g.head || 2.6 : 2.6 : 1), sh, best.head, dx, dz); return best; }
     if (w.what) { const px = x + dx * d, py = y + dy * d, pz = z + dz * d; if (typeof w.what === 'object') { puff(px, py, pz, 5, SPARK, 4, .25, 12); if (w.what.raid) dent(w.what, dmg * .5, sh); if (random() < .4) X.audio.at('ping', 1, { x: px, z: pz }, 6, 60); } else puff(px, py, pz, 5, DUST, 1.8, .5, 4); } return null;
@@ -128,7 +128,7 @@ export function makeFight(X) {
     if (g.rocket) nades.push({ x: m[0] + f[0] * .6, y: m[1] + f[1] * .6 + (me.car ? .4 : .1), z: m[2] + f[2] * .6, vx: f[0] * 42, vy: f[1] * 42, vz: f[2] * 42, t: 4, rk: 1 }); else for (let i = 0; i < (g.pellets || 1); i++) {
       const s = (g.spread * (me.aim ? .6 : g.hip || 2) * (g.steady ? 1.5 - 1.2 * arm.bloom : 1) + (g.steady ? 0 : arm.bloom * .02)) * (me.crouch ? .7 : 1) * (1 + me.sp * .06), a = random() * 6.28, r = Math.sqrt(random()) * s; let dx = f[0] - cos(C.yaw) * cos(a) * r, dy = f[1] + sin(a) * r, dz = f[2] + sin(C.yaw) * cos(a) * r; let q; const u = hypot(dx, dy, dz); dx /= u; dy /= u; dz /= u;
       // the crosshair decides the target, then the bullet leaves the gun towards it
-      const near = (me.x - P.x) * dx + (me.z - P.z) * dz + .5, sx = P.x + dx * near, sy = P.y + dy * near, sz = P.z + dz * near; let L = wall(sx, sy, sz, dx, dy, dz, g.range).d; for (const o of T) { if (o.dead) continue; const h = body(o, sx, sy, sz, dx, dy, dz, L, 1); if (h) L = h.d; } const tx = sx + dx * (L + .05) - m[0], ty = sy + dy * (L + .05) - m[1], tz = sz + dz * (L + .05) - m[2], l = hypot(tx, ty, tz) || 1; q = bullet(me, m[0], m[1], m[2], tx / l, ty / l, tz / l, g, T); if (q) { any = q; head ||= q.head; struck(q.o, q); }
+      const near = (me.x - P.x) * dx + (me.z - P.z) * dz + .5, sx = P.x + dx * near, sy = P.y + dy * near, sz = P.z + dz * near; let L = wall(sx, sy, sz, dx, dy, dz, g.range, null, 1).d, on = null; for (const o of T) { if (o.dead || o.hide) continue; const h = body(o, sx, sy, sz, dx, dy, dz, L, 1); if (h) { L = h.d; on = { ...h, o }; } } const tx = sx + dx * (L + .05) - m[0], ty = sy + dy * (L + .05) - m[1], tz = sz + dz * (L + .05) - m[2], l = hypot(tx, ty, tz) || 1; if (on) { /* what is under the crosshair is what gets hit, even with the barrel behind a fence post */ trace.push({ x: m[0], y: m[1], z: m[2], dx: tx / l, dy: ty / l, dz: tz / l, d: l, t: 2 }); hurt(on.o, g.dmg * clamp(1.25 - l / g.range, .5, 1) * (on.head ? g.head || 2.6 : 1), me, on.head, dx, dz); q = on; } else q = bullet(me, m[0], m[1], m[2], tx / l, ty / l, tz / l, g, T); if (q) { any = q; head ||= q.head; struck(q.o, q); }
     }
     flash.position.set(m[0], m[1] + .25, m[2]); flash.intensity = 16; puff(m[0], m[1], m[2], 3, SMOKE, .8, .35, -1); X.kick?.(g.kick * 24 + .25); arm.bloom = min(1, arm.bloom + (g.bloom ?? .22)); arm.kv = (arm.kv || 0) + g.kick * .62; G.shake = max(G.shake, g.kick * 2.6); C.yaw += (random() - .5) * g.kick * .3; if (any) { G.mark = head ? 2 : 1; G.markT = .18; X.audio.play('tick', head ? 1.5 : 1); } noise();
     if (clip() < 1) reload();
@@ -243,7 +243,7 @@ export function makeFight(X) {
   }
 
   /* ---------- police: they come if you hurt people, and give up if they lose you ---------- */
-  function police(dt) { if (G.heat <= 0) { G.saidHeat = false; return; } if (G.t > (G.oppT || 0)) { G.oppT = G.t + 8 + random() * 6; X.yell('opps', 0); } const cops = raiders.filter(r => r.cop && r.hp > 0), men = foes.filter(f => f.kind === 'cop' && !f.dead), n = min(3, G.heat); G.copT = (G.copT || 0) - dt; if (cops.filter(r => !r.out || r.men.some(m => !m.dead)).length < n && G.copT < 0) { G.copT = 7; const k = behind(110); raider(X.service(k.x, k.z), k, { cop: 1, crew: G.heat > 2 ? ['cop', 'cop', 'cop'] : ['cop', 'cop'], paint: X.service(k.x, k.z) === 'peel' ? '#f3f4f3' : '#0d0f13', hp: 130, look: { parts: ['hair'] } }); X.audio.at('siren', 1.5, raiders.find(q => q.cop && !q.out), 16, 190); } const seen = cops.some(r => dist(r, me) < 55) || men.some(m => m.see); heatT = seen ? 0 : heatT + dt; if (seen && G.t > (G.sirT || 0)) { G.sirT = G.t + 3.4; if (cops.some(r => !r.out)) X.audio.at('siren', 1.5, cops.filter(q => !q.out).sort((a, b) => dist(a, me) - dist(b, me))[0], 16, 190); } if (heatT > 16) calm(); }
+  function police(dt) { if (G.heat <= 0) { G.saidHeat = false; return; } if (G.t > (G.oppT || 0)) { G.oppT = G.t + 8 + random() * 6; X.yell('opps', 0); } const cops = raiders.filter(r => r.cop && r.hp > 0), men = foes.filter(f => f.kind === 'cop' && !f.dead), n = min(3, G.heat); G.copT = (G.copT || 0) - dt; if (cops.filter(r => !r.out || r.men.some(m => !m.dead)).length < n && G.copT < 0) { G.copT = 13; const k = behind(110); raider(X.service(k.x, k.z), k, { cop: 1, crew: G.heat > 2 ? ['cop', 'cop', 'cop'] : ['cop', 'cop'], paint: X.service(k.x, k.z) === 'peel' ? '#f3f4f3' : '#0d0f13', hp: 130, look: { parts: ['hair'] } }); X.audio.at('siren', 1.5, raiders.find(q => q.cop && !q.out), 16, 190); } const seen = cops.some(r => dist(r, me) < 55) || men.some(m => m.see); heatT = seen ? 0 : heatT + dt; if (seen && G.t > (G.sirT || 0)) { G.sirT = G.t + 3.4; if (cops.some(r => !r.out)) X.audio.at('siren', 1.5, cops.filter(q => !q.out).sort((a, b) => dist(a, me) - dist(b, me))[0], 16, 190); } if (heatT > 16) calm(); }
   function calm(quiet) { if (G.heat > 0 && !quiet) X.toast('You lost the police. Nice', 3); G.heat = 0; heatT = 0; G.saidHeat = false; for (const r of raiders) if (r.cop) r.quit = true; for (const f of foes) if (f.kind === 'cop') f.flee = true; }
 
   /* ---------- setting up a scene ---------- */

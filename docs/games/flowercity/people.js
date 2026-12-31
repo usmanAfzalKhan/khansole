@@ -221,7 +221,7 @@ export class Crowd {
     const o = this.mesh = new THREE.Mesh(g, m); o.customDepthMaterial = d; o.frustumCulled = false; o.castShadow = false; o.userData.indoor = 1; scene.add(o); this.n = 0; g.instanceCount = 0;
   }
   begin() { this.n = 0; }
-  put(p) { const i = this.n; if (i >= this.cap) return; this.n++; const g = this.g.attributes, l = p.look; g.iP.setXYZW(i, p.x, (p.y || 0) + ((p.y || 0) < -20 ? 0 : p.ry ?? rel(p.x, p.z, p)), p.z, p.yaw); g.iA.setXYZW(i, p.ph || 0, p.am || 0, p.pose || 0, p.pt || 0); g.iC.setXYZW(i, l.skin, l.top, l.bot, l.hair); g.iS.setXYZW(i, l.mask + (p.grip || 0), (l.wide || 1) + (p.fl > 0 ? 10 * (Math.max(1, Math.round(p.fl * 9)) + 10 * (p.fd || 0)) : 0), l.tall || 1, l.m2 || 0); }
+  put(p) { const i = this.n; if (i >= this.cap) return; this.n++; const g = this.g.attributes, l = p.look; g.iP.setXYZW(i, p.x, (p.y || 0) + ((p.y || 0) < -20 ? 0 : p.ry ?? rel(p.x, p.z, p)), p.z, p.yaw); g.iA.setXYZW(i, p.ph || 0, p.am || 0, p.pose || 0, p.pt >= 1000 && !p.dead ? p.pt % 900 : p.pt || 0); /* over 1000 means a body fading away: the living never get there, however long you play */ g.iC.setXYZW(i, l.skin, l.top, l.bot, l.hair); g.iS.setXYZW(i, l.mask + (p.grip || 0), (l.wide || 1) + (p.fl > 0 ? 10 * (Math.max(1, Math.round(p.fl * 9)) + 10 * (p.fd || 0)) : 0), l.tall || 1, l.m2 || 0); }
   end() { this.g.instanceCount = this.n; for (const k in this.a) { const a = this.g.attributes[k]; a.clearUpdateRanges(); a.addUpdateRange(0, this.n * this.a[k]); a.needsUpdate = true; } }
 }
 export const hex = s => parseInt(s.slice(1), 16);
