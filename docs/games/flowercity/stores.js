@@ -1,0 +1,43 @@
+// Big stores built wall by wall from photos of the real one, in place of the made-up front.
+// A wall: from, to (in the order of the building outline, so seen from outside it runs right to left), height, colour, how far it stands out, and what is on it.
+import * as THREE from 'three';
+const { hypot, atan2, sin, cos, PI, max, round } = Math;
+const NAVY = '#152c84', BLUE = '#2a74d8', GREY = '#b9bab8', GOLD = '#f0a53a', PICK = '#e2582c';
+const spark = (c, x, y, r) => { c.save(); c.translate(x, y); c.fillStyle = '#ffc220'; for (let i = 0; i < 6; i++) { c.rotate(PI / 3); c.beginPath(); c.moveTo(-r * .05, -r * .34); c.lineTo(-r * .15, -r * .9); c.quadraticCurveTo(0, -r * 1.12, r * .15, -r * .9); c.lineTo(r * .05, -r * .34); c.fill(); } c.restore(); };
+const write = (t, px, col, st = '700') => c => { c.fillStyle = col; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${st} ${px}px 'Helvetica Neue',Arial,sans-serif`; c.fillText(t, 256, 42); };
+const D = {
+  walmart: c => { c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = "700 76px 'Helvetica Neue',Arial,sans-serif"; const w = c.measureText('Walmart').width, x = 256 - (w + 82) / 2; c.fillText('Walmart', x, 43); spark(c, x + w + 46, 40, 36); },
+  supercentre: write('Supercentre', 62, '#f7b03c', '500'), save: write('save money', 64, '#e9edf5'), live: write('Live better', 56, '#f7b03c'), pharmacy: write('Pharmacy', 60, '#e9edf5'),
+  arches: c => { c.fillStyle = '#c8202c'; c.fillRect(200, 0, 112, 80); c.strokeStyle = '#ffc72c'; c.lineWidth = 11; c.lineCap = 'round'; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(256 + s * 17, 66, 16, 48, 0, PI, 0); c.stroke(); } },
+  ups: c => { c.fillStyle = '#4aa7e0'; c.fillRect(160, 0, 192, 80); write('THE UPS STORE', 22, '#fff')(c); }, pickup: c => { spark(c, 130, 40, 34); c.fillStyle = '#fff'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.font = "700 62px 'Helvetica Neue',Arial,sans-serif"; c.fillText('Pickup', 185, 43); },
+};
+// [sign, metres along the wall from its middle (to the right as you look at it), height, width of the sign cell]
+const ENTRANCE = { h: 9.8, c: BLUE, out: .5, door: 8.4, signs: [['walmart', 0, 7.2, 15], ['supercentre', 0, 5.3, 10.5]] };
+export const STORES = [
+  // Walmart, Bovaird and Main (Street View May 2022): two light blue entrances in a dark blue wall, grey ends, orange Pickup
+  { name: /^Walmart/, at: [3345, -2145], walls: [
+    { a: [3278.4, -2119], b: [3303.8, -2148.8], h: 7.8, c: GREY, box: [[-15, 8.5, 8.6, PICK]], signs: [['pickup', 15, 6.4, 9]], glass: [[3, 5]] },
+    { a: [3303.8, -2148.8], b: [3295.6, -2154.8], h: 8.1, c: NAVY }, { a: [3295.6, -2154.8], b: [3303.6, -2163.5], h: 8.1, c: NAVY, signs: [['pharmacy', -2.5, 6.9, 6], ['arches', -2.5, 5.7, 9]] },
+    { ...ENTRANCE, a: [3301.7, -2164.8], b: [3312.6, -2177.5], shop: 1 }, { a: [3313.9, -2176.4], b: [3335.5, -2202.5], h: 7.9, c: NAVY, signs: [['save', -1.5, 6.5, 13], ['live', -2.7, 5, 8]], glass: [[10.5, 12]] },
+    { ...ENTRANCE, a: [3333.7, -2204.1], b: [3343, -2216.5], shop: 1 }, { a: [3344.8, -2215.1], b: [3350.9, -2223.4], h: 8.1, c: NAVY, signs: [['ups', 1, 5.6, 7]] }, { a: [3350.9, -2223.4], b: [3358.1, -2217.4], h: 8.1, c: NAVY }, { a: [3358.1, -2217.4], b: [3369.8, -2232.3], h: 7.8, c: GREY },
+  ] },
+];
+const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return hypot(a[0] + dx * t - x, a[1] + dz * t - z); };
+// true when a photo wall covers this side, so the plain wall goes behind it
+export const covered = (a, b) => STORES.some(s => hypot(a[0] - s.at[0], a[1] - s.at[1]) < 130 && s.walls.some(w => hypot(a[0] - w.a[0], a[1] - w.a[1]) < .5 && hypot(b[0] - w.b[0], b[1] - w.b[1]) < .5));
+export function storeFront(s, b, bits, piece) {
+  const S = STORES.find(q => q.name.test(s[0]) && hypot(q.at[0] - b.c[0], q.at[1] - b.c[1]) < 45); if (!S) return null; const out = [], signs = [];
+  for (const w of S.walls) {
+    const L = hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]), ux = (w.b[0] - w.a[0]) / L, uz = (w.b[1] - w.a[1]) / L, nx = uz, nz = -ux, a = atan2(nx, nz), o0 = w.out || .2, mx = (w.a[0] + w.b[0]) / 2, mz = (w.a[1] + w.b[1]) / 2, rx = -ux, rz = -uz;
+    const bx = (r, y, o, wd, h, d, c, e = .11) => bits.push(piece(new THREE.BoxGeometry(wd, h, d).rotateY(a).translate(mx + rx * r + nx * o, y, mz + rz * r + nz * o), c, e));
+    const pane = (r, wd, h, o) => { bx(r, h / 2, o, wd, h, .08, '#27333c', .14); const n = round(wd / 1.5); for (let i = 0; i <= n; i++) bx(r - wd / 2 + wd * i / n, h / 2, o + .06, .07, h, .06, '#c9ced2'); bx(r, h, o + .06, wd, .1, .08, '#c9ced2'); };
+    if (w.door) { // the wall is open in the middle, with the doors set back under a gold band
+      const side = (L - w.door) / 2, dh = 3.35; for (const e of [-1, 1]) bx(e * (w.door / 2 + side / 2), w.h / 2, o0 / 2, side + .02, w.h, o0, w.c); bx(0, (w.h + dh) / 2, o0 / 2, w.door, w.h - dh, o0, w.c); bx(0, dh + .28, o0 + .08, w.door + 1.6, .56, .2, GOLD, .2); pane(0, w.door, dh, .06); for (const e of [-1, 1]) { bx(e * 1.9, 1.15, .16, 2.3, 2.3, .06, '#dfe9ee', .3); bx(e * 1.9, 1.15, .2, .08, 2.3, .06, '#8b9297'); }
+      for (const e of [-1, 1]) for (let i = 0; i < 3; i++) bx(e * (2.6 + i * 1.7), .5, 3.2, .2, 1, .2, '#e8b52a'); // yellow posts
+    } else bx(0, w.h / 2, o0 / 2, L + .1, w.h, o0, w.c);
+    bx(0, w.h + .08, o0 / 2, L + .25, .16, o0 + .3, '#c4c7c8'); for (const [r, wd, h, c] of w.box || []) bx(-r, h / 2, .3, wd, h, .6, c); for (const [r, wd] of w.glass || []) pane(r, wd, 2.7, o0 + .05);
+    for (const [k, r, y, wd] of w.signs || []) { const o = (w.box && k === 'pickup' ? .6 : o0) + .06; signs.push({ draw: D[k], x: mx + rx * r + nx * o, y, z: mz + rz * r + nz * o, a, w: wd }); }
+    if (w.shop) { const q = [s[0], s[1], mx, mz, a, 8, 5, 0, [mx + nx * .5, mz + nz * .5]]; q.bare = 1; out.push(q); }
+  }
+  return { out, signs };
+}
