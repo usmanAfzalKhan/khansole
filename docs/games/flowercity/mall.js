@@ -14,7 +14,7 @@ const BCC = (() => { const S = .37643514, TH = -52.4474 * PI / 180, OX = 1442, O
   ADS: [['Winter sale is on', '#8a1f2c', '#e9c46a'], ['Gift cards inside', '#23415e', '#8fb8d8'], ['Food Court upstairs', '#2f5a45', '#d9b36a'], ['Bramalea City Centre', '#1c2f55', '#c9a24a'], ['Free Wi-Fi', '#5a3a6a', '#d8a8c8'], ['New stores for 2027', '#3a3f45', '#e07a3a']] }); })();
 // Georgetown Market Place: one floor. The halls and doors are from the street map, the stores from the mall's own map
 const GT = makeSite({ id: 'gtown', name: 'Georgetown Market Place', file: 'gtown.json?v=1', S: 1, TH: 4.39360469 * PI / 180, OX: 0, OY: 0, X0: -175, Y0: -72, C: 1, UP: 6.4, HT: [4.7, 6.6], AT: [-5877.5, 4128.6], LIFTS: [], small: 1, sky: 1,
-  gates: [['Georgetown Market Place, doors by Winners', -83, -40, -47, 0], ['Georgetown Market Place, middle doors', 0, -34, -41, 0], ['Georgetown Market Place, doors by Walmart', 72, -34, -41, 0]],
+  gates: [['Georgetown Market Place, doors by Winners', -83, -40, -47, 0], ['Georgetown Market Place, middle doors', 0, -34, -41, 0, 2], ['Georgetown Market Place, doors by Walmart', 72, -34, -41, 0, 2]],
   court: [[-116, 6, -88, 34]], counter: (f, u, v) => u < -78 && v > 2, mid: [[-40, 0]], floorC: [[112, 112, 114], [214, 209, 200]], roofC: ['#e6e3dc'], front: { frame: '#23262b', wall: '#b9a58c', big: .62, words: 'GEORGETOWN MARKET PLACE' },
   ADS: [['Shop local, Georgetown', '#23415e', '#8fb8d8'], ['Over 70 stores', '#2f5a45', '#d9b36a'], ['Market Place gift cards', '#8a1f2c', '#e9c46a'], ['Kids club every Saturday', '#5a3a6a', '#d8a8c8'], ['Mall walkers welcome', '#3a3f45', '#e07a3a']] });
 export const SITES = [BCC, GT];
@@ -129,6 +129,7 @@ export function makeMall(scene, deep, D, look, site) {
 }
 // the big glass doors outside: navy frame, gold light behind the glass, white letters and the leaf
 export function gateHouse(scene, g, F) {
+  if (g.plain === 2) return new THREE.Group(); // stores.js builds this entrance from photos
   const o = new THREE.Group(), solid = new THREE.MeshLambertMaterial({ color: F.frame }), stone = new THREE.MeshLambertMaterial({ color: F.wall }), glass = new THREE.MeshBasicMaterial({ color: '#c99a4e' }), pale = new THREE.MeshLambertMaterial({ color: '#8fa9b8' });
   const box = (m, w, h, d, x, y, z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(x, y, z); o.add(q); };
   if (g.plain) { // the parking side: white doors in a plain brick wall
