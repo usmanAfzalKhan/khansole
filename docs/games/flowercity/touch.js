@@ -65,7 +65,7 @@ export function makeTouch(X) {
     const on = new Set(DECK[ctx].map(q => q[0])); if (ctx === 'car' && X.armed()) on.add('shoot'); if (ctx === 'gun' && X.scope() && TI.aim) on.add('zoom'); const k = max(.86, min(1.3, min(innerWidth / 812, innerHeight / 375)));
     const L = [...DECK[ctx]]; if (on.has('shoot')) L.push(['shoot', 170, 98, 54]); if (on.has('zoom')) L.push(['zoom', 172, 82, 50]);
     for (const n in el) { const q = L.find(o => o[0] === n), top = TOP.includes(n); el[n].hidden = top ? ctx === 'off' || ctx === 'skip' : !q; if (q) { const s = el[n].style; s.right = `calc(max(8px, var(--sr)) + ${q[1] * k}px)`; s.bottom = `calc(max(6px, var(--sb)) + ${q[2] * k}px)`; s.width = s.height = q[3] * k + 'px'; } }
-    ask.style.right = `calc(max(8px, var(--sr)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, var(--sb)) + ${96 * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
+    ask.style.right = `calc(max(8px, var(--sr)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, var(--sb)) + ${(ctx === 'foot' || ctx === 'gun' ? 142 : 96) * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
   };
   return {
     // a question on the screen ("Get in", "Talk") becomes a button you can press

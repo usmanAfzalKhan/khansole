@@ -100,6 +100,8 @@ export function makeFalls({ scene, inst, lampGeo, pmat, link, piece }) {
   const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), ax = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4();
   return {
     add(k, x, z, yaw, w, h, dx, dz, sp) { const L = S[k].l; if (L.length >= S[k].m.instanceMatrix.count) L.shift(); L.push({ x, z, yaw, w, h, dx, dz, a: .1, va: k === 'lamp' ? .5 + sp * .05 : 1.6 + sp * .22, vx: k === 'lamp' ? dx * sp * .1 : dx * sp * .45, vz: k === 'lamp' ? dz * sp * .1 : dz * sp * .45, y: 0 }); },
+    // forget what fell over far behind you
+    sweep(x, z, d) { for (const k in S) { const { m, l } = S[k], n = l.length; for (let i = n - 1; i >= 0; i--) if (hypot(l[i].x - x, l[i].z - z) > d) l.splice(i, 1); if (l.length !== n) { m.count = -1; l.forEach(o => o.done = false); } } },
     step(dt) { for (const k in S) { const { m, l } = S[k]; let any = false; l.forEach((o, i) => { if (o.done && !m.userData.dirty) return; any = true; const top = PI / 2 - (k === 'lamp' ? .03 : .02); if (o.a < top) { o.va += (k === 'lamp' ? 1.9 : 6) * sin(o.a) * dt; o.a = min(top, o.a + o.va * dt); if (o.a >= top && o.va > 1.2) { o.va *= -.22; o.a -= .02; } } const f = Math.exp(-dt * 3); o.vx *= f; o.vz *= f; o.x += o.vx * dt; o.z += o.vz * dt; if (o.a >= top - .03 && hypot(o.vx, o.vz) < .05 && abs(o.va) < .6) { o.done = true; o.a = top; } }); if (!any && m.count === l.length) continue; l.forEach((o, i) => { ax.set(o.dz, 0, -o.dx); q.setFromAxisAngle(ax, o.a); q2.setFromAxisAngle(Y, o.yaw); m.setMatrixAt(i, M.compose(v.set(o.x, .04, o.z), q.multiply(q2), s.set(o.w, o.h, k === 'lamp' ? o.w : 1))); }); m.count = l.length; m.instanceMatrix.needsUpdate = true; } }
   };
 }
