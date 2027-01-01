@@ -1,6 +1,7 @@
 // Problems you only get in Brampton: a financed Contender, two hundred job applications, a deal by the creek with an uncle behind the tree,
 // a soccer mom, and a grown man hunting monsters behind a Tim Hortons. Everybody here is made up.
-import { foot } from './foot.js'; import { votes } from './vote.js'; import { town } from './town.js'; import { florist } from './rose.js'; import { folks } from './folks.js';
+import { plaza } from './lore.js';
+import { foot } from './foot.js'; import { votes } from './vote.js'; import { osap } from './osap.js'; import { campus } from './campus.js'; import { town } from './town.js'; import { florist } from './rose.js'; import { folks } from './folks.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, round } = Math, pick = a => a[random() * a.length | 0];
 const near = (M, p) => hypot(M.me.x - p.x, M.me.z - p.z);
 const person = (M, n, x, z, look) => { const p = M.free(x, z), a = M.actor(n, p.x, p.z, look); a.keep = true; return a; };
@@ -132,5 +133,5 @@ export const boys = [
     },
     after: () => [['Mama', 'There is haleem in the freezer. The blue box. It says ICE CREAM on the lid. Don\'t be fooled.'], ['Papa', 'I told the whole masjid about the onions. They are very proud.']]
   },
-  ...votes, ...town, ...folks, florist, foot
+  ...votes, ...osap, ...campus, ...town, ...folks, florist, foot, ...plaza
 ];

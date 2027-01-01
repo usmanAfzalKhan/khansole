@@ -7,7 +7,7 @@ export const O = [333.9, 1161.2], A = .2763, AT = (u, v) => [O[0] + cos(A) * u +
 const BRICK = '#8c5a48', BAND = '#5a5c5e', STONE = '#b7ad99', SLATE = '#59626a', POST = '#c3c5c1', FRAME = '#2a3134', GLASS = '#a9c9c9', TEAL = '#48b79c';
 export const GOB = new Set([20, 22, 84, 100, 153, 161, 162]); // outlines drawn here and not by the general code
 export const DOORS = [{ u: 6.8, v: -14.6, y: PI, n: 'Bleasdale Drive entrance' }, { u: 7.5, v: -1.2, y: 0, n: 'Platform 1' }, { u: 7.5, v: 14.4, y: 0, n: 'Platforms 2 and 3' }, { u: 11.2, v: 26.4, y: 0, n: 'Parking lot entrance' },
-  { u: -217.4, v: -1.2, y: 0, n: 'Platform 1, west end' }, { u: -263.4, v: 23.1, y: -PI / 2, n: 'West parking lot' }, { u: -214.8, v: 23.1, y: PI / 2, n: 'West tunnel, station side' }];
+  { u: -217.4, v: -1.2, y: 0, n: 'Platform 1, west end' }, { u: -263.4, v: 23.1, y: -PI / 2, n: 'West parking lot' }, { u: -214.8, v: 23.1, y: PI / 2, n: 'West tunnel, station side' }, { u: -217.4, v: 14.4, y: 0, n: 'Platforms 2 and 3, west end' }];
 
 export function slabs(poly) { // paving under it all
   const q = (a, b, c, d) => poly([AT(a, b), AT(c, b), AT(c, d), AT(a, d)]); q(-60, 19.6, 38, 44); q(-14, -29, 24, -5); q(-222, -28.6, -197, -4.9); q(-270, 19.6, -60, 28.6);
@@ -26,7 +26,7 @@ export function build({ bits, piece, segs, posts, text }) {
   /* platforms: low, like the real ones, with a yellow strip along every edge */
   const P = (u, U, v, V, edges) => { box(U - u, .14, V - v, (u + U) / 2, .07, (v + V) / 2, '#b3aea2'); for (const e of edges) box(U - u, .15, .6, (u + U) / 2, .08, e, '#d9b32f'); };
   P(-288, 25.2, -5, .2, [-.15]); P(-292, 25.4, 9, 15.2, [9.35, 14.85]);
-  for (let u = -284; u < 24; u += 22) for (const v of [-4.6, 12.1]) { if (v < 0 && u < -214 && u > -238) continue; box(.14, 6.4, .14, u, 3.2, v, '#8b9092'); box(1.5, .1, .24, u, 6.4, v, '#e9e2c8', 1.6); post(u, v, .14); }
+  for (let u = -284; u < 24; u += 22) for (const v of [-4.6, 12.1]) { if (u < -214 && u > -238) continue; box(.14, 6.4, .14, u, 3.2, v, '#8b9092'); box(1.5, .1, .24, u, 6.4, v, '#e9e2c8', 1.6); post(u, v, .14); }
   // raised ramps so a wheelchair can roll straight on
   for (const v of [-2.7, 12.1]) { box(5, .62, 2.6, -36, .31, v, '#a8a399'); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(5.4, .1, 2.6).rotateZ(s * -.115); put(g, -36 + s * 5.1, .3, v, '#a8a399'); } for (const s of [-1.25, 1.25]) { box(15, .06, .06, -36, 1.55, v + s, '#d9b32f'); for (let i = -3; i <= 3; i++) box(.06, 1.2, .06, -36 + i * 2.4, .95, v + s, '#d9b32f'); } solid(-43.6, -28.4, v - 1.35, v + 1.35, 1.6); }
   // long pale canopies on slim posts
@@ -36,7 +36,7 @@ export function build({ bits, piece, segs, posts, text }) {
   for (const [u, v] of [[-58, -3.4], [-108, -3.4], [-62, 12.1], [-112, 12.1]]) { for (const s of [-1, 1]) box(7, 2.3, .06, u, 1.35, v + s * 1.05, GLASS, .1); for (const s of [-1, 1]) box(.06, 2.3, 2.1, u + s * 3.5, 1.35, v, GLASS, .1); box(7.3, .14, 2.4, u, 2.56, v, FRAME); for (let i = -2; i <= 2; i++) for (const s of [-1, 1]) box(.08, 2.4, .1, u + i * 1.75, 1.35, v + s * 1.06, FRAME); solid(u - 3.5, u + 3.5, v - 1.1, v + 1.1, 2.6); }
   // stair houses on the platforms: brick ends, glass sides, slate roof, doors in the side that faces the yellow line
   const house = (u, U, v, V, du) => { const m = (u + U) / 2, n = (v + V) / 2, w = U - u, d = V - v; box(w, .9, d, m, .45, n, STONE); box(w - .1, 2.3, d - .1, m, 2, n, GLASS, .16); for (const s of [u + 1, U - 1]) box(2.05, 3.15, d + .06, s, 1.58, n, BRICK); for (let x = u + 2; x < U - 1.8; x += 1.6) for (const z of [v, V]) box(.1, 3.15, .1, x, 1.58, z, FRAME); box(w, .12, d + .1, m, 2.45, n, FRAME); hip(w + 1.4, d + 1.4, 1.35, m, 3.3, n); box(2.6, 2.5, .14, du, 1.25, V + .02, FRAME); for (const s of [-.6, .6]) box(1.08, 2.25, .16, du + s, 1.2, V + .04, '#cfe2e4', .3); solid(u, U, v, V, 5); };
-  house(-4.9, 21.2, -4.9, -2.1, 7.5); house(-3.6, 20.4, 10, 13.1, 7.5); house(-236.5, -215, -4.9, -2.1, -217.4);
+  house(-4.9, 21.2, -4.9, -2.1, 7.5); house(-3.6, 20.4, 10, 13.1, 7.5); house(-236.5, -215, -4.9, -2.1, -217.4); house(-236.5, -215, 10, 13.1, -217.4);
 
   /* Bleasdale Drive side: three green glass roofs that climb towards the street, brick pillars, the big sign */
   const roof = (u, U, v, V, y, k = .15) => { const w = U - u, d = V - v, m = (u + U) / 2, n = (v + V) / 2, Y = z => y + (n - z) * k, sl = (W, h, D, x, dy, z, c, e = 0) => put(new THREE.BoxGeometry(W, h, D).rotateX(Math.atan(k)), x, Y(z) + dy, z, c, e);
@@ -93,7 +93,7 @@ const chair = (x, a, b, r) => { x.strokeStyle = '#fff'; x.fillStyle = '#fff'; x.
 const HT = 2.75, RISE = .175, RUN = .3, STEPS = 18, TOP = STEPS * RISE, FL = STEPS * RUN, LAND = 1.7;
 const PLAN = [
   { c: 8, hw: 2.1, n: -9.6, s: 23.6, st: [{ x: 8, z: -9.6, dx: 0, dz: -1, w: 3.6, i: 0 }, { x: 10.1, z: -3.5, dx: 1, dz: 0, w: 2.6, i: 1 }, { x: 10.1, z: 11.5, dx: 1, dz: 0, w: 2.6, i: 2 }, { x: 8, z: 23.6, dx: 0, dz: 1, w: 3.6, i: 3 }], sg: [['l', 'train', '2 | 3', 9.4, 1], ['r', 'train', '1', -1.4, 1], ['u', 'bus', '', -6.6, 1], ['u', 'car', 'P', 19, 1]], ad: [3, 17] },
-  { c: -234.2, hw: 2.1, n: -6.7, s: 25, st: [{ x: -232.1, z: -5.1, dx: 1, dz: 0, w: 2.6, i: 4 }, { x: -236.3, z: 23.1, dx: -1, dz: 0, w: 2.8, i: 5 }, { x: -232.1, z: 23.1, dx: 1, dz: 0, w: 2.8, i: 6 }], sg: [['r', 'train', '1', -2.4, 1], ['r', 'car', 'P', 20.4, 1], ['l', 'bus', '', 8, 1]], ad: [12] }];
+  { c: -234.2, hw: 2.1, n: -6.7, s: 25, st: [{ x: -232.1, z: -5.1, dx: 1, dz: 0, w: 2.6, i: 4 }, { x: -232.1, z: 11.5, dx: 1, dz: 0, w: 2.6, i: 7 }, { x: -236.3, z: 23.1, dx: -1, dz: 0, w: 2.8, i: 5 }, { x: -232.1, z: 23.1, dx: 1, dz: 0, w: 2.8, i: 6 }], sg: [['r', 'train', '1', -2.4, 1], ['r', 'train', '2 | 3', 9.2, 1], ['r', 'car', 'P', 20.4, 1], ['l', 'bus', '', 5, 1]], ad: [1, 16] }];
 export const WAY = DOORS.map((d, i) => PLAN.findIndex(p => p.st.some(s => s.i === i)));
 export function tunnel(scene, deep, which = 0) {
   const Q = PLAN[which], { c: C0, hw: HW, n: N, s: S } = Q, L = S - N, M = (S + N) / 2, OX = C0, g0 = new THREE.Group(), P = [], K = [], UV = [], C = new THREE.Color(), lit = [];

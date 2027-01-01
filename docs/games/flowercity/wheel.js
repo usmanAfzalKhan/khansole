@@ -1,6 +1,6 @@
 // The radio wheel: hold the radio button in the car, point at a station, let go.
 const { PI, sin, cos, atan2, hypot, min } = Math;
-export const LOOK = { 0: ['Off', '#7d858c'], 1: ['Slow Sunday', '#d9a441'], 2: ['Dhol Street', '#e2622b'], 3: ['Night Bus', '#4a78c9'], 4: ['Drip FM', '#3fa86b'], 5: ['Uncle Talk', '#a0705a'], 6: ['My music', '#f2efe6'], 7: ['Rap', '#d6323c'], 8: ['Desi Rap', '#f0a01e'], 9: ['Desi', '#2fae9a'], 10: ['Slow Fade', '#6fb7e8'], 11: ['The Hills', '#b9803f'], 12: ['Yard Vibes', '#2f9e4f'], 13: ['Demerara FM', '#d6b531'], 14: ['Hit The Boards', '#9c2f3a'] };
+export const LOOK = { 0: ['Off', '#7d858c'], 1: ['Slow Sunday', '#d9a441'], 2: ['Dhol Street', '#e2622b'], 3: ['Night Bus', '#4a78c9'], 4: ['Drip FM', '#3fa86b'], 5: ['Uncle Talk', '#a0705a'], 6: ['My music', '#f2efe6'], 7: ['Rap', '#d6323c'], 8: ['Desi Rap', '#f0a01e'], 9: ['Desi', '#2fae9a'], 10: ['Slow Fade', '#6fb7e8'], 11: ['The Hills', '#b9803f'], 12: ['Yard Vibes', '#2f9e4f'], 13: ['Demerara FM', '#d6b531'], 14: ['Hit The Boards', '#9c2f3a'], 15: ['The Basement', '#7a5bd0'], 16: ['Chaudhry Sahab', '#1f8a5b'], 17: ['Straight Talk', '#c2562e'] };
 export function makeWheel(X) {
   const look = X.look || (s => LOOK[s]); let on = false, t = 0, k = 0, x = 0, y = 0, sel = 0, from = 0, L = [];
   const ang = i => -PI / 2 + i / L.length * 2 * PI;

@@ -1,4 +1,4 @@
-import { MORE } from './radio2.js';
+import { MORE } from './radio2.js'; import { EXTRA, NEWHOSTS, ADS, NEWS } from './radio3.js';
 // Who is on the air, and what they say between songs. All made up, all written for this game.
 import { UNCLE, GORD, DELROY, SAVI } from './talk.js'; import { VINCE, SIX7, ROT, FAMILY } from './brampton.js';
 export const HOSTS = [null,
@@ -12,9 +12,11 @@ export const HOSTS = [null,
   { n: 'DJ Gurjot', l: ['Ninety one five, Desi Rap! For everybody whose playlist scares their parents!', 'Oye, this one hits different at a red light. Try it. Don\'t go until it\'s green!', 'If your uncle is in the back seat, change the station now. I warned you.', 'From the pind to the plaza, this is Desi Rap!'] },
   { n: 'Kiran', l: ['One oh five point one, Desi Hits. This one is for whoever you\'re thinking about right now.', 'My mom loves this song. Your mom loves this song. Call your mom.', 'If you\'re driving home the long way, I get it.', 'Desi Hits. No ads, no news, just feelings and traffic.'] },
   null,
-  { n: 'Gord', l: GORD }, { n: 'Big Delroy', l: DELROY }, { n: 'Auntie Savi', l: SAVI }, { n: 'Vince', l: VINCE },
+  { n: 'Gord', l: GORD }, { n: 'Big Delroy', l: DELROY }, { n: 'Auntie Savi', l: SAVI }, { n: 'Vince', l: VINCE }, NEWHOSTS[15], NEWHOSTS[16], NEWHOSTS[17],
 ];
 // the jokes going round right now, shared out between whoever would say them
 const seen = new Set(); for (const [n, t] of [...SIX7, ...ROT, ...FAMILY]) { const L = HOSTS.filter(h => h?.n === n); for (const h of L) { if (seen.has(h.l)) continue; h.l.splice(Math.min(h.l.length, 1 + (String(t).length * 7) % (h.l.length + 1)), 0, t); } }
 // the long list, mixed in, and then every host is shuffled once so no two drives are alike. What you heard last is remembered in your save
 for (const [n, t] of MORE) for (const h of HOSTS) if (h?.n === n && !t.every(q => h.l.includes(q))) h.l.push(t.length === 1 ? t[0][1] : t);
+for (const [n, t] of EXTRA) { const h = HOSTS.find(h => h?.n === n); h.l.push(t); }
+export { ADS, NEWS };
