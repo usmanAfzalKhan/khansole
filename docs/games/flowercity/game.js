@@ -904,9 +904,9 @@ const useFx = n => { FX = n; store.set('fx', n); const z = lite > 2 || MOBILE ? 
 // LOOKS is how much is drawn (how far, haze, shadow size). It is picked for the computer and only ever changes behind a menu, the map or a loading screen.
 // SHARP is how many dots the 3d picture is drawn with before it is built up to the full screen. That is the only thing that moves while you play, and it can't be seen as a jump.
 const LOOKS = [[2, 700], [2, 560], [1, 440], [1, 340], ...(MOBILE ? [[0, 340]] : [])], SHARP = [1, .92, .85, .78, .72, .66, .6, .55, .5];
-let lite = clamp(store.get('look6', WEAK ? 2 : MOBILE ? 2 : 0), 0, LOOKS.length - 1), step = clamp(store.get('sharp6', WEAK || MOBILE ? 4 : 1), 0, SHARP.length - 1), bad = -1; SCALE = SHARP[step];
-const setStep = n => { step = clamp(n, 0, SHARP.length - 1); store.set('sharp6', step); SCALE = SHARP[step]; if (fx) fx.scale = SCALE; };
-const setLite = n => { lite = clamp(n, 0, LOOKS.length - 1); store.set('look6', lite); W.lite = min(lite, 3); crowd.lite = min(lite, 3); useFx(LOOKS[lite][0]); fx.samples = 0; fx.fine = WEAK || MOBILE ? .86 : 1; const far = LOOKS[lite][1]; W.set(far); scene.fog.far = far + 90; const an = lite ? 4 : 8; for (const k of ['grass', 'hard', 'wear']) if (TX[k] && TX[k].anisotropy !== an) { TX[k].anisotropy = an; TX[k].needsUpdate = true; } resize = true; };
+let lite = clamp(store.get('look7', WEAK ? 2 : MOBILE ? 2 : 1), 0, LOOKS.length - 1), step = clamp(min(4, store.get('sharp7', WEAK || MOBILE ? 4 : 2)), 0, SHARP.length - 1), bad = -1; SCALE = SHARP[step];
+const setStep = n => { step = clamp(n, 0, SHARP.length - 1); store.set('sharp7', step); SCALE = SHARP[step]; if (fx) fx.scale = SCALE; };
+const setLite = n => { lite = clamp(n, 0, LOOKS.length - 1); store.set('look7', lite); W.lite = min(lite, 3); crowd.lite = min(lite, 3); useFx(LOOKS[lite][0]); fx.samples = 0; fx.fine = WEAK || MOBILE ? .86 : 1; const far = LOOKS[lite][1]; W.set(far); scene.fog.far = far + 90; const an = lite ? 4 : 8; for (const k of ['grass', 'hard', 'wear']) if (TX[k] && TX[k].anisotropy !== an) { TX[k].anisotropy = an; TX[k].needsUpdate = true; } resize = true; };
 function warm() { const h = G.hour, g = R.getContext(); for (const q of [22, 14]) { G.hour = q; for (let i = 0; i < 3; i++) { view(1 / 60); draw(); } } g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); G.hour = h; }
 // Nothing is tested while the game loads. While you play only the sharpness moves, one small step at a time.
 function speedTest() { tried = null; capT = 2; slowT = goodT = lowT = 0; hush = 10; stuck = false; cap = OPT.sharp ? 3 : SHARP.length - 1; if (step > cap) setStep(cap); }
@@ -917,10 +917,10 @@ function lookNow() { if (!want || !hidden2()) return; const n = clamp(lite + wan
 function auto(raw) {
   lookNow(); if (document.hidden || raw > .08 || G.state !== 'play' || OPT.cool) return; ms = lerp(ms, min(raw * 1000, 60), .05); if ((capT -= raw) > 0) return;
   // already at the lowest sharpness and still slow for a long time: ask for a simpler look. Plenty to spare for minutes: ask for a richer one
-  if (step >= cap && ms > 19.5) { if ((lowT += raw) > 12) want = 1; } else lowT = max(0, lowT - raw); easyT = step === 0 && ms < 17 ? easyT + raw : 0; if (easyT > 120 && lite > (WEAK ? 1 : 0)) want = -1;
+  if (step >= cap && ms > 19.5) { if ((lowT += raw) > 12) want = 1; } else lowT = max(0, lowT - raw); /* a busy laptop can push the look down for a while, so let it come back */ easyT = ms < 17.1 && (step === 0 || step < 4 && lite > 1) ? easyT + raw : 0; if (easyT > (lite > 1 ? 45 : 120) && lite > (WEAK ? 1 : 0)) want = -1;
   // fewer dots did not make it faster, so something else is the limit: put them back
   if (tried !== null) { const d = tried; tried = null; if (ms > 17.9 && ms > d.ms * .97) { setStep(d.s); stuck = true; capT = 15; return; } }
-  slowT = ms > 17.9 ? slowT + raw : 0; if (slowT < .7) { goodT = ms < 17.1 ? goodT + raw : 0; if (step > 0 && goodT > (step - 1 === bad ? hush : 8)) { goodT = 0; capT = 1; up = performance.now(); setStep(step - 1); } return; }
+  slowT = ms > 17.9 ? slowT + raw : 0; if (slowT < .7) { goodT = ms < 17.1 ? goodT + raw : 0; if (step > 0 && goodT > (step - 1 === bad ? hush : step > 4 ? 3.5 : 8)) { goodT = 0; capT = 1; up = performance.now(); setStep(step - 1); } return; }
   slowT = goodT = 0; if (performance.now() - up < 15000) { bad = step; hush = min(900, hush * 3); } // that was too much: go back, and wait much longer before trying it again
   if (step >= cap || stuck) { capT = 10; stuck = false; return; } capT = 1.2; tried = { ms, s: step }; setStep(min(cap, step + (ms > 24 ? 3 : ms > 20 ? 2 : 1)));
 }
@@ -980,7 +980,7 @@ function early(list, plain) { if (!Array.isArray(list)) return; const s = new TH
     const main = new Set(); scene.traverse(o => { if (o.material && (o === sky || o === crowd.hi.mesh || o.material.userData?.slope || o.material.shadowSide === THREE.DoubleSide && o.geometry.attributes.aW)) main.add(o.material); }); const kinds = new Map(), wait2 = [];
     scene.traverse(o => { for (const m of [o.material].flat()) if (m && !main.has(m)) { (kinds.get(m) || kinds.set(m, []).get(m)).push(o); } }); for (const [, l] of kinds) for (const o of l) if (o.__mask === undefined) { o.__mask = o.layers.mask; o.layers.mask = 0; wait2.push(o); }
     await prep(now.filter(o => o.__mask === undefined)); performance.mark('compile'); G.prep = [now.length, later.length, R.info.programs.length]; rest = async () => { const dd = new Set(); for (const o of dark) if (!dd.has(o.material)) { dd.add(o.material); await prep([o], true); } const L = [...kinds].sort((a, b) => b[1].some(o => now.includes(o)) - a[1].some(o => now.includes(o))); for (const [, l] of L) { await prep([l.find(o => o.isInstancedMesh) || l[0]]); for (const o of l) if (o.__mask !== undefined && [o.material].flat().every(m => m === l[0].material || main.has(m) || kinds.get(m)?.ok)) { o.layers.mask = o.__mask; o.__mask = undefined; } l.ok = true; } for (const o of wait2) if (o.__mask !== undefined) { o.layers.mask = o.__mask; o.__mask = undefined; } splitMats(scene); G.all = 1; }; }
-  performance.mark('speed');
+  performance.mark('speed'); BREATH.ms = 24;
   songs.init(); $('#lead').textContent = 'Free roam all of Brampton. Real streets, real plazas, and people who could use a hand.'; $('#play').disabled = false; menu();  addEventListener('resize', () => resize = true); requestAnimationFrame(frame);
   // the rest gets ready behind the menu, then day and night are each drawn once, so nothing has to be prepared in the middle of the game
   setTimeout(() => rest().then(() => { performance.mark('rest'); if (G.state !== 'play') warm(); G.warm = 1; capT = 1; performance.mark('warm'); }), 300);
