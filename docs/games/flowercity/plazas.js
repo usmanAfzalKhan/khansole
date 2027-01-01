@@ -7,6 +7,14 @@ const BRICKS = [[12600, -9560, 420, [5, 0, 5, 0, 6]] /* Jun 2022 */, [-1760, -14
 const hv = n => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }; // the same dice the wall shader rolls
 export const brickAt = (x, z, sd) => { for (const [X, Z, R, L, ST] of BRICKS) if (Math.abs(x - X) < R && Math.hypot(x - X, z - Z) < R) { const q = L[Math.floor(sd * 997) % L.length], f = sd * 5.3 % 1; if (ST) for (let i = 0; i < 300; i++) { const s = (Math.floor(hv(sd * 9 + i) * 7) + (q + .15 + .7 * hv(sd * 5 + i * 3)) / 7) / 5.3, g = hv(s * 17); if (hv(s * 3) < .43 && hv(s * 71) < .48 && hv(s * 7) < .82 && hv(s * 31) < .73 && (g < .34 || g > .77 && g < .87)) return s; } return sd + ((q + .2 + sd * .6 % .6) / 7 - f) / 5.3; } return sd; };
 export const PLAZAS = [
+  // the last seven, looked up 2027-01-01
+  [2086, -1111, 45, { wall: '#d0c6b2', pier: '#bbb09b', foot: '#aba08c', roof: 'cap', cap: '#a1977f' }, '2026-06'],
+  [2064, -3123, 75, { wall: '#8c4636', pier: '#8c4636', foot: '#7c3d2f', band: '#a5242c', roof: 'mansard', cap: '#6a4d40', tower: 4, towerC: '#8c4636' }, '2026-06'],
+  [7706, -7902, 75, { wall: '#b9ab8c', pier: '#8d8474', foot: '#8d8474', roof: 'mansard', cap: '#857c68', tower: 5, towerC: '#b9ab8c' }, '2026-05'],
+  [6767, 3125, 45, { wall: '#96604a', pier: '#96604a', foot: '#b6a78e', roof: 'cap', cap: '#b6a78e' }, '2026-05'],
+  [7854, -3065, 75, { wall: '#9a5a42', pier: '#9a5a42', foot: '#8a4f39', band: '#a8937a', roof: 'gable', cap: '#4a4b4e' }, '2026-05'],
+  [7956, -3213, 70, { wall: '#d3c8b0', pier: '#c4b89c', foot: '#b0714b', roof: 'cap', cap: '#b3a88e' }, '2026-05'],
+  [7447, 2050, 62, { wall: '#7e4134', pier: '#7e4134', foot: '#6f382d', band: '#1d8a4a', roof: 'mansard', cap: '#1d8a4a' }, '2021-01'],
   [8172, 3122, 48, { wall: '#1f5a3c', pier: '#a4503a', foot: '#a4503a', band: '#1f5a3c', roof: 'cap', cap: '#8f4634' }, '2021-01'],
   [9763, -683, 75, { wall: '#9aa1a8', pier: '#8b929a', foot: '#7c838b', roof: 'cap', cap: '#6d747c' }, '2020-09'],
   [7504, 2236, 42, { wall: '#9c4a35', pier: '#9c4a35', foot: '#8a402e', roof: 'mansard', cap: '#8f5540' }, '2023-09'],
