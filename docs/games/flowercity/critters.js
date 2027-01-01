@@ -36,6 +36,16 @@ const K = {
     loft([[.6, 1.14, .15, .22], [.8, 1.26, .12, .17], [.95, 1.36, .115, .13], [1.08, 1.35, .115, .125], [1.22, 1.27, .088, .09], [1.33, 1.21, .085, .078], [1.38, 1.2, .05, .05], [1.39, 1.2, .01, .01]], (i, a) => i > 4 ? P : i > 1 ? a < .5 ? W : D : pat(i, a), 12),
     ball(.09, .17, 1.42, .97, D, 1.3, .5, .55), ball(.09, -.17, 1.42, .97, D, 1.3, .5, .55), ball(.022, .085, 1.4, 1.13, '#0c0b0b'), ball(.022, -.085, 1.4, 1.13, '#0c0b0b'), ball(.14, 0, .66, -.42, P, 1.1, .7, 1.1), paint(new THREE.CylinderGeometry(.012, .02, .62, 5).rotateX(.12).translate(0, .82, -.87), W), ball(.045, 0, .5, -.9, D, .8, 1.5, .8), ball(.055, 0, 1.04, .84, '#d6a72a', .9, 1, .8)]) }; },
 };
+Object.assign(K, {
+  // a black bear: round shoulders, a brown muzzle, small ears
+  bear: () => { const B = '#17130f', D = '#241c15', M = '#7a5a3a'; return { leg: .46, r: .12, lc: '#14100d', feet: [[.24, .42], [-.25, -.5]], eye: [.075, 1.02, .98], len: 1.5, g: merge([
+    loft([[.72, .86, .1, .12], [.6, .88, .27, .31], [.36, .88, .36, .41], [.05, .84, .38, .41], [-.3, .82, .4, .41], [-.6, .8, .34, .36], [-.8, .78, .18, .2], [-.86, .78, .02, .02]], (i, a) => a < .6 ? D : B, 16),
+    loft([[.58, .92, .2, .24], [.78, .98, .19, .2], [.92, .99, .165, .165], [1.03, .95, .11, .11], [1.16, .9, .078, .075], [1.22, .9, .05, .045], [1.235, .9, .01, .01]], i => i > 4 ? '#0c0a09' : i > 2 ? M : B, 12), ball(.07, .13, 1.14, .84, B, 1, 1, .5), ball(.07, -.13, 1.14, .84, B, 1, 1, .5)]) }; },
+  // a white-tailed deer, all leg and worry
+  deer: () => { const B = '#8c633d', W = '#e9e1d2', D = '#6d4b2c'; return { leg: .66, r: .04, lc: '#6d4b2c', feet: [[.12, .32], [-.13, -.36]], eye: [.055, 1.38, .74], len: 1.1, g: merge([
+    loft([[.5, .92, .05, .08], [.42, .92, .15, .2], [.15, .9, .19, .23], [-.15, .9, .18, .22], [-.4, .92, .17, .2], [-.54, .94, .08, .1], [-.57, .94, .01, .01]], (i, a) => a > 2.3 ? W : i % 2 ? B : D, 12),
+    loft([[.36, 1, .1, .14], [.5, 1.16, .075, .1], [.6, 1.32, .062, .075], [.7, 1.39, .07, .075], [.82, 1.35, .05, .05], [.93, 1.3, .034, .034], [.96, 1.3, .01, .01]], (i, a) => i > 4 ? '#17120f' : B, 10), ear(.045, .15, .08, 1.5, .64, B, .9), ear(.045, .15, -.08, 1.5, .64, B, -.9), ball(.06, 0, .98, -.58, W, .7, 1.4, .6)]) }; }
+});
 const NAMES = Object.keys(K);
 export function makeCritters(X) {
   const { G, me, car, scene, audio } = X, all = [], mat = new THREE.MeshLambertMaterial({ vertexColors: true }), M = {}, o = new THREE.Object3D(), q = new THREE.Object3D(), CAP = 6; o.add(q);
@@ -43,14 +53,21 @@ export function makeCritters(X) {
   const eyes = new THREE.InstancedMesh(new THREE.SphereGeometry(.0085, 5, 4), new THREE.MeshBasicMaterial({ color: '#dfffb0' }), CAP * 6); eyes.frustumCulled = false; eyes.count = 0; scene.add(eyes);
   const dark = () => G.hour > 20.4 || G.hour < 5.8; let T = 2, sprayed = 0;
   function add(k, x, z) { const c = { crit: k, x, z, yaw: random() * 6.28, v: 0, ph: random() * 6, hp: 12, t: 0, wait: random() * 2, tx: x, tz: z, hh: k === 'raccoon' ? .5 : .36, roll: 0, up: 0, fade: 0 }; all.push(c); return c; }
+  // a bear makes up its mind slowly and then very quickly. A deer only ever runs
+  function wild(k, x, z) { const c = add(k, x, z); if (k === 'bear' && X.tame?.()) c.gave = 1; c.hh = k === 'bear' ? 1.15 : 1.3; c.hp = k === 'bear' ? 190 : 40; c.hold = 1; c.yaw = atan2(me.x - x, me.z - z); let mad = 0, hit = 0, gr = 0, left = 42, graze = 0, way = random() * 6.28;
+    c.mind = (c, dt) => { const d = hypot(c.x - me.x, c.z - me.z), to = atan2(me.x - c.x, me.z - c.z); let want = 0, dir = c.yaw; if (d > 130) { c.hold = 0; c.mind = null; c.t = 99; return; }
+      if (k === 'deer') { if (d < (me.car ? 26 : 13) || c.hp < 40) { c.fear = 3.5; way = to + PI + (random() - .5) * .7; } if ((c.fear = (c.fear || 0) - dt) > 0) { want = 9.5; dir = way; c.up = 0; } else { if ((graze -= dt) < 0) { graze = 4 + random() * 7; way = random() * 6.28; c.go = random() < .5; } want = c.go ? .7 : 0; dir = way; } }
+      else if (c.gave) { want = 4.5; dir = to + PI; } else { left -= dt; if (c.hp < 70 || left < 0) { c.gave = 1; audio.at('growl', .6, c, 8, 70); } if (me.car || me.swim || me.hp <= 0) { want = d < 9 ? 0 : .8; dir = to + 1.2; } else { if (d < 15 || c.hp < 190) mad += dt; want = mad > 2.2 ? 5.1 : d < 24 ? 1.1 : .8; dir = to; if ((gr -= dt) < 0) { gr = 3 + random() * 3; audio.at('growl', mad > 2 ? 1 : .6, c, 9, 80); } if (d < 1.75 && (hit -= dt) < 0) { hit = 1.5; X.maul(c, 17); } if (d < 1.6) want = 0; } }
+      c.run = want > 2; c.v += (want - c.v) * min(1, dt * 3); if (c.v > .05) c.yaw += wrap(dir - c.yaw) * min(1, dt * (k === 'deer' ? 5 : 3)); c.x += sin(c.yaw) * c.v * dt; c.z += cos(c.yaw) * c.v * dt; c.ph += c.v * dt * (k === 'deer' ? 2.6 : 3.1); c.up = 0; }; return c; }
+  let wT = 25; function woods(dt) { if ((wT -= dt) > 0) return; wT = 14; if (!X.woods?.(me.x, me.z) || all.length >= CAP) return; const a = random() * 6.28, r = 55 + random() * 25, p = X.free(me.x + sin(a) * r, me.z + cos(a) * r); if (!me.car && dark() && !X.busy?.() && !all.some(c => c.crit === 'bear') && random() < .16) { wild('bear', p.x, p.z); wT = 200; X.toast('Something big is moving in the trees', 4); } else if (!all.some(c => c.crit === 'deer') && random() < .5) for (let i = 0; i < 3; i++) wild('deer', p.x + i * 2.2, p.z + i * 1.4); }
   function kill(c, how) { if (c.dead) return; c.dead = 1; c.t = 0; c.side = random() < .5 ? 1 : -1; audio.at(how === 'car' ? 'thud' : 'squeak', .5, c, 4, 40); X.puff(c.x, .25, c.z, 8, [.45, .05, .04], 1.6, .5, 8); if (c.crit === 'skunk') stink(c, how === 'car'); }
   function stink(c, soft) { X.puff(c.x - sin(c.yaw) * .4, .35, c.z - cos(c.yaw) * .4, 34, [.55, .68, .15], 2.4, 1.6, -.6); if (hypot(c.x - me.x, c.z - me.z) < 5 && G.t > sprayed) { sprayed = G.t + 20; X.toast(soft ? 'You hit a skunk. The car is going to stink for a week' : 'You got sprayed by a skunk. Nobody is sitting next to you today', 4); } }
   function step(dt) {
-    if (dark() && (T -= dt) < 0) { T = 3 + random() * 4; if (all.length < CAP) { const a = random() * 6.28, d = 26 + random() * 40, p = X.free(me.x + sin(a) * d, me.z + cos(a) * d), D = hypot(p.x - me.x, p.z - me.z); if (D > 20 && D < 80) { const k = NAMES[floor(random() * 3)]; add(k, p.x, p.z); if (k === 'raccoon' && random() < .5) add(k, p.x + .8, p.z + .5); } } }
+    woods(dt); if (dark() && (T -= dt) < 0) { T = 3 + random() * 4; if (all.length < CAP) { const a = random() * 6.28, d = 26 + random() * 40, p = X.free(me.x + sin(a) * d, me.z + cos(a) * d), D = hypot(p.x - me.x, p.z - me.z); if (D > 20 && D < 80) { const k = NAMES[floor(random() * 3)]; add(k, p.x, p.z); if (k === 'raccoon' && random() < .5) add(k, p.x + .8, p.z + .5); } } }
     for (let i = all.length - 1; i >= 0; i--) {
       const c = all[i], d = hypot(c.x - me.x, c.z - me.z); c.t += dt; if (!c.hold && (d > 95 || !dark() && d > 30 && !c.dead)) { all.splice(i, 1); continue; }
       if (c.dead) { c.roll += (1.5 * c.side - c.roll) * min(1, dt * 9); if (c.t > 7) { c.fade = min(1, (c.t - 7) / 2.5); if (c.fade >= 1) all.splice(i, 1); } continue; }
-      if (c.mind) { c.mind(c, dt); bump(c); continue; }
+      if (c.mind) { c.mind(c, dt); bump(c); if (me.car && hypot(car.vx, car.vz) > 6 && d < 2.6 && !(c.bumped > G.t) && (c.crit === 'deer' || c.crit === 'bear')) { c.bumped = G.t + 2; c.x += car.vx * .12; c.z += car.vz * .12; car.vx *= .6; car.vz *= .6; X.bump(); if (c.crit === 'deer') { c.mind = null; kill(c, 'car'); } } continue; }
       if (me.car && car.on) { const s = sin(car.yaw), z = cos(car.yaw), dx = c.x - car.x, dz = c.z - car.z, f = dx * s + dz * z, l = dx * z - dz * s, v = hypot(car.vx, car.vz); if (v > 2.5 && abs(f) < 2.4 && abs(l) < 1) { kill(c, 'car'); c.x += car.vx * .05; c.z += car.vz * .05; X.bump(); continue; } }
       if (c.play > 0) { c.play -= dt; c.v = 0; c.roll += (1.45 * c.side - c.roll) * min(1, dt * 6); if (c.play <= 0 && d < 7) c.play = 1; continue; } c.roll *= exp(-dt * 6);
       const near = me.car ? 13 : me.crouch ? 3.2 : 6.5; let want = 0; if (d < near && !(c.brave > G.t)) { if (c.crit === 'possum' && !me.car && random() < .5 && !c.did) { c.did = 1; c.play = 5 + random() * 3; c.side = random() < .5 ? 1 : -1; audio.at('squeak', .4, c, 3, 30); continue; } if (c.crit === 'skunk' && !me.car && d < 3) { if (!c.did) { c.did = 1; c.yaw = atan2(c.x - me.x, c.z - me.z); stink(c); audio.at('hiss', .5, c, 3, 30); } } if (!c.run) { c.run = 1; if (random() < .5) audio.at(c.crit === 'raccoon' ? 'chitter' : 'squeak', .4, c, 3, 30); } const a = atan2(c.x - me.x, c.z - me.z) + sin(c.ph) * .3; c.tx = c.x + sin(a) * 9; c.tz = c.z + cos(a) * 9; want = c.crit === 'raccoon' ? 4.6 : 3; } else c.run = 0;
@@ -76,5 +93,5 @@ export function makeCritters(X) {
     for (const n of NAMES) for (const m of [M[n].b, M[n].l]) { m.visible = m.count > 0; if (m.count) m.instanceMatrix.needsUpdate = true; } eyes.count = e; eyes.visible = e > 0; if (e) eyes.instanceMatrix.needsUpdate = true;
   }
   const legO = new THREE.Object3D(), eyeO = new THREE.Object3D(); q.add(legO, eyeO);
-  return { all, add, step, draw, kill, tris: () => NAMES.map(n => M[n].d.g.index.count / 3) };
+  return { all, add, wild, step, draw, kill, tris: () => NAMES.map(n => M[n].d.g.index.count / 3) };
 }

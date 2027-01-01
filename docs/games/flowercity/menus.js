@@ -1,6 +1,6 @@
 // The menus: one list, one bright bar, and the same buttons everywhere. Built for a controller first; mouse, keys and thumbs drive the same thing.
 const $ = s => document.querySelector(s);
-export const TABS = [['map', 'Map'], ['pause', 'Game'], ['quests', 'Missions'], ['opts', 'Settings'], ['music', 'Music'], ['help', 'Controls']];
+export const TABS = [['map', 'Map'], ['pause', 'Game'], ['quests', 'Missions'], ['roses', 'Roses'], ['opts', 'Settings'], ['music', 'Music'], ['help', 'Controls']];
 const KEYS = { a: 'Enter', b: 'Esc', x: 'X', y: 'C', lb: 'Q', rb: 'E', menu: 'Esc', lr: '\u2190 \u2192', rs: 'Drag', trig: 'Wheel', ls: 'Drag', pad: '\u2190 \u2192' };
 const COL = { a: '#3fae49', b: '#e0453a', x: '#2f7fe0', y: '#e9b21c' }, PS = { a: '\u2715', b: '\u25cb', x: '\u25a1', y: '\u25b3', lb: 'L1', rb: 'R1' };
 export function makeMenus(X) {

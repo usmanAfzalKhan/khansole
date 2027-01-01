@@ -23,11 +23,12 @@ function hard() {
   return wrapT(d, n);
 }
 // one 26 metre square of wear: r cracks and tar, g oil and tyre polish, b repair patches
+// roads stay a clean grey: no cracks or dark patches, only very soft stains (the player asked)
 function wear() {
   const n = 1024, [c, g] = cv(n); g.fillStyle = '#000'; g.fillRect(0, 0, n, n); g.globalCompositeOperation = 'lighter'; const line = (x, y, a, l, w, st, br) => { for (let i = 0; i < l; i++) { const nx = x + cos(a) * 7, ny = y + sin(a) * 7; around(g, n, x, y, 12, s => { s.strokeStyle = st; s.lineWidth = w * (.6 + R() * .8); s.beginPath(); s.moveTo(0, 0); s.lineTo(nx - x, ny - y); s.stroke(); }); x = (nx + n) % n; y = (ny + n) % n; a += (R() - .5) * .75; if (br && R() < .05) line(x, y, a + (R() < .5 ? 1 : -1) * (.6 + R() * .6), 5 + R() * 20, w * .7, st, 0); } };
-  for (let i = 0; i < 9; i++) line(R() * n, R() * n, R() * 6.28, 30 + R() * 50, 1, 'rgba(190,0,0,1)', 1); for (let i = 0; i < 4; i++) line(R() * n, R() * n, floor(R() * 4) * PI / 2 + R() * .3, 40, 3.4, 'rgba(120,0,0,1)', 0);
-  for (let i = 0; i < 60; i++) { const r = 5 + R() * 34, x = R() * n, y = R() * n, q = .08 + R() * .3; around(g, n, x, y, r, s => { const l = s.createRadialGradient(0, 0, 0, 0, 0, r); l.addColorStop(0, `rgba(0,255,0,${q})`); l.addColorStop(.6, `rgba(0,255,0,${q * .6})`); l.addColorStop(1, 'rgba(0,255,0,0)'); s.fillStyle = l; s.fillRect(-r, -r, 2 * r, 2 * r); }); }
-  for (let i = 0; i < 3; i++) { const w = 60 + R() * 150, h = 40 + R() * 80; around(g, n, R() * n, R() * n, 220, s => { s.fillStyle = 'rgba(0,0,200,1)'; s.fillRect(0, 0, w, h); s.strokeStyle = 'rgba(120,0,0,1)'; s.lineWidth = 2.5; s.strokeRect(0, 0, w, h); }); }
+  for (let i = 0; i < 0; i++) line(R() * n, R() * n, R() * 6.28, 30 + R() * 50, 1, 'rgba(190,0,0,1)', 1); for (let i = 0; i < 0; i++) line(R() * n, R() * n, floor(R() * 4) * PI / 2 + R() * .3, 40, 3.4, 'rgba(120,0,0,1)', 0);
+  for (let i = 0; i < 60; i++) { const r = 5 + R() * 34, x = R() * n, y = R() * n, q = .04 + R() * .1; around(g, n, x, y, r, s => { const l = s.createRadialGradient(0, 0, 0, 0, 0, r); l.addColorStop(0, `rgba(0,255,0,${q})`); l.addColorStop(.6, `rgba(0,255,0,${q * .6})`); l.addColorStop(1, 'rgba(0,255,0,0)'); s.fillStyle = l; s.fillRect(-r, -r, 2 * r, 2 * r); }); }
+  for (let i = 0; i < 0; i++) { const w = 60 + R() * 150, h = 40 + R() * 80; around(g, n, R() * n, R() * n, 220, s => { s.fillStyle = 'rgba(0,0,200,1)'; s.fillRect(0, 0, w, h); s.strokeStyle = 'rgba(120,0,0,1)'; s.lineWidth = 2.5; s.strokeRect(0, 0, w, h); }); }
   return wrapT(new Uint8Array(g.getImageData(0, 0, n, n).data), n);
 }
 // four pictures on one sheet: two leafy branches, a spruce branch, and bark. The edge colour is spread outwards so leaves have no white rim

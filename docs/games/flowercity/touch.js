@@ -15,14 +15,14 @@ const ICON = {
 // name: picture, word, then what it does. Capital H holds a control down, W opens a wheel you slide around, anything else is a tap
 const B = {
   main: ['fist', 'Hit', 'x'], fire: ['fire', 'Shoot', 'H', 'fire'], jump: ['jump', 'Jump', 'a'], duck: ['duck', 'Duck', 'b'], guns: ['gun', 'Weapons', 'W', 'gun'], aim: ['aim', 'Aim', 'T'], reload: ['reload', 'Reload', 'reload'], nade: ['nade', 'Throw', 'throw'], zoom: ['scope', 'Zoom', 'Z'], call: ['car', 'My car', 'call'],
-  gas: ['go', 'Go', 'H', 'gas'], brake: ['stop', 'Brake', 'H', 'brake'], drift: ['drift', 'Drift', 'H', 'hand'], boost: ['boost', 'Boost', 'H', 'boost'], horn: ['horn', 'Horn', 'horn'], out: ['out', 'Get out', 'car'], radio: ['radio', 'Radio', 'W', 'radio'], shoot: ['gun', 'Shoot', 'H', 'fire'],
+  gas: ['go', 'Go', 'H', 'gas'], brake: ['stop', 'Brake', 'H', 'brake'], drift: ['drift', 'Drift', 'H', 'hand'], boost: ['boost', 'Boost', 'H', 'boost'], horn: ['horn', 'Horn', 'horn'], out: ['out', 'Get out', 'car'], radio: ['radio', 'Radio', 'W', 'radio'], tunes: ['radio', 'Music', 'W', 'radio'], shoot: ['gun', 'Shoot', 'H', 'fire'],
   thr: ['go', 'Power', 'H', 'gas'], slow: ['stop', 'Slow', 'H', 'brake'], chute: ['chute', 'Open', 'a'], hit: ['ball', 'Go', 'x'], quit: ['x', 'Stop', 'b'], skip: ['skip', 'Skip', 'a'],
   pause: ['pause', '', 'menu'], phone: ['phone', '', 'phone'], view: ['view', '', 'r3'],
 };
 // where each one sits, in px from the bottom right corner of the safe area, and how big: [name, right, bottom, size]
 const DECK = {
-  foot: [['main', 14, 14, 92], ['jump', 118, 12, 66], ['duck', 194, 12, 58], ['guns', 104, 90, 60], ['call', 20, 118, 58]],
-  gun: [['fire', 14, 14, 92], ['jump', 118, 12, 66], ['duck', 194, 12, 58], ['guns', 104, 90, 60], ['aim', 20, 118, 66], ['reload', 98, 160, 52], ['nade', 158, 154, 50]],
+  foot: [['main', 14, 14, 92], ['jump', 118, 12, 66], ['duck', 194, 12, 58], ['guns', 104, 90, 60], ['call', 20, 118, 58], ['tunes', 176, 82, 52]],
+  gun: [['fire', 14, 14, 92], ['jump', 118, 12, 66], ['duck', 194, 12, 58], ['guns', 104, 90, 60], ['aim', 20, 118, 66], ['reload', 98, 160, 52], ['nade', 158, 154, 50], ['tunes', 176, 82, 52]],
   car: [['gas', 14, 14, 96], ['brake', 122, 12, 76], ['drift', 20, 122, 64], ['boost', 98, 100, 62], ['out', 26, 196, 54], ['radio', 90, 172, 52], ['horn', 208, 14, 52]],
   plane: [['thr', 14, 14, 96], ['slow', 122, 12, 76], ['out', 20, 122, 60]],
   fall: [['chute', 14, 14, 104]], swim: [], row: [['out', 20, 20, 72]], game: [['hit', 14, 14, 108], ['quit', 24, 138, 54]], skip: [['skip', 14, 14, 84]], off: [],

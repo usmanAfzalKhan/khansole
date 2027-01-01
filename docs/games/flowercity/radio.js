@@ -1,5 +1,6 @@
+import { MORE } from './radio2.js';
 // Who is on the air, and what they say between songs. All made up, all written for this game.
-import { UNCLE, GORD, DELROY, SAVI } from './talk.js';
+import { UNCLE, GORD, DELROY, SAVI } from './talk.js'; import { VINCE, SIX7, ROT, FAMILY } from './brampton.js';
 export const HOSTS = [null,
   { n: 'Kiran', l: ['You\'re on Slow Sunday, ninety three point one. If you\'re stuck on Bovaird right now, breathe. You live here now.', 'This next one is for everybody who said they were five minutes away and hasn\'t showered yet.', 'Low key, the pond at Mount Pleasant is beautiful tonight. The geese aren\'t. Don\'t trust the geese.', 'A listener says her brother has been in the washroom since Friday. Stay strong, queen.', 'Slow Sunday is brought to you by nobody. We have no sponsors. Please help.', 'Someone texted in, quote, my dad is backing up a trailer and the whole street came out to help. Beautiful.'] },
   { n: 'DJ Gurjot', l: ['Oye hoye! Dhol Street, one oh one nine! If your neighbour isn\'t knocking on the wall, turn it up!', 'Shout out to the guy in the lifted truck on Creditview. Bro, who hurt you?', 'We got a wedding this weekend with nine hundred guests, and I promise you, none of them know the groom.', 'Traffic update. It\'s bad. That\'s the update, yaar.', 'My cousin said he can fix your bumper for fifty bucks. My cousin also has my bumper. Don\'t call him.', 'Lowkirkenuinely this next beat made my nani throw her slipper. In a good way!'] },
@@ -11,5 +12,9 @@ export const HOSTS = [null,
   { n: 'DJ Gurjot', l: ['Ninety one five, Desi Rap! For everybody whose playlist scares their parents!', 'Oye, this one hits different at a red light. Try it. Don\'t go until it\'s green!', 'If your uncle is in the back seat, change the station now. I warned you.', 'From the pind to the plaza, this is Desi Rap!'] },
   { n: 'Kiran', l: ['One oh five point one, Desi Hits. This one is for whoever you\'re thinking about right now.', 'My mom loves this song. Your mom loves this song. Call your mom.', 'If you\'re driving home the long way, I get it.', 'Desi Hits. No ads, no news, just feelings and traffic.'] },
   null,
-  { n: 'Gord', l: GORD }, { n: 'Big Delroy', l: DELROY }, { n: 'Auntie Savi', l: SAVI },
+  { n: 'Gord', l: GORD }, { n: 'Big Delroy', l: DELROY }, { n: 'Auntie Savi', l: SAVI }, { n: 'Vince', l: VINCE },
 ];
+// the jokes going round right now, shared out between whoever would say them
+const seen = new Set(); for (const [n, t] of [...SIX7, ...ROT, ...FAMILY]) { const L = HOSTS.filter(h => h?.n === n); for (const h of L) { if (seen.has(h.l)) continue; h.l.splice(Math.min(h.l.length, 1 + (String(t).length * 7) % (h.l.length + 1)), 0, t); } }
+// the long list, mixed in, and then every host is shuffled once so no two drives are alike. What you heard last is remembered in your save
+for (const [n, t] of MORE) for (const h of HOSTS) if (h?.n === n && !t.every(q => h.l.includes(q))) h.l.push(t.length === 1 ? t[0][1] : t);
