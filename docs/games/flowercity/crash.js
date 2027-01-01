@@ -9,14 +9,20 @@ export function makeCrash(X) {
   const near = o => clamp(1 - hypot(o.x - me.x, o.z - me.z) / 45, 0, 1);
   function say(p, s, force) { p.word = { s: X.clean(s), t: 3.4 }; if (!force && G.t < quiet) return; quiet = G.t + 3; X.speak(p.name || 'Driver', s, near(p) * .8, p); }
   function crowd(x, z, r) { let n = 0; for (const p of peds) { const d = hypot(p.x - x, p.z - z); if (d > r || p.down || p.dead || p.mad || p.jump > 0 || p.talking) continue; p.yaw = atan2(x - p.x, z - p.z); p.wait = max(p.wait, 2.5 + random() * 2); if (n++ < 1 && random() < .6) say(p, pick(SEE)); } }
+  // metal that stays bent: how far each side is pushed in [front, back, left, right]. dx, dz points from the car to where it was hit
+  function dent(c, dx, dz, v) { if (v < 3) return; const D = c.D ??= [0, 0, 0, 0], f = dx * sin(c.yaw) + dz * cos(c.yaw), l = dx * cos(c.yaw) - dz * sin(c.yaw), k = min(.55, (v - 2.5) * .032), add = (i, q) => { if (q > .35) D[i] = min(1, D[i] + k * q); }; add(0, f); add(1, -f); add(2, l); add(3, -l); }
+  // parked cars are not made of stone: a good hit shoves them, they roll to a stop and stay dented where they end up
+  const loose = []; function shove(p, nx, nz, v) { const m = .78; if (!p.wk) { p.k ??= ['sedan', 'suv', 'hatch', 'suv', 'van', 'sedan', 'truck', 'sport'][p.s * 7.12 | 0]; p.paint ??= X.paint(p.s); p.v = 0; p.spin = 0; p.wk = { vx: 0, vz: 0, w: 0, t: 0, hard: 0 }; if (!p.mv) { p.mv = 1; loose.push(p); if (loose.length > 26) { const o = loose.shift(); o.mv = 0; o.wk = null; } X.dirty(); } } const w = p.wk, ox = car.x - nx * .95 - p.x, oz = car.z - nz * .95 - p.z; w.t = 0; w.vx -= nx * v * m; w.vz -= nz * v * m; w.w = clamp(w.w + (oz * -nx - ox * -nz) * v * m * .16, -3, 3); w.hard = max(w.hard, v); dent(p, nx, nz, v); if (v > 7) { wrecks += .5; if (wrecks > 3 && !G.bot) { wrecks = 0; X.heat(1); } } }
+  function stepLoose(dt) { for (let i = loose.length - 1; i >= 0; i--) { const p = loose[i]; if (p.gone || hypot(p.x - me.x, p.z - me.z) > 300) { loose.splice(i, 1); p.mv = 0; p.wk = null; X.dirty(); continue; } const w = p.wk; if (!w) continue; w.t += dt; const v = hypot(w.vx, w.vz), k = max(0, 1 - 7.5 * dt / max(v, .01)); w.vx *= k; w.vz *= k; w.w *= Math.exp(-dt * (v < 1 ? 7 : 1.8)); p.x += w.vx * dt; p.z += w.vz * dt; p.yaw += w.w * dt; const q = { x: p.x, z: p.z }; if (X.W().push(q, 1) > .001) { const vn = w.vx * q.nx + w.vz * q.nz; if (vn < 0) { w.vx -= q.nx * vn * 1.3; w.vz -= q.nz * vn * 1.3; dent(p, -q.nx, -q.nz, -vn); } p.x = q.x; p.z = q.z; }
+    if (v > 1.5) X.W().parkG.near(p.x, p.z, 8, o => { if (o === p || o.gone || o.k === 'bus') return; const dx = p.x - o.x, dz = p.z - o.z, d = hypot(dx, dz) || 1; if (d > 2.5) return; const nx = dx / d, nz = dz / d, vn = -(w.vx * nx + w.vz * nz); if (vn < 1.5) return; w.vx += nx * vn * .8; w.vz += nz * vn * .8; const sx = car.x, sz = car.z; shove(o, nx, nz, vn * .8); dent(p, -nx, -nz, vn); audio.at('bump', min(1, vn / 10) * .7, p, 6, 60); }); if (v < .15 && w.t > .5) { p.wk = null; const g = X.W().parkG; g.add(p.x, p.z, p.x, p.z, p); } } }
   // n points from the other thing towards me, v is how fast we came together
   function boom(v, nx, nz) {
-    const k = min(1, v / 16); audio.play(v > 6 ? 'crash' : 'bump', v > 6 ? .35 + k * .4 : k * .8); G.shake = min(1, v / 15); X.rumble(min(1, v / 12), 120 + k * 200);
+    const k = min(1, v / 16); if (v > 4) dent(car, -nx, -nz, v); audio.play(v > 6 ? 'crash' : 'bump', v > 6 ? .35 + k * .4 : k * .8); G.shake = min(1, v / 15); X.rumble(min(1, v / 12), 120 + k * 200);
     const fx = sin(car.yaw), fz = cos(car.yaw); car.rx += clamp(-(nx * fx + nz * fz) * v * .009, -.12, .12); car.rz += clamp((nx * -fz + nz * fx) * v * .009, -.12, .12); car.dmg = min(1, (car.dmg || 0) + max(0, v - 4) * .018);
     const x = car.x - nx * 1.9, z = car.z - nz * 1.9; if (v > 5) X.puff(x, .7, z, 6 + k * 16 | 0, v); if (v > 7) crowd(car.x, car.z, 26);
   }
   function hitCar(c, nx, nz, v) {
-    const m = c.k === 'bus' ? .12 : c.k === 'truck' || c.k === 'suv' ? .6 : .75, w = c.wk ??= { vx: sin(c.yaw) * c.v, vz: cos(c.yaw) * c.v, w: 0, t: 0, hard: 0 }; w.t = 0; w.vx -= nx * v * m; w.vz -= nz * v * m; const ox = car.x - nx * .95 - c.x, oz = car.z - nz * .95 - c.z; w.w = clamp(w.w + (oz * -nx - ox * -nz) * v * m * .16, -3.2, 3.2); w.hard = max(w.hard, v); c.v = 0;
+    const m = c.k === 'bus' ? .12 : c.k === 'truck' || c.k === 'suv' ? .6 : .75, w = c.wk ??= (dent(c, nx, nz, v), { vx: sin(c.yaw) * c.v, vz: cos(c.yaw) * c.v, w: 0, t: 0, hard: 0 }); w.t = 0; w.vx -= nx * v * m; w.vz -= nz * v * m; const ox = car.x - nx * .95 - c.x, oz = car.z - nz * .95 - c.z; w.w = clamp(w.w + (oz * -nx - ox * -nz) * v * m * .16, -3.2, 3.2); w.hard = max(w.hard, v); c.v = 0;
     if (v > 7) { wrecks++; if (wrecks > 2 && !G.bot) { wrecks = 0; X.heat(1); } }
   }
   // a car that has been hit slides and spins to a stop on its own
@@ -52,8 +58,9 @@ export function makeCrash(X) {
   function step(dt) {
     wrecks = max(0, wrecks - dt / 25); if (car.dmg > .55 && car.on && random() < dt * 14 * car.dmg) X.smoke(car.x + sin(car.yaw) * 1.8, 1, car.z + cos(car.yaw) * 1.8, 0, 1);
     if (alarmN > 0 && (alarm -= dt) < 0) { alarm = .5; alarmN--; audio.play('alarm'); }
-    // one star: they want to pull you over, not shoot you
-    if (G.heat === 1 && me.hp > 0) { const v = me.car ? hypot(car.vx, car.vz) : me.sp, c = X.raiders().some(r => r.cop && r.hp > 0 && hypot(r.x - me.x, r.z - me.z) < (r.out ? 21 : 10)) || X.foes().some(f => f.kind === 'cop' && !f.dead && hypot(f.x - me.x, f.z - me.z) < 9); bust = c && v < 1.6 ? bust + dt : 0; if (bust > 2.4) { bust = 0; const n = min(X.money(), 120); X.pay(-n); X.calm(); G.ran = 0; X.toast(n ? `Pulled over. That is a $${n} ticket, boss` : 'Pulled over. They looked at your bank balance and let you go', 5); } } else bust = 0;
+    if (car.D && !(car.dmg > .01)) car.D = null; stepLoose(dt);
+    // they try to arrest you first. Nobody shoots until somebody has been shot, or you have five kinds of trouble
+    if (G.heat > 0 && !X.deadly() && me.hp > 0 && !X.busy()) { const v = me.car ? hypot(car.vx, car.vz) : me.sp, man = X.foes().filter(f => f.kind === 'cop' && !f.dead).reduce((b, f) => { const d = hypot(f.x - me.x, f.z - me.z); return d < b[0] ? [d, f] : b; }, [99, null]), near = man[0] < 9 || X.raiders().some(r => r.cop && r.hp > 0 && hypot(r.x - me.x, r.z - me.z) < (r.out ? 21 : 10)), grab = !me.car && man[0] < 1.9; bust = near && v < 1.6 ? bust + dt : grab ? bust + dt * 2.4 : max(0, bust - dt); if (bust > 2.2) { bust = 0; X.arrest(G.heat > 1 || grab && v > 1.6, man[1]); } } else bust = 0;
   }
-  return { boom, hitCar, stepWreck, stepPed, dodge, yieldTo, step, park() { if (alarmN < 1) alarmN = 9; }, get busting() { return bust; } };
+  return { dent, shove, loose, boom, hitCar, stepWreck, stepPed, dodge, yieldTo, step, park() { if (alarmN < 1) alarmN = 9; }, get busting() { return bust; } };
 }
