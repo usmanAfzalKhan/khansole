@@ -1,6 +1,7 @@
 // Flower City's streets, houses, plazas and parks, built from real map data (© OpenStreetMap contributors, ODbL).
 import { covered } from './stores.js'; import { shelter, zumStation } from './transit.js';
 import * as THREE from 'three';
+import { LAKE } from './water.js';
 import { beamMat } from './fx.js';
 import { tone } from './tones.js'; import { H as groundH, setDecks, decks, drape, drapeG, landMask, landDepth, absDepth, hillify, hillScene } from './hill.js';
 import { CHURCH, churchRoof, churchParts } from './church.js'; import { worship, worshipH } from './worship.js'; import { school } from './schoolhouse.js';
@@ -15,7 +16,7 @@ import { signOf } from './signs.js';
 import { TX, makeTextures, leafMat, maple, spruce, shrub, makeGrass } from './tex.js';
 
 const { PI, sin, cos, abs, min, max, hypot, floor, round, ceil, atan2, sqrt } = Math;
-export const U = { night: { value: 0 }, time: { value: 0 }, sky: { value: new THREE.Color('#9cc4e6') } };
+export const U = { night: { value: 0 }, time: { value: 0 }, sky: { value: new THREE.Color('#9cc4e6') }, sun: { value: new THREE.Vector3(.3, .8, .5) } };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 export const hash = n => { const s = sin(n * 127.1 + 11.7) * 43758.5453; return s - floor(s); };
 export function rng(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -89,16 +90,16 @@ function lean(g) { for (const k in g.attributes) g.attributes[k].onUpload(functi
 function groundMat(paint) {
   const m = new THREE.MeshLambertMaterial({ depthWrite: false }); if (paint) m.blending = THREE.CustomBlending; else { /* top layer first, and each spot of ground is painted only once */ m.stencilWrite = true; m.stencilFunc = THREE.NotEqualStencilFunc; m.stencilRef = 1; m.stencilFuncMask = 1; m.stencilZPass = THREE.ReplaceStencilOp; } m.userData.slope = true;
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tN: TN, uN: U.night, uT: U.time, uS: U.sky, tG: { value: TX.grass }, tH: { value: TX.hard }, tW: { value: TX.wear } });
+    Object.assign(s.uniforms, { tN: TN, uN: U.night, uT: U.time, uS: U.sky, uSun: U.sun, tG: { value: TX.grass }, tH: { value: TX.hard }, tW: { value: TX.wear } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aC;varying vec4 vC;varying vec2 vG;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvC=aC;vG=position.xz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;varying vec2 vG;uniform float uN,uT;uniform vec3 uS;uniform sampler2D tG,tH,tW;' + NOISE).replace('#include <color_fragment>', `
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vC;varying vec2 vG;uniform float uN,uT;uniform vec3 uS,uSun;uniform sampler2D tG,tH,tW;' + NOISE + LAKE).replace('#include <color_fragment>', `
       vec3 k=vC.rgb;float px=fwidth(vG.x)+fwidth(vG.y),nr=clamp(1.-px*1.6,0.,1.);
       vec4 mc=texture2D(tH,vG*.0113);
       if(vC.a<1.5){vec3 a=texture2D(tG,vG*.41).rgb,b=texture2D(tG,mat2(.8,.6,-.6,.8)*vG*.093).rgb;k*=mix(b,a,.62*nr+.2)*(.62+.8*mc.b)*1.35;k=mix(k,k*vec3(1.32,1.1,.7),smoothstep(.52,.74,texture2D(tH,vG*.0041).b)*.7);}
       else if(vC.a<2.5){vec4 h=texture2D(tH,vG*.62),w=texture2D(tW,vG*.0385);float s=mix(.5,h.r,nr*.95);k*=.62+.76*s;k*=.8+.42*mc.b;k*=mix(1.,.76,w.b);k*=1.-.62*w.r*max(nr,.35);k*=1.-.5*w.g;}
       else if(vC.a<3.5){vec4 h=texture2D(tH,vG*.45),w=texture2D(tW,vG*.05+.37);k*=.66+.68*mix(.5,h.g,max(nr,.3));k*=.82+.36*mc.b;k*=1.-.5*w.r*nr;k*=1.-.35*w.g;}
       else if(vC.a<4.5){vec4 h=texture2D(tH,vG*.5);k=mix(k,vec3(.13),smoothstep(.56,.72,h.a*.55+h.r*.45)*.75);k*=.7+.5*h.g;}
-      else if(vC.a<5.5){float w=ns(vG*.35+uT*.25)+ns(vG*.9-uT*.3)*.5;k=mix(k,uS,(.18+.3*w)*(vC.a>5.2?.22:1.));}
+      else if(vC.a<5.5){if(vC.a>5.2){float w=ns(vG*.35+uT*.25)+ns(vG*.9-uT*.3)*.5;k=mix(k,uS,(.18+.3*w)*.22);}else{vec3 V=normalize((vec4(vViewPosition,0.)*viewMatrix).xyz),b;vec3 r=lake(vG,V,max(length(dFdx(vG)),length(dFdy(vG))),uT,uS,uSun,uN,b);k=b;totalEmissiveRadiance+=r;}}
       else if(vC.a>5.55&&vC.a<5.65){vec2 q=mat2(.9628,.27,-.27,.9628)*vG,c=q/5.4,f=fract(c),b=q/vec2(.42,.21);b.x+=mod(floor(b.y),2.)*.5;float ck=mod(floor(c.x)+floor(c.y),2.),e=min(min(f.x,1.-f.x),min(f.y,1.-f.y))*5.4,fd=1.-smoothstep(.15,.5,px),aa=px*.6+.01;k=mix(vec3(.47,.25,.185),vec3(.37,.205,.15),ck);k*=1.+(h2(floor(b))-.5)*.3*fd;vec2 j=fract(b);k*=1.-.28*fd*max(step(j.y,.09),step(j.x,.05));k=mix(k,vec3(.27,.255,.235),1.-smoothstep(.2-aa,.2+aa,e));k*=.8+.4*mc.b;}
       else if(vC.a>6.2&&vC.a<6.4){float d=dot(vG,vec2(.7071,-.7071)),w=ns(vG*1.7),rw=smoothstep(.25,.75,abs(fract(d*.9)-.5)*2.)*clamp(1.-px*.75,0.,1.);k*=.74+.3*rw+.22*w*nr+.4*mc.b;}
       else if(vC.a<6.5){float w=ns(vG*3.);k*=.85+.3*w*nr+.1*ns(vG*.2);}

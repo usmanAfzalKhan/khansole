@@ -43,7 +43,6 @@ export function squareParts({ bx: box, bits, L, piece, posts, segs, blds, rnd })
   /* the pool: stone edge, a low curved wall, three fountains, benches all round */
   const POOL = [[168.8, 1087.6], [169.3, 1094.3], [167.3, 1100.6], [161.9, 1098.8], [154.7, 1098.5], [148.5, 1100.5], [143.6, 1104], [126.8, 1086.7], [133, 1077.7], [141, 1069.8], [150.6, 1063], [160.6, 1058.6]];
   POOL.forEach((a, i) => { const c = POOL[(i + 1) % POOL.length], l = hypot(c[0] - a[0], c[1] - a[1]), h = i > 0 && i < 6 ? .5 : .16; bx(l + .3, h, .5, (a[0] + c[0]) / 2, h / 2, (a[1] + c[1]) / 2, STONE, atan2(a[1] - c[1], c[0] - a[0])); });
-  for (const [x, z, h] of [[163.6, 1095.2, 1.5], [160.6, 1094.6, 1.25], [165.6, 1092.4, 1.7]]) for (let i = 0; i < 7; i++) { const g = new THREE.ConeGeometry(.2 + .05 * (i % 3), h * (.7 + .3 * rnd(i + x)), 6); g.translate(x + sin(i * 2.4) * .22, h * .42, z + cos(i * 2.4) * .22); bits.push(piece(g, '#eef3f5', .06)); }
   const bench = (x, z, y) => { const o = [x, z]; bx(2.3, .09, .55, x, .47, z, '#1d1f21', y); for (const k of [-.85, .85]) bx(.1, .44, .45, ...L(o, y, k, .22, 0), '#2a2d30', y); posts.add(x, z, x, z, { x, z, r: .55 }); };
   for (const t of [3, 6.2, 9.4, 12.6, 19, 22.2, 25.4]) bench(171.6 + (161.5 - 171.6) * t / 32, 1088 - t * .9, A + PI / 2); // along Sidford Road
   const ARC = [[157, 1057.4], [147.5, 1061.6], [139.5, 1067.2], [131.6, 1075], [125.6, 1084], [121.8, 1094], [119.9, 1103]];
