@@ -485,7 +485,7 @@ turn: {
 /* ------------------------------------------------------------------ the story */
 export const L = { // everybody here\'s made up
   Hamid: { parts: ['waves'], more: ['tee', 'goatee', 'shirtB'], top: '#0b1f48', bot: '#0b1f48', hair: '#1b1411', sk: 1, fem: false, wide: 1.04, tall: 1.04 }, Kabir: { parts: ['hair', 'glasses'], top: '#8a949c', bot: '#2b2d33', hair: '#16100d', sk: 1, fem: false, wide: .97, tall: 1.03 }, 'Old Terry': { parts: ['hair', 'glasses', 'jacket'], top: '#5b6b54', hair: '#d8d5cc', sk: 0 },
-  Zaid: { parts: ['hair', 'beard', 'hood'], top: '#8c2f2a', bot: '#1f1f24', sk: 2 }, Hamza: { parts: ['hair', 'glasses', 'hood'], top: '#4b4a8f', sk: 1, wide: 1.2 }, Rehan: { parts: ['hair', 'beard', 'jacket', 'chain'], top: '#d8d3c6', bot: '#26303f', sk: 1 },
+  Zaid: { parts: ['hair', 'beard', 'hood'], hair: '#1c130e', top: '#8c2f2a', bot: '#1f1f24', sk: 2 }, Hamza: { parts: ['hair', 'glasses', 'hood'], hair: '#17120f', top: '#4b4a8f', sk: 1, wide: 1.2 }, Rehan: { parts: ['hair', 'beard', 'jacket', 'chain'], hair: '#241912', top: '#d8d3c6', bot: '#26303f', sk: 1 },
   Harman: { parts: ['turban', 'beard'], top: '#26303f', hair: '#c98a12', sk: 2, wide: 1.24, tall: 1.06 }, Keisha: { parts: ['bun', 'vest'], top: '#26303f', sk: 4, wide: 1.1 }, Sana: { parts: ['hijab', 'glasses'], top: '#1f5c57', hair: '#e0dcd0', sk: 1 },
   Mama: { parts: ['hijab', 'kameez'], top: '#7a2348', hair: '#b86a8a', sk: 1, wide: 1.12, tall: .94 }, Vic: { parts: ['beard', 'hair', 'jacket', 'chain'], top: '#5a1f1f', hair: '#a9a49a', sk: 0, wide: 1.18, tall: 1.08 }, Brenda: { parts: ['long', 'glasses'], top: '#c98f8f', sk: 0, hair: '#b0763a', wide: 1.15 },
 };
