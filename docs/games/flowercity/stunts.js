@@ -45,6 +45,8 @@ let near = null; // the ramp you are close to, so nothing else is ever looked at
 const under = (x, z) => { if (!near) return 0; const [f, o] = loc(near, x, z); return f >= 0 && f <= L && abs(o) < WD ? rise(f) : 0; };
 export const stunts = {
   RAMPS, get near() { return near; }, h: under,
+  // a jump you cannot drive to is not a jump
+  trim(inL) { for (let i = RAMPS.length - 1; i >= 0; i--) { const r = RAMPS[i]; if ([-50, 0, 80].some(f => !inL(...at(r, f, 0)))) RAMPS.splice(i, 1); } },
   slope(x, z) { if (!near) return 0; const [f, o] = loc(near, x, z); return f >= 0 && f <= L && abs(o) < WD ? TOP * 1.35 / L * (max(f, .3) / L) ** .35 : 0; },
   // on the run-up or the landing the ground is packed hard, so grass does not slow you
   track(x, z) { if (!near) return false; const [f, o] = loc(near, x, z); return f > -52 && f < 90 && abs(o) < 7; },
