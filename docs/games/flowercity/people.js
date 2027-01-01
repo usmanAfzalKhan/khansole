@@ -187,6 +187,7 @@ void person(inout vec3 p,inout vec3 n){
   else if(ps<24.5&&ps>23.5){float k=smoothstep(0.,.42,t),e=smoothstep(.5,.62,t)*(1.-smoothstep(1.3,1.7,t));ar=mix(1.1,2.55,k)+.25*e;fr=mix(1.7,1.35,k)*(1.-e)+.12*e;al=mix(1.1,2.35,k)*(1.-.35*e);fl=mix(1.7,1.2,k);or_=-.06;ol=-.05;float q=smoothstep(0.,.2,t)*(1.-smoothstep(.25,.45,t));tl=.45*q;tr=.45*q;kl=-.9*q;kr=-.9*q;dy=-.1*q;hx=-.15;}
   else if(ps<25.5&&ps>24.5){al=2.35+sin(t)*.4;ar=2.35-sin(t)*.4;fl=.35-sin(t)*.3;fr=.35+sin(t)*.3;ol=-.02;or_=-.02;tl=.55-sin(t)*.45;tr=.55+sin(t)*.45;kl=-1.+sin(t)*.7;kr=-1.-sin(t)*.7;hx=.25;} // up a ladder
   else if(ps>24.5&&ps<26.5){float k=smoothstep(0.,.35,t);al=2.85*k;ar=2.85*k;fl=.1;fr=.1;tl=.15*k;tr=-.1*k;kl=-.3*k;kr=-.25*k;}
+  else if(ps>26.5&&ps<27.5){float k=.5+.5*sin(t*.9);al=1.32+k*.07;ar=1.12-k*.07;fl=1.05;fr=.95;ol=-.3;or_=-.3;lean=-.07;hx=-.1+.05*k;hy=.3;tl=.08;} // two people holding each other
   bool lm=ps>39.5;int ri=int(ps-39.5)*5;float lol=0.,lor=0.;if(lm){vec4 a=uR[ri+2],l=uR[ri+3],e=uR[ri+4];al=a.x;ar=a.y;ol=a.z;or_=a.w;tl=l.x;tr=l.y;kl=l.z;kr=l.w;fl=e.x;fr=e.y;lol=e.z;lor=e.w;hx=uR[ri+1].w;hy=0.;lean=0.;yw=0.;dy=0.;s=0.;c=0.;}
   if(hq>.5&&(ps<11.5||ps>12.5)&&!seat&&!lm){float k=mod(hq,10.)/9.,d=floor(hq/10.+.001);kl-=.32*k;tl+=.16*k;dy-=.03*k;
     if(d<.5){lean-=.42*k;hx+=.35*k;al-=.5*k;ar-=.3*k;ol+=.35*k;}else if(d<1.5){lean+=.4*k;hx-=.45*k;al-=.55*k;ar-=.4*k;ol+=.3*k;or_+=.3*k;}else if(d<3.5){float g=d<2.5?1.:-1.;yw+=.75*k*g;lean+=.12*k;hy-=.4*k*g;ol+=.4*k;}else{hx+=.75*k;lean-=.3*k;al-=.3*k;ol+=.45*k;or_+=.25*k;}}
