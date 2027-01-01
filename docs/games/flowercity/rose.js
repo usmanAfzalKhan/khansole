@@ -29,7 +29,7 @@ export const ROSES = [
   ['church', 'Churchville', 5348, 5923, 'In 1815 a man named Amaziah Church built a grist mill on the Credit, and a village grew around it: stores, a hotel, a school, a church. There are archaeological sites in and around it, much older than the mill. In 1990 it became a heritage district, the only one in Brampton. Amaziah is still here. He has the only wooden marker in the cemetery.', 'A whole village, two hundred years old, hiding behind a highway. And you thought Brampton started with a Tim Hortons.']
 ];
 // small things left lying around that tell you who was there. [x, z, what, what you say]
-const TALES = [
+export const TALES = [
   [8330, -3590, 'couch', 'A couch, a ring light, and a sheet painted like a living room. Somebody started a channel here. Some of the biggest videos in the country came off a couch like this.'],
   [6960, 3240, 'bench', 'Two teas. One still has the lid on. Somebody waited here a long time.'],
   [10790, -1900, 'bag', 'A suitcase, a folder, and a winter coat that still has the tag on. First day in Canada. You can tell.'],
