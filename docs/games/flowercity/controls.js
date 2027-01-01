@@ -18,7 +18,7 @@ export const controls = {
     ['left', 'Headphones on or off, hold to pick what plays. In a car: next station, hold for the radio wheel. While aiming: switch shoulder'],
     ['right', 'Get your car sent to you. In a car: next song'],
     ['down', 'What do I do next?'],
-    ['view', 'Map and GPS'],
+    ['view', 'Tap to change the view: through your eyes, behind you, further back. Hold for the map and GPS'],
     ['menu', 'Pause, garage and your look'],
   ],
   // the same keys as GTA 5 on a computer
@@ -35,7 +35,7 @@ export const controls = {
     [[['R', 'KeyR']], 'Reload, or hit somebody close'],
     [[['Q', 'KeyQ']], 'Take cover. In a car: hold for the radio wheel'],
     [[['G', 'KeyG']], 'Throw a grenade'],
-    [[['V', 'KeyV']], 'Change the view'],
+    [[['V', 'KeyV']], 'Change the view, walking or driving: through your eyes, behind you, further back'],
     [[['C', 'KeyC']], 'Hold to look behind you'],
     [[['J', 'KeyJ']], 'Headphones on or off. Hold to pick what plays'],
     [[['H', 'KeyH']], 'Headlights'], [[['N', 'KeyN']], 'Next song'],

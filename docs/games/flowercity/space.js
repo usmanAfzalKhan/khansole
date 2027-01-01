@@ -7,7 +7,7 @@ export function hearing(p, o = {}, e = ear) {
   const dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz), R = o.reach || 28, near = o.near || 2.5, f = dx * e.fx + dz * e.fz, r = -dx * e.fz + dz * e.fx, L = Math.hypot(f, r) || 1;
   const back = Math.max(0, -f / L) * Math.min(1, d / 3), k = Math.min(1, d / R);
   let g = (d <= near ? 1 : Math.pow(near / d, .75) * (1 - .6 * k * k)) * (1 - .15 * back), hz = 17000 * Math.pow(.12, k) * (1 - .45 * back);
-  if (d > R * 1.25) g *= Math.max(0, 1 - (d - R * 1.25) / (R * .4)); if (o.wall) { g *= .6; hz = Math.min(hz, 1100); } if (e.car) { g *= .62; hz = Math.min(hz, 1500); } if (o.over) g = Math.max(g, .4);
+  if (d > R * 1.25) g *= Math.max(0, 1 - (d - R * 1.25) / (R * .4)); if (o.wall) { g *= .6; hz = Math.min(hz, 1100); } if (e.car) { g *= .62; hz = Math.min(hz, 1500); } if (o.over) { g = Math.max(g, .82); hz = Math.max(hz, 9000); } /* the person you are talking to is always clear */
   const side = Math.min(1, d / 1.6); return { d, g, hz, x: r / L * side, z: -f / L * side - (1 - side), dry: 1 - side };
 }
 export const blocked = p => ear?.wall ? ear.wall(p) : false;

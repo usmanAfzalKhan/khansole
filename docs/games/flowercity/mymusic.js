@@ -1,7 +1,10 @@
 // "My music": songs the player picks from their own phone or computer. They stay in this browser and are never uploaded.
 const MAX = 200, el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); let was = null, L = [], i = 0, url = null, db = null;
 const open = () => new Promise((ok, no) => { const r = indexedDB.open('flowercity-music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-function load() { if (!L.length) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(L[i % L.length].f); el.src = url; card(); }
+function load() { if (!L.length) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(L[i % L.length].f); el.src = url; card(); even(); }
+// songs from different places are not equally loud. Each one is measured once, and the loud ones are turned down to match the rest
+let lev = .8, now = .8, job = Promise.resolve(); const level = s => s && (s.lev ??= job = job.then(async () => { try { if (s.f.size > 3e7) return .8; const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, b = await new C(1, 1, 8000).decodeAudioData(await s.f.arrayBuffer()), a = b.getChannelData(0), E = []; for (let j = 0; j + 800 < a.length; j += 2400) { let e = 0; for (let k = 0; k < 800; k += 2) e += a[j + k] ** 2; E.push(e / 400); } const m = E.reduce((x, y) => x + y, 0) / E.length, h = E.filter(e => e > m * .1), L2 = 10 * Math.log10(h.reduce((x, y) => x + y, 0) / h.length); return Math.max(.3, Math.min(1.4, 10 ** ((-14 - L2) / 20))); } catch { return .8; } }));
+function even() { const s = L[i % L.length]; lev = .8; level(s)?.then(v => { if (L[i % L.length] === s) lev = v; }); setTimeout(() => level(L[(i + 1) % L.length]), 4000); }
 function next() { go(i + 1); }
 function go(n) { if (!L.length) return; i = (n % L.length + L.length) % L.length; load(); el.play().catch(() => { }); }
 const nice = f => f.name.replace(/(\.\w{2,5})+$/, '').replace(/_/g, ' ');
@@ -34,5 +37,5 @@ export const mine = {
   get live() { return !el.paused && el.volume > .01; },
   // the title screen plays your own Ginseng Strip if you have it, then goes back to the song you were on
   theme() { const k = L.findIndex(s => /ginseng/i.test(s.f.name)); if (k < 0) return false; if (was === null) { was = i; go(k); } return true; }, back() { if (was !== null) { const w = was; was = null; el.pause(); i = w % (L.length || 1); load(); } },
-  tick(v) { want = v > .01 && L.length > 0; if (want) { el.volume = Math.min(1, v); if (el.paused && !(hold > performance.now())) { hold = performance.now() + 400; el.play().catch(() => { }); } } else if (!el.paused) el.pause(); },
+  tick(v) { want = v > .01 && L.length > 0; if (want) { now += (lev - now) * .04; el.volume = Math.min(1, v * now); if (el.paused && !(hold > performance.now())) { hold = performance.now() + 400; el.play().catch(() => { }); } } else if (!el.paused) el.pause(); },
 };
