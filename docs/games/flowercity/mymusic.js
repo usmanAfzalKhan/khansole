@@ -1,15 +1,19 @@
 // "My music": songs the player picks from their own phone or computer. They stay in this browser and are never uploaded.
-const MAX = 200, el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); let was = null, L = [], i = 0, url = null, db = null;
+const MAX = 200, el = new Audio(); el.preload = 'auto'; el.setAttribute('playsinline', ''); let was = null, L = [], i = 0, Q = [], home = null, url = null, db = null;
 const open = () => new Promise((ok, no) => { const r = indexedDB.open('flowercity-music', 1); r.onupgradeneeded = () => r.result.createObjectStore('songs', { autoIncrement: true }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-function load() { if (!L.length) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(L[i % L.length].f); el.src = url; card(); even(); }
+function load() { if (!L.length) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(L[i % L.length].f); el.src = url; card(); even(); mine.changed?.(); }
 // songs from different places are not equally loud. Each one is measured once, and the loud ones are turned down to match the rest
 let lev = .8, now = .8, job = Promise.resolve(); const level = s => s && (s.lev ??= job = job.then(async () => { try { if (s.f.size > 3e7) return .8; const C = window.OfflineAudioContext || window.webkitOfflineAudioContext, b = await new C(1, 1, 8000).decodeAudioData(await s.f.arrayBuffer()), a = b.getChannelData(0), E = []; for (let j = 0; j + 800 < a.length; j += 2400) { let e = 0; for (let k = 0; k < 800; k += 2) e += a[j + k] ** 2; E.push(e / 400); } const m = E.reduce((x, y) => x + y, 0) / E.length, h = E.filter(e => e > m * .1), L2 = 10 * Math.log10(h.reduce((x, y) => x + y, 0) / h.length); return Math.max(.3, Math.min(1.4, 10 ** ((-14 - L2) / 20))); } catch { return .8; } }));
 function even() { const s = L[i % L.length]; lev = .8; level(s)?.then(v => { if (L[i % L.length] === s) lev = v; }); setTimeout(() => level(L[(i + 1) % L.length]), 4000); }
-function next() { go(i + 1); }
-function go(n) { if (!L.length) return; i = (n % L.length + L.length) % L.length; load(); el.play().catch(() => { }); }
-const nice = f => f.name.replace(/(\.\w{2,5})+$/, '').replace(/_/g, ' ');
+// what plays next: the queue first, in the order you picked. Then the list carries on from the song it was on before the queue started
+const after = () => home ? L.indexOf(home) + 1 : i + 1;
+function next() { if (!L.length) return; if (Q.length && was === null) { home ??= L[i % L.length]; const s = Q.shift(); keepQ(); go(L.indexOf(s), 1); return; } const n = after(); home = null; go(n); }
+const QK = 'flowercity-queue', keepQ = () => { try { localStorage.setItem(QK, JSON.stringify(Q.map(s => s.id))); } catch { } };
+const write = (s, f) => { try { const t = db.transaction('songs', 'readwrite').objectStore('songs'); f(t, s); } catch { } };
+function go(n, q) { if (!L.length) return; if (!q) home = null; i = (n % L.length + L.length) % L.length; load(); el.play().catch(() => { }); }
+const nice = s => s.called || (s.f || s).name.replace(/(\.\w{2,5})+$/, '').replace(/_/g, ' ');
 // the name shows on a phone's lock screen, and the buttons on real headphones skip songs
-function card() { try { const m = navigator.mediaSession; if (!m || !L.length) return; m.metadata = new MediaMetadata({ title: nice(L[i % L.length].f), artist: 'My music', album: 'Flower City' }); m.setActionHandler('nexttrack', next); m.setActionHandler('previoustrack', () => mine.prev()); } catch { } }
+function card() { try { const m = navigator.mediaSession; if (!m || !L.length) return; m.metadata = new MediaMetadata({ title: nice(L[i % L.length]), artist: 'My music', album: 'Flower City' }); m.setActionHandler('nexttrack', next); m.setActionHandler('previoustrack', () => mine.prev()); } catch { } }
 // the real test of a song: does this browser play it?
 const plays = f => new Promise(ok => { const a = document.createElement('audio'), u = URL.createObjectURL(f); let t = 0; const end = v => { clearTimeout(t); a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); URL.revokeObjectURL(u); ok(v); }; a.preload = 'metadata'; a.muted = true; a.onloadedmetadata = () => end(a.duration > 0); a.onerror = () => end(false); t = setTimeout(() => end(false), 9000); a.src = u; });
 // AIFF, the Mac recording format, is the same plain sound as WAV with the bytes the other way round
@@ -23,17 +27,22 @@ el.onended = next; let bad = 0, hold = 0; el.onplaying = () => { bad = 0; card()
 // a phone only lets sound start after a touch: the first touch wakes the player up
 const wake = () => { if (!L.length) return; removeEventListener('pointerup', wake, true); removeEventListener('keydown', wake, true); if (!el.paused) return; el.muted = true; el.play().then(() => { if (!want) el.pause(); el.muted = false; }).catch(() => { el.muted = false; }); }; let want = false; addEventListener('pointerup', wake, true); addEventListener('keydown', wake, true);
 export const mine = {
-  max: MAX, el, get n() { return L.length; }, get title() { return L.length ? nice(L[i % L.length].f) : ''; }, next, go, prev() { go(el.currentTime > 5 ? i : i - 1); }, get at() { return i % (L.length || 1); }, get list() { return L.map(s => nice(s.f)); },
-  async init() { try { db = await open(); await new Promise(ok => { const r = db.transaction('songs').objectStore('songs').getAll(); r.onsuccess = () => { L = r.result; ok(); }; r.onerror = ok; }); const same = new Set(); L = L.filter(s => { const k = s.f.name + s.f.size; return !same.has(k) && same.add(k); }); i = Math.random() * L.length | 0; load(); } catch { } return L.length; },
+  max: MAX, el, get n() { return L.length; }, get title() { return L.length ? nice(L[i % L.length]) : ''; }, next, go, prev() { go(el.currentTime > 5 ? i : i - 1); }, get at() { return i % (L.length || 1); }, get list() { return L.map(nice); },
+  // the queue: a song's place in it (0 is not queued), add it to the end, put it first, take it out
+  get up() { return Q.map(nice); }, spot: n => Q.indexOf(L[n]) + 1, get soon() { return L.length ? nice(Q[0] || L[after() % L.length]) : ''; },
+  queue(n) { const s = L[n]; if (s && !Q.includes(s)) { Q.push(s); keepQ(); } }, first(n) { const s = L[n]; if (!s) return; Q = [s, ...Q.filter(q => q !== s)]; keepQ(); }, unqueue(n) { Q = n === undefined ? [] : Q.filter(q => q !== L[n]); keepQ(); },
+  rename(n, t) { const s = L[n]; t = String(t).trim().slice(0, 60); if (!s || !t) return; s.called = t; write(s, o => o.put({ f: s.f, z: s.z, called: t }, s.id)); card(); },
+  remove(n) { const s = L[n]; if (!s) return; const here = n === i % L.length, c = L[i % L.length], on = !el.paused, nx = here ? Q[0] || L[after() % L.length] : c; Q = Q.filter(q => q !== s && !(here && q === nx)); keepQ(); if (home === s) home = L[(n - 1 + L.length) % L.length]; L.splice(n, 1); if (s.id !== undefined) write(s, o => o.delete(s.id)); if (!L.length) { home = null; i = 0; el.pause(); el.removeAttribute('src'); return; } i = Math.max(0, L.indexOf(nx)); if (here) { load(); if (on) el.play().catch(() => { }); } },
+  async init() { try { db = await open(); await new Promise(ok => { const o = db.transaction('songs').objectStore('songs'), r = o.getAll(), k = o.getAllKeys(); k.onsuccess = () => { L = r.result; L.forEach((s, n) => { s.id = k.result[n]; }); ok(); }; k.onerror = ok; }); const same = new Set(); L = L.filter(s => { const k = s.f.name + s.f.size; return !same.has(k) && same.add(k); }); i = Math.random() * L.length | 0; try { Q = JSON.parse(localStorage.getItem(QK) || '[]').map(k => L.find(s => s.id === k)).filter(Boolean); } catch { } load(); } catch { } return L.length; },
   // any file is tried. What the browser can play is kept, whatever it is called. What it can't play is named, so you know which one
   async add(files, tell) {
     const A = [...files].filter(f => f.size > 0 && !L.some(q => q.f.name === f.name && (q.f.size === f.size || q.z === f.size))), out = { n: 0, kept: true, over: 0, bad: [] }; try { await navigator.storage?.persist?.(); } catch { } let k = 0;
     for (const f of A) {
       tell?.(++k, A.length); if (L.length >= MAX) { out.over++; continue; } let g = null; try { const b = await f.arrayBuffer(); /* a real copy: a phone may take the first one away */ const ext = (f.name.match(/\.(\w+)$/) || [])[1]?.toLowerCase() || '', T = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', oga: 'audio/ogg', opus: 'audio/ogg', flac: 'audio/flac', mp4: 'video/mp4', webm: 'video/webm', '3gp': 'video/3gpp' }; for (const t of new Set([f.type, T[ext] || '', ''])) { const c = new File([b], f.name, { type: t }); if (await plays(c)) { g = c; break; } } if (!g) { const w = aiff(b); if (w) { const c = new File([w], f.name, { type: 'audio/wav' }); if (await plays(c)) g = c; } } } catch { }
-      if (!g) { out.bad.push(nice(f)); continue; } const s = { f: g, z: f.size }; L.push(s); out.n++; try { await new Promise((ok, no) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').add(s); t.oncomplete = ok; t.onerror = t.onabort = no; }); } catch { out.kept = false; }
+      if (!g) { out.bad.push(nice({ name: f.name })); continue; } const s = { f: g, z: f.size }; L.push(s); out.n++; try { await new Promise((ok, no) => { const t = db.transaction('songs', 'readwrite'); const r = t.objectStore('songs').add({ f: s.f, z: s.z }); r.onsuccess = () => { s.id = r.result; }; t.oncomplete = ok; t.onerror = t.onabort = no; }); } catch { out.kept = false; }
     } if (out.n && !was) { i = L.length - out.n; load(); } return out;
   },
-  clear() { L = []; el.pause(); el.removeAttribute('src'); try { db.transaction('songs', 'readwrite').objectStore('songs').clear(); } catch { } },
+  clear() { L = []; Q = []; home = null; keepQ(); el.pause(); el.removeAttribute('src'); try { db.transaction('songs', 'readwrite').objectStore('songs').clear(); } catch { } },
   get live() { return !el.paused && el.volume > .01; },
   // the title screen plays your own Ginseng Strip if you have it, then goes back to the song you were on
   theme() { const k = L.findIndex(s => /ginseng/i.test(s.f.name)); if (k < 0) return false; if (was === null) { was = i; go(k); } return true; }, back() { if (was !== null) { const w = was; was = null; el.pause(); i = w % (L.length || 1); load(); } },
