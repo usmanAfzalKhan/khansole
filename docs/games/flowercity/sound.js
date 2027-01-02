@@ -21,6 +21,7 @@ const FX = {
   boost(t) { nse(t, .04, 1.5, .34, 520, .7); nse(t, .01, .5, .3, 1900, .9); osc('sawtooth', 70, t, .02, .9, .16, out, 150); },
   crash(t, k = 1) { nse(t, .001, .09, .6 * k, 900, .5); nse(t + .015, .002, .34, .5 * k, 240, .6); nse(t + .06, .004, .4, .22 * k, 1700, 1.2); osc('triangle', 96, t, .002, .28, .5 * k, out, 38); osc('square', 212, t + .01, .002, .1, .07 * k, out, 120, 1400); osc('square', 331, t + .05, .002, .16, .05 * k, out, 240, 1800); for (let i = 0; i < 9; i++) osc('sine', 2600 + rnd() * 3800, t + .08 + rnd() * .42, .001, .05 + rnd() * .09, .035 * k); },
   alarm(t) { osc('square', 880, t, .005, .2, .025, out, 0, 2400); osc('square', 660, t + .24, .005, .2, .025, out, 0, 2400); },
+  chop(t, v = 1) { nse(t, .006, .075, .55 * v, 105, .9); nse(t, .004, .03, .08 * v, 1300, .8); },
   bump(t, k = 1) { nse(t, .002, .18, .35 * k, 320, .6); osc('triangle', 120, t, .002, .2, .4 * k, out, 45); nse(t + .02, .002, .3, .12 * k, 2600, 2); },
   door(t) { nse(t, .003, .09, .3, 260, .8); osc('sine', 110, t, .002, .1, .3, out, 60); }, coin(t) { osc('triangle', mtof(83), t, .003, .12, .16); osc('triangle', mtof(90), t + .07, .003, .35, .16); },
   pick(t) { [72, 76, 79, 84].forEach((n, i) => osc('triangle', mtof(n), t + i * .055, .004, .25, .12)); }, win(t) { [60, 64, 67, 72, 76, 79].forEach((n, i) => { osc('sawtooth', mtof(n), t + i * .09, .01, .5, .06, out, 0, 2200); osc('triangle', mtof(n + 12), t + i * .09, .01, .6, .08); }); },

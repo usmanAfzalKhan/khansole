@@ -231,4 +231,27 @@ export const more = [
     },
     after: () => [['Bev', 'Princess won\'t stop looking at the road. I think she misses you. Or she\'s planning something.']],
   },
+  { // one night, three matches: fetch the keeper, then score your way to the final
+    id: 'cupnight', ok: 1, any: 1, who: 'Coach Tony', off: M => !M.SV.done.includes('stadium'), title: 'Cup Night', sub: 'Three matches. One night. One keeper who is at work', win: 'The cup is coming home', pay: 250,
+    look: { parts: ['cap', 'jacket'], top: '#1f5b3a', bot: '#17191c', hair: '#c9c4ba', sk: 0, wide: 1.15, fem: false }, at: () => [8420, -4348],
+    ask: 'It\'s cup night! Three matches in one night, and my keeper is stuck at work. Get me the keeper, then get me the goals.', yes: 'Let\'s win a cup',
+    async go(M, a) {
+      const { G, me } = M, k = M.kerb(8100, -2900); a.keep = true; await M.lines(a, ['His name is Andre. He folds jeans at the mall. He has the best hands in Peel Region and he uses them on jeans.']);
+      const b = M.actor('Andre', M.free(k.x + 4, k.z + 3).x, M.free(k.x + 4, k.z + 3).z, { parts: ['waves'], top: '#f28c1b', bot: '#17191c', sk: 4, tall: 1.1, fem: false }); b.keep = true;
+      await M.go('Pick up Andre near the mall', k.x, k.z, { r: 12, car: true }); await M.meet(b, 'Talk to Andre', ['Is it cup night? I told them I was going to the washroom. I\'ve been in the washroom for forty minutes.']); await M.ride(b);
+      G.timer = M.fair([{ x: 8428, z: -4352 }], 120, 300); G.late = 'Kickoff happened without you'; M.radio('Andre', 'Drive smooth. These hands are insured. They\'re not insured. Drive smooth.');
+      const e = M.kerb(8428, -4352); await M.go('Get Andre to the field before kickoff', e.x, e.z, { r: 16, car: true }); G.timer = null; await M.ride(b, false); b.hide = false; await M.go('Walk onto the field', 8433, -4376, { r: 6, foot: true });
+      const x = 8437, z = -4398, mk = (n, look, i) => { const q = M.actor(n, x + i, z + 6, look); q.keep = true; q.name = n; return q; }, L = crowd(M, x, z + 22, 12, 27, 1.2);
+      const R = [['Quarter final', 2, 1, '#8c9298', 'These guys are accountants. Be polite. Then score twice.'], ['Semi final', 2, 3, '#7a2a8f', 'These guys have matching bags. Matching bags! That means they practise. Two goals.'], ['The final', 3, 4, '#c93227', 'It\'s Mississauga. I don\'t have a speech. It\'s MISSISSAUGA. Three goals!']]; let sum = 0;
+      for (const [n, need, w, col, line] of R) {
+        const keep = mk('Keeper', { parts: ['hair'], top: '#3fae49', bot: '#17191c', sk: 3, tall: 1.06 + w * .01, fem: false }, 1), wall = Array.from({ length: w }, (_, i) => mk('Defender', { parts: [['hair', 'beard'], ['cap'], ['waves'], ['hair']][i], top: col, bot: '#ffffff', sk: [1, 4, 2, 3][i], fem: false }, i + 2));
+        M.radio('Coach Tony', line); await M.wait(2.5); const r = await M.play('kick', { x, z, yaw: PI, keep, wall }); for (const q of [keep, ...wall]) M.gone(q); sum += r;
+        if (r < need) { const p = M.free(me.x + 1.6, me.z + 1.2); a.x = p.x; a.z = p.z; await M.lines(a, ['We\'re out. It\'s okay. I\'m okay. I\'m going to go sit in the bus by myself.']); throw { fail: `${n}: ${r} of the ${need} goals you needed` }; }
+        M.audio.play('cheer'); M.pay(r * 30, `${n}: ${r} goals`); M.banner(`${n} won`, `${r} goals`); await M.wait(2);
+      }
+      const p = M.free(me.x + 1.6, me.z + 1.2), q = M.free(me.x - 1.6, me.z + 1.4); a.x = p.x; a.z = p.z; b.x = q.x; b.z = q.z; L.forEach(q => { q.pose = 3; }); a.pose = b.pose = 3; M.fireworks(14);
+      await M.lines(a, sum >= 13 ? ['I\'ve coached for thirty one years. I\'ve never seen that. I\'m calling my mother. I\'m calling YOUR mother!', ['Andre', 'They fired me while I was in goal. Worth it.']] : ['WE WON THE CUP! It\'s plastic! It\'s so beautiful!', ['Andre', 'They fired me while I was in goal. Worth it.']]); M.rep('street', 2);
+    },
+    after: () => [['Coach Tony', 'The cup is on my kitchen table. My wife wants to put fruit in it. Over my dead body.']],
+  },
 ];

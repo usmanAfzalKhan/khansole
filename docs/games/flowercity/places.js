@@ -2,7 +2,7 @@
 import * as THREE from '../../vendor/three/three.module.min.js';
 import { clockTower, TOPY, TA } from './tower.js';
 import { gunShapes } from './arms.js';
-import { tunnel, AT, A as GA, WAY } from './go.js';
+import { tunnel, AT, A as GA, WAY, rise } from './go.js';
 import { makeFun } from './mallfun.js'; import { bigStore, bigKind, themeOf } from './bigstore.js'; import { centreRoom, centreKind } from './centres.js';
 import { makeMall, gateHouse, SITES } from './mall.js';
 const { PI, sin, cos, min, max, abs, hypot, atan2, exp } = Math;
@@ -102,7 +102,7 @@ export function makePlaces(X) {
     ashore() { const b = me.row; me.row = null; oars.forEach(o => { o.visible = false; }); me.pose = 0; for (let r = 1; r < 6; r += .5) for (let i = 0; i < 16; i++) { const a = b.yaw + i * PI / 8, x = b.x + sin(a) * r, z = b.z + cos(a) * r; if (!X.W().inWater(x, z)) { const p = { x: x + sin(a) * .5, z: z + cos(a) * .5 }; if (!X.W().inWater(p.x, p.z) && X.W().push({ ...p }, .35) < .02) { me.x = p.x; me.z = p.z; return; } } } me.x = b.x + cos(b.yaw) * 1.2; me.z = b.z - sin(b.yaw) * 1.2; audio.play('splash'); },
     row(dt) { const b = me.row, op = b.ph; const f = clamp(I.my, -1, 1), t = clamp(I.mx, -1, 1), pull = max(abs(f), abs(t) * .7); b.ph += dt * 3.6 * pull; const k = max(0, sin(b.ph)); b.v += (f > 0 ? 3.6 : 2) * f * k * dt * 1.6; b.w -= t * k * dt * 2; b.v *= exp(-dt * .5); b.w *= exp(-dt * 1.6); const o = { x: b.x, z: b.z, yaw: b.yaw }; b.yaw += b.w * dt; b.x += sin(b.yaw) * b.v * dt; b.z += cos(b.yaw) * b.v * dt; if (!wet(b)) { Object.assign(b, o); if (abs(b.v) > .8) audio.play('land'); b.v *= -.3; b.w *= -.3; } if (Math.floor(op / PI) !== Math.floor(b.ph / PI) && pull > .1) audio.play('splash', .5); me.x = b.x - sin(b.yaw) * .1; me.z = b.z - cos(b.yaw) * .1; me.yaw = b.yaw; me.sp = 0; me.pose = 20; me.pt = b.ph; },
     // on foot in a pond: float up to the shoulders
-    swim(dt) { const w = !G.room && X.W().inWater(me.x, me.z); if (w && !me.swim) { audio.play('splash', 1); if (!out.told) { out.told = 1; toast('Swimming. Rowboats are along the shore', 4); } } me.swim = w; me.dip = (me.dip || 0) + ((w ? 1.13 : 0) - (me.dip || 0)) * min(1, dt * 5); if (me.dip < .01) me.dip = 0; if (w) { me.y = me.vy = 0; me.crouch = false; me.pose = 19; me.pt = (me.pt || 0) + dt * me.sp * .7; if ((out.st = (out.st || 0) - dt * me.sp) < 0) { out.st = 1.9; audio.play('splash', .35); } } else if (me.pose === 19) me.pose = 0; },
+    swim(dt) { const w = !G.room && X.W().inWater(me.x, me.z); if (w && !me.swim) { audio.play('splash', 1); if (!out.told) { out.told = 1; toast('Swimming. Rowboats are along the shore', 4); } } me.swim = w; me.dip = (me.dip || 0) + ((w ? 1.13 - (me.lay || 0) * .98 : -rise(me.x, me.z)) - (me.dip || 0)) * min(1, dt * (w ? 5 : 16)); me.lay = w ? (me.lay || 0) + ((me.sp > .7 ? 1 : 0) - (me.lay || 0)) * min(1, dt * 3.4) : 0; if (Math.abs(me.dip) < .01) me.dip = 0; if (w) { me.y = me.vy = 0; me.crouch = false; me.pose = me.lay > .04 ? 36.6 + me.lay * .8 : 19; me.pt = (me.pt || 0) + dt * me.sp * .7; if ((out.st = (out.st || 0) - dt * me.sp) < 0) { out.st = 1.9; audio.play('splash', .35); } } else if (me.pose === 19 || me.pose > 36.5 && me.pose < 37.5) me.pose = 0; },
     float() { const b = me.row; if (!b) return; setB(b, b.i, G.t); const s = sin(b.ph), c = cos(b.ph); oars.forEach(o => { o.visible = true; o.position.set(b.x + cos(b.yaw) * o.s * .66 + sin(b.yaw) * .25, .52, b.z - sin(b.yaw) * o.s * .66 + cos(b.yaw) * .25); o.rotation.set(-c * .5, b.yaw, o.s * (1.0 + (s > 0 ? .1 : .42 * -s))); }); },
   });
   return out;

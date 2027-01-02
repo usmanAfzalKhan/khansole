@@ -288,7 +288,7 @@ export const missions = [
       await M.lines(a, r > 14 ? ['Holy! That one landed in Mississauga!', 'They charged it insurance on the way in.'] : r > 5 ? ['Good swing. Good eye. Terrible stance. We\'ll work on it.'] : ['You swing like you\'re killing a wasp.', 'It\'s fine. The Jays do it for forty million a year.']);
     },
   },
-  ...boys, ...more.filter(m => m.ok || globalThis.location?.hostname !== 'usmanafzalkhan.github.io'),
+  ...boys, ...more.filter(m => m.ok || /^(localhost|127\.0\.0\.1)$/.test(globalThis.location?.hostname || '')),
 ];
 // where the games are played, far apart on purpose: a soccer field at Gore Meadows, a court near Bramalea City Centre, a ball diamond in Georgetown and the cricket grounds by the CAA Centre
 const goalAt = () => [10493.4, -11975.9, Math.atan2(-.696, .718) + Math.PI];

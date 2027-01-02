@@ -2,6 +2,7 @@
 import { POWER } from './lean.js'; import { carBody, withHull, hullShadow } from './cars.js'; import { livery } from './livery.js'; import { busBody } from './transit.js'; import { plateTex, plateOf, plateBox } from './plates.js';
 import { SLOTS, RAG } from './rag.js';
 import * as THREE from '../../vendor/three/three.module.min.js';
+import { tankParts } from './army.js';
 import { TX } from './tex.js';
 import { rel, S, H, UC, bump } from './hill.js';
 import { merge, pack, piece, propMat, shadowPart, U } from './world.js';
@@ -187,7 +188,8 @@ void person(inout vec3 p,inout vec3 n){
   else if(ps<11.5&&ps>10.5){ar=1.12-t;fr=.46;or_=-.13;al=1.2-t;fl=.55;ol=-.52;hy=0.;tl=1.28+s*.25*A;kl=-1.85;tr=.32-s*.25*A;kr=-1.8;dy=-.4;lean=-.16;}
   else if(ps<12.5&&ps>11.5){al=.35;ar=.6;ol=.85;or_=.4;fl=.5;fr=.7;tl=.1;tr=.35;kl=-.2;kr=-.75;hy=.5;}
   else if(ps<13.5&&ps>12.5){float k=smoothstep(0.,.1,t)*(1.-smoothstep(.18,.34,t));ar=mix(.8,1.55,k);fr=mix(1.9,.1,k);al=.9;fl=1.9;yw=k*.7;tl=.3;tr=-.25;kl=-.35;lean=-.12;}
-  else if(ps<14.5&&ps>13.5){tl=1.28+s*.25*A;kl=-1.85;tr=.32-s*.25*A;kr=-1.8;dy=-.4;lean=-.25;al=.5;ar=.5;fl=1.;fr=1.;}
+  else if(ps<37.5&&ps>36.5){float k=clamp((ps-36.6)/.8,0.,1.),q=t*3.4;al=mix(1.1+sin(q)*.3,-q,step(.5,k));ar=mix(1.1-sin(q)*.3,3.14-q,step(.5,k));fl=mix(.5,.3+.5*max(0.,sin(q)),k);fr=mix(.5,.3+.5*max(0.,-sin(q)),k);ol=or_=mix(.5,.08,k);tl=sin(q*3.)*.24;tr=-tl;kl=-.16-max(0.,sin(q*3.+1.))*.25;kr=-.16-max(0.,-sin(q*3.+1.))*.25;yw=sin(q)*.28*k;hx=-.55*k;}
+  else if(ps<14.5&&ps>13.5){float a=smoothstep(.02,.3,A),o=.4*(1.-a);tl=1.05+o+s*.5*a;tr=1.05-o-s*.5*a;kl=-acos(clamp((.4-.38*cos(tl))/.42,-1.,1.))-tl-max(0.,c)*.55*a;kr=-acos(clamp((.4-.38*cos(tr))/.42,-1.,1.))-tr-max(0.,-c)*.55*a;dy=-.4-abs(c)*.015*a;lean=.52;hx=-.42;al=.55-s*.3*a;ar=.55+s*.3*a;fl=1.15;fr=1.15;ol=.1;or_=.1;}
   else if(ps<15.5&&ps>14.5){float c0=mod(t,6.5),k=smoothstep(0.,.6,c0)*(1.-smoothstep(1.7,2.4,c0));ar=mix(.15,.95,k);fr=mix(.45,1.95,k);or_=mix(.07,-.16,k);hx+=k*.05;}
   else if(ps<16.5&&ps>15.5){al=.2+sin(t*.5)*.1;ar=2.5+sin(t*.7)*.25;ol=.8;or_=.4;fl=.4;fr=.9;tl=.15;tr=.9+sin(t*.4)*.08;kl=-.15;kr=-1.5;hy=sin(t*.35)*.5;}
   else if(ps<17.5&&ps>16.5){float q=t*9.;al=1.6+sin(q)*.9;ar=1.7+cos(q*.9)*1.;fl=1.+sin(q*1.3)*.5;fr=1.+cos(q)*.5;ol=.4;or_=.4;tl=max(0.,sin(q))*.6;tr=max(0.,-sin(q))*.6;kl=-tl*1.8;kr=-tr*1.8;dy=abs(sin(q))*.07;yw=sin(t*2.)*.4;hy=sin(t*5.)*.4;}
@@ -211,6 +213,7 @@ void person(inout vec3 p,inout vec3 n){
   bool rd=ps>26.5&&ps<30.5;float rl=0.,rp=0.;if(rd){rp=ph;rl=A;s=0.;c=0.;hy=0.;ol=.1;or_=.1;if(ps<27.5){tl=1.5;tr=1.5;kl=-1.55;kr=-1.55;lean=0.1;al=0.71;ar=al;fl=0.87;fr=fl;ol=0.14;or_=ol;}else if(ps<28.5){tl=1.05;tr=1.05;kl=-1.35;kr=-1.35;lean=0.14;al=0.59;ar=al;fl=0.87;fr=fl;ol=0.26;or_=ol;}else if(ps<29.5){tl=1.5;tr=1.5;kl=-.75;kr=-.75;lean=-0.02;al=0.65;ar=al;fl=1.05;fr=fl;ol=0.3;or_=ol;}else{tl=1.18;tr=1.18;kl=-1.92;kr=-1.92;lean=0.62;al=1.16;ar=al;fl=0.6;fr=fl;ol=0.18;or_=ol;hx=-.5;}}
   float hp=1.-smoothstep(.8,.96,p.y),kn=1.-smoothstep(.44,.56,p.y),eb=1.-smoothstep(1.05,1.17,p.y);
   if(b>5.5&&abs(tl-tl0)+abs(tr-tr0)<.25){float af=b>8.5||b>6.5&&b<7.5?smoothstep(.2,.12,p.y):smoothstep(.13,.07,p.y);if(b>7.5)rx(p,n,vec3(.088,.08,0.),(GR.z*sw-tr-kr)*af);else rx(p,n,vec3(-.088,.08,0.),(GL.z*sw-tl-kl)*af);}
+  if(ps>13.5&&ps<14.5&&b>5.5){float af=b>8.5||b>6.5&&b<7.5?smoothstep(.2,.12,p.y):smoothstep(.13,.07,p.y);if(b>7.5)rx(p,n,vec3(.088,.08,0.),(-tr-kr-max(0.,-c)*.5*min(1.,A*3.))*af);else rx(p,n,vec3(-.088,.08,0.),(-tl-kl-max(0.,c)*.5*min(1.,A*3.))*af);}
   if(b>8.5){rx(p,n,vec3(.087,.5,0.),kr);if(lm)rz(p,n,vec3(.085,.88,0.),lor);rx(p,n,vec3(.085,.88,0.),tr);}else if(b>7.5){rx(p,n,vec3(.087,.5,0.),kr*kn);if(lm)rz(p,n,vec3(.085,.88,0.),lor*hp);rx(p,n,vec3(.085,.88,0.),tr*hp);}
   else if(b>6.5){rx(p,n,vec3(-.087,.5,0.),kl);if(lm)rz(p,n,vec3(-.085,.88,0.),-lol);rx(p,n,vec3(-.085,.88,0.),tl);}else if(b>5.5){rx(p,n,vec3(-.087,.5,0.),kl*kn);if(lm)rz(p,n,vec3(-.085,.88,0.),-lol*hp);rx(p,n,vec3(-.085,.88,0.),tl*hp);}
   else{
@@ -223,6 +226,7 @@ void person(inout vec3 p,inout vec3 n){
   if(rd){if(b>5.5)p.x+=(b>7.5?1.:-1.)*.075*smoothstep(.98,.8,position.y);p.y-=.9;}
   if(ps>12.2&&ps<12.5){float k=smoothstep(.28,.85,t);k*=k;rz(p,n,vec3(0.),k*1.45);p.y+=.19*k;}else if(ps>12.1&&ps<12.2){float k=smoothstep(0.,.6,t);k*=k;rx(p,n,vec3(0.),-k*1.5);p.y+=.13*k;}else if(ps>11.5&&ps<12.1){float k=smoothstep(0.,.55,t);k*=k;rx(p,n,vec3(0.),k*1.5);p.y+=.15*k;}else if(ps>15.5&&ps<16.5){rx(p,n,vec3(0.),1.5);p.y+=.15;}
   if(ps>24.5&&ps<26.5){float k=smoothstep(0.,.42,t),g=ps>25.5?1.:-1.;rz(p,n,vec3(0.,.1,0.),g*k*1.38);p.x-=0.*g;p.y+=k*.16+sin(clamp(t/.5,0.,1.)*3.14)*.35;}
+  if(ps>36.5&&ps<37.5){float k=clamp((ps-36.6)/.8,0.,1.);rx(p,n,vec3(0.,.95,0.),-k*1.44);p.y-=k*.82;}
   if(ps>34.5&&ps<36.5){float g=ps<35.5?1.:-1.,hi=clamp((ps-(g>0.?34.6:35.6))/.8,0.,1.),k=smoothstep(.06,.44,t),a=mix(1.5,.8,hi),f=smoothstep(.5,.85,t);rz(p,n,vec3(0.,.1,0.),-g*mix(a*k,1.52,f));p.y+=.13*k+sin(clamp(t/.62,0.,1.)*3.14)*mix(.1,.62,hi);}
   if(rd){p*=iS.z;p.y+=iS.w>-1.?0.:0.;}else{p.y+=dy;p*=iS.z;if(seat)p.y=max(p.y,ph);}
   float C=cos(iP.w),S=sin(iP.w);if(lm){vec4 Q=uR[ri];p.y-=.88*iS.z;p+=2.*cross(Q.xyz,cross(Q.xyz,p)+Q.w*p);n+=2.*cross(Q.xyz,cross(Q.xyz,n)+Q.w*n);p+=uR[ri+1].xyz;C=1.;S=0.;}if(rd){float sy=ps<27.5?.84:ps<28.5?1.04:ps<29.5?.8:.88;p.y+=sy;p.z-=.3;rx(p,n,vec3(0.),-rp);rz(p,n,vec3(0.),-rl);}p=vec3(p.x*C+p.z*S,p.y,-p.x*S+p.z*C)+iP.xyz;n=vec3(n.x*C+n.z*S,n.y,-n.x*S+n.z*C);
@@ -360,7 +364,7 @@ export const CARS = {
   quad: { g: BIKE.quad(), l: 2, wz: .62, name: 'Quad', top: 30, acc: 9, grip: 7.4, cost: 500, bike: 1, off: 1, wide: 1, seat: [.88, -.24, 1], wh: [[-.5, .29, .62, 1.1], [.5, .29, .62, 1.1], [-.5, .29, -.62, 1.2], [.5, .29, -.62, 1.2]] },
   rick: { g: BIKE.rick(), l: 2.8, wz: 1, name: 'Rickshaw', top: 20, acc: 5, grip: 6, cost: 350, rick: 1, wh: [[0, .25, 1.24, .5], [-.52, .25, -.76, .5], [.52, .25, -.76, .5]] },
 };
-Object.assign(CARS, models(body)); CARS.bat = { g: batCar(tag, merge, 0), m: batCar(tag, merge, 1), l: 6.1, w: 2.3, wz: 1.75, name: 'The black car', top: 64, acc: 13, grip: 7.2, cost: 0, as: 'sport', wh: [[-.86, .36, 1.72, 1.15], [.86, .36, 1.72, 1.15], [-.93, .4, -1.72, 1.35], [.93, .4, -1.72, 1.35]] }; for (const k in FEEL) if (CARS[k]) Object.assign(CARS[k], FEEL[k]);
+Object.assign(CARS, models(body)); CARS.bat = { g: batCar(tag, merge, 0), m: batCar(tag, merge, 1), l: 6.1, w: 2.3, wz: 1.75, name: 'The black car', top: 64, acc: 13, grip: 7.2, cost: 0, as: 'sport', wh: [[-.86, .36, 1.72, 1.15], [.86, .36, 1.72, 1.15], [-.93, .4, -1.72, 1.35], [.93, .4, -1.72, 1.35]] }; { const [h, t] = tankParts(tag, merge, 0), [h2, t2] = tankParts(tag, merge, 1); CARS.tank = { g: h, m: h2, l: 7, w: 3.5, wz: 2, name: 'Army tank', top: 15, acc: 5, grip: 6, cost: 0, as: 'truck', wh: [] }; CARS.turret = { g: t, m: t2, l: 7, w: 3.5, wz: 2, name: '', top: 1, acc: 1, grip: 1, cost: 0, as: 'truck', wh: [] }; } for (const k in FEEL) if (CARS[k]) Object.assign(CARS[k], FEEL[k]);
 export const BUS = { g: busBody(tag, merge, side, bx, 0), l: 12, wz: 3.4 }, ZUM = { g: busBody(tag, merge, side, bx, 1), l: 12, wz: 3.4 };
 const wheelMake = fast => { const V = (a, b) => new THREE.Vector2(a, b), G = [tag(new THREE.LatheGeometry([V(.232, -.1), V(.29, -.114), V(.322, -.1), V(.332, -.062), V(.332, .062), V(.322, .1), V(.29, .114), V(.232, .1)], 28).rotateZ(PI / 2).toNonIndexed(), '#121315')];
   for (const s of [-1, 1]) { const at = (g, x) => { const q = s > 0 ? g : g.rotateY(PI); return q.translate(s * x, 0, 0); }, disc = (r, x, c, n = 24) => G.push(tag(at(new THREE.CircleGeometry(r, n).rotateY(PI / 2), x), c)), ring = (r0, r1, x, c) => G.push(tag(at(new THREE.RingGeometry(r0, r1, 28).rotateY(PI / 2), x), c));

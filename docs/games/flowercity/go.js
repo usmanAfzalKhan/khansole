@@ -9,6 +9,8 @@ export const GOB = new Set([20, 22, 84, 100, 153, 161, 162]); // outlines drawn 
 export const DOORS = [{ u: 6.8, v: -14.6, y: PI, n: 'Bleasdale Drive entrance' }, { u: 7.5, v: -1.2, y: 0, n: 'Platform 1' }, { u: 7.5, v: 14.4, y: 0, n: 'Platforms 2 and 3' }, { u: 11.2, v: 26.4, y: 0, n: 'Parking lot entrance' },
   { u: -217.4, v: -1.2, y: 0, n: 'Platform 1, west end' }, { u: -263.4, v: 23.1, y: -PI / 2, n: 'West parking lot' }, { u: -214.8, v: 23.1, y: PI / 2, n: 'West tunnel, station side' }, { u: -217.4, v: 14.4, y: 0, n: 'Platforms 2 and 3, west end' }];
 
+// how high the floor is under your feet: on the platforms, and on the two raised wheelchair ramps
+export const rise = (x, z) => { const dx = x - O[0], dz = z - O[1], u = cos(A) * dx - sin(A) * dz, v = sin(A) * dx + cos(A) * dz; if (u < -292 || u > 25.4 || v < -5 || v > 15.2 || v > .2 && v < 9) return 0; const k = Math.abs(u + 36); return k < 7.9 && (Math.abs(v + 2.7) < 1.3 || Math.abs(v - 12.1) < 1.3) ? Math.max(.14, .64 * Math.min(1, (7.9 - k) / 5.3)) : .14; };
 export function slabs(poly) { // paving under it all
   const q = (a, b, c, d) => poly([AT(a, b), AT(c, b), AT(c, d), AT(a, d)]); q(-60, 19.6, 38, 44); q(-14, -29, 24, -5); q(-222, -28.6, -197, -4.9); q(-270, 19.6, -60, 28.6);
 }
@@ -28,7 +30,7 @@ export function build({ bits, piece, segs, posts, text }) {
   P(-288, 25.2, -5, .2, [-.15]); P(-292, 25.4, 9, 15.2, [9.35, 14.85]);
   for (let u = -284; u < 24; u += 22) for (const v of [-4.6, 12.1]) { if (u < -214 && u > -238) continue; box(.14, 6.4, .14, u, 3.2, v, '#8b9092'); box(1.5, .1, .24, u, 6.4, v, '#e9e2c8', 1.6); post(u, v, .14); }
   // raised ramps so a wheelchair can roll straight on
-  for (const v of [-2.7, 12.1]) { box(5, .62, 2.6, -36, .31, v, '#a8a399'); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(5.4, .1, 2.6).rotateZ(s * -.115); put(g, -36 + s * 5.1, .3, v, '#a8a399'); } for (const s of [-1.25, 1.25]) { box(15, .06, .06, -36, 1.55, v + s, '#d9b32f'); for (let i = -3; i <= 3; i++) box(.06, 1.2, .06, -36 + i * 2.4, .95, v + s, '#d9b32f'); } solid(-43.6, -28.4, v - 1.35, v + 1.35, 1.6); }
+  for (const v of [-2.7, 12.1]) { box(5, .62, 2.6, -36, .31, v, '#a8a399'); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(5.4, .1, 2.6).rotateZ(s * -.115); put(g, -36 + s * 5.1, .3, v, '#a8a399'); } for (const s of [-1.25, 1.25]) { box(15, .06, .06, -36, 1.55, v + s, '#d9b32f'); for (let i = -3; i <= 3; i++) box(.06, 1.2, .06, -36 + i * 2.4, .95, v + s, '#d9b32f'); } for (const s of [-1.3, 1.3]) wall(-43.6, v + s, -28.4, v + s, 1.1); }
   // long pale canopies on slim posts
   const canopy = (u, U, v, w) => { const n = ceil((U - u) / 5.5); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(U - u, .08, w / 2 + .05).rotateX(s * .16); put(g, (u + U) / 2, 3.34, v + s * w / 4, '#e3ebe8', .12); } box(U - u + .2, .16, .16, (u + U) / 2, 3.42, v, '#9aa3a4'); for (const s of [-1, 1]) box(U - u + .1, .14, .1, (u + U) / 2, 3.2, v + s * w / 2, '#8d9698'); for (let i = 0; i <= n; i++) { const x = u + .3 + (U - u - .6) * i / n; box(.18, 3.3, .18, x, 1.65, v, '#8d9698'); box(.1, .12, w, x, 3.18, v, '#8d9698'); post(x, v, .16); if (i % 2) bench(x + 1.6, v + .5); } };
   canopy(-22, -6, -2.6, 4); canopy(-84, -48, -2.6, 4); canopy(-128, -98, -2.6, 4); canopy(-26, -6, 12.1, 4.6); canopy(-88, -48, 12.1, 4.6); canopy(-134, -100, 12.1, 4.6);
