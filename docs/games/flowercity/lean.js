@@ -10,6 +10,7 @@ if (PHONE) { const inn = () => { if (!document.hidden) store.set('fc-open', Stri
 // a canvas with the right size for this device. You still draw on it as if it were w by h
 export const sheetOf = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w * SMALL); c.height = Math.round(h * SMALL); if (SMALL !== 1) c.getContext('2d').scale(SMALL, SMALL); return c; };
 // once the graphics chip has a shape that never changes, the copy on this side is let go, corner list included. Only for shapes nobody reads again
-export function drop(g) { const go = function () { this.array = new this.array.constructor(0); }; for (const k in g.attributes) g.attributes[k].onUpload(go); g.index?.onUpload(go); return g; }
+// (name the parts somebody still changes in keep: a fence that breaks needs its corners). A part that was let go can never be sent again: that used to stop the whole picture
+export function drop(g, keep = '') { const go = function () { this.array = new this.array.constructor(0); Object.defineProperty(this, 'needsUpdate', { set() { }, configurable: true }); }; for (const k in g.attributes) if (k !== keep) g.attributes[k].onUpload(go); g.index?.onUpload(go); return g; }
 // once the graphics chip has the picture, the drawing itself is thrown away: it was kept twice
 export const once = t => { t.onUpdate = () => { const c = t.image; t.onUpdate = null; if (c?.getContext) setTimeout(() => { c.width = c.height = 1; }, 0); }; return t; };
