@@ -20,7 +20,7 @@ export const dress = (l, job) => { const keep = l.mask / 8 & 1, fem = (l.m2 || 0
   if (job === 'crew') return { ...o, top: 0xd9571a, bot: 0x2b3342, mask: mask(...k.filter(x => x !== 'bun')), m2: mask2('hiviz', ...sh, ...(keep ? [] : ['hard']), ...f) };
   return { ...o, top: 0x15161a, bot: 0x1a1b1f, mask: mask(...k, 'hood', ...(keep ? [] : ['cap'])), m2: mask2('lime', ...f) }; };
 export const mask2 = (...n) => n.reduce((s, k) => k === 'phones' ? s : s + 2 ** (PART2[k] - 25), 0);
-export const mask = (...n) => n.reduce((s, k) => s + 2 ** PART[k], 0);
+export const mask = (...n) => n.reduce((s, k) => s + (k in PART ? 2 ** PART[k] : 0), 0); // a name that isn't real clothing is left out. It used to switch on every hat, beard and hood at once
 const SK = 0, TOP = 1, BOT = 2, HR = 3, SHOE = 4, EYE = 5, DARK = 6, WOOD = 7, ACC = 8, LIP = 9;
 const IRIS = 10, RIB = 11, SOLE = 12, INNER = 13, RED = 14, WHT = 15, NAVY = 16, SILV = 17, HIV = 18, LIME = 19, HATC = 20, BLUE = 21;
 // q 1: close up. q 0: the same person with fewer triangles for further away

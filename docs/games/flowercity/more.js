@@ -55,7 +55,7 @@ export const more = [
   },
   { // uncles
     id: 'uncles', ok: 1, any: 1, who: 'Uncle Balbir', title: 'Uncles Never Lose', sub: '30 runs. 12 balls. One dhol', win: 'The uncles paid up', pay: 60,
-    look: { parts: ['pagri', 'beard', 'glasses'], top: '#e9e4d6', bot: '#e9e4d6', hair: '#d8d5cc', sk: 2, wide: 1.2, fem: false }, at: () => [3340, 2098],
+    look: { parts: ['turban', 'beard', 'glasses'], top: '#e9e4d6', bot: '#e9e4d6', hair: '#d8d5cc', sk: 2, wide: 1.2, fem: false }, at: () => [3340, 2098],
     ask: 'Son. We have been playing here every Sunday since 1994. The young boys ran away. You need 30 runs from 12 balls. If you lose, you carry all the chairs.', yes: 'I\'m not carrying any chairs',
     async go(M, a) {
       if (M.me.car) throw 'stop'; a.keep = true; const x = 3334, z = 2123, L = crowd(M, x, z + 10, 9, 25, .3); L.forEach((q, i) => { if (i % 2) q.pose = 8; });
@@ -99,7 +99,7 @@ export const more = [
   },
   { // the baraat
     id: 'baraat', ok: 1, any: 1, who: 'Gurpreet', title: 'The Groom Is Late', sub: 'His mother isn\'t', win: 'They got married. Barely', pay: 200,
-    look: { parts: ['pagri', 'beard', 'kameez'], top: '#a5182f', bot: '#efe3c4', hair: '#17110d', sk: 2, fem: false }, at: M => { const k = M.kerb(4640, -7820), p = M.free(k.x + cos(k.yaw) * 3, k.z - sin(k.yaw) * 3); return [p.x, p.z]; },
+    look: { parts: ['turban', 'beard', 'kameez'], top: '#a5182f', bot: '#efe3c4', hair: '#17110d', sk: 2, fem: false }, at: M => { const k = M.kerb(4640, -7820), p = M.free(k.x + cos(k.yaw) * 3, k.z - sin(k.yaw) * 3); return [p.x, p.z]; },
     ask: 'Bro! Do you have a car? I\'m getting married in ten minutes, on the other side of the city. The horse didn\'t show up. The HORSE, bro. He got a better offer.', yes: 'Get in, dulha',
     async go(M, a) {
       const G = M.G, car = M.car; bringCar(M); await M.lines(a, ['Two rules. Don\'t crease the clothes, and if my mother calls, we\'re five minutes away.', ['You', 'Are we five minutes away?'], 'We\'ve been five minutes away since eleven o\'clock.']); await M.ride(a);
@@ -178,7 +178,7 @@ export const more = [
       await M.go('Drive to the end of First Gulf Boulevard. Sixty or under', k1.x, k1.z, { car: 1, r: 9, fail: watch }); await M.talk('Linda', [bad ? 'You stopped. In the end.' : 'That was... a full stop. Nobody has done a full stop here since 2009.', ['You', 'Thank you'], 'Don\'t get emotional. Next one.']);
       const k2 = at(8255, 1090); soft = G.t + 3; await M.go('Kennedy and Steeles, nice and calm', k2.x, k2.z, { car: 1, r: 11, fail: watch });
       await M.talk('Linda', ['Okay. Now we do the parallel... wait. WAIT. That silver car.', ['You', 'What about it?'], 'That\'s Gary. That\'s my ex-husband. He told the judge he doesn\'t HAVE a car.', ['You', 'Do you want me to...'], 'The test is paused. DRIVE.']);
-      const end = at(7360, 2240), P = M.route(car.x, car.z, end.x, end.z, true); if (P) { const q = M.along(P, min(P.len, 34)), r = M.fight.raider('sedan', { x: q[0] - q[3] * 1.8, z: q[1] + q[2] * 1.8, yaw: atan2(q[2], q[3]) }, { hp: 400, paint: '#c9ced4', look: { parts: ['hair', 'stache'], top: '#8a6b4a', hair: '#6b5a48', fem: false }, flee: { x: end.x, z: end.z, lane: 1.8, eggs: 1e9, go: true } }); let hit = 0, lost = 0; r.flee.hit = () => { hit++; M.radio(hit === 1 ? 'Linda' : hit === 2 ? 'Gary' : 'Linda', ['YES! Do it again! That\'s from my MOTHER!', 'Linda?! Is that LINDA?! Who is DRIVING?!', 'That\'s for the boat, Gary! You sold my BOAT!'][min(hit, 3) - 1]); };
+      const end = at(7360, 2240), P = M.route(car.x, car.z, end.x, end.z, true); if (P) { const q = M.along(P, min(P.len, 34)), r = M.fight.raider('sedan', { x: q[0] - q[3] * 1.8, z: q[1] + q[2] * 1.8, yaw: atan2(q[2], q[3]) }, { hp: 400, paint: '#c9ced4', look: { parts: ['hair'], top: '#8a6b4a', hair: '#6b5a48', fem: false }, flee: { x: end.x, z: end.z, lane: 1.8, eggs: 1e9, go: true } }); let hit = 0, lost = 0; r.flee.hit = () => { hit++; M.radio(hit === 1 ? 'Linda' : hit === 2 ? 'Gary' : 'Linda', ['YES! Do it again! That\'s from my MOTHER!', 'Linda?! Is that LINDA?! Who is DRIVING?!', 'That\'s for the boat, Gary! You sold my BOAT!'][min(hit, 3) - 1]); };
         free = true; G.limit = 0; G.note = ''; G.obj = 'Forget the speed limit. Bump Gary three times'; M.radio('Linda', 'Forget the sign! The sign is for people who are HAPPY!');
         await M.until(() => { if (lost > 14) throw { fail: 'Gary got away again. He always gets away' }; return hit >= 3 || r.flee.at; }, dt => { const d = hypot(r.x - me.x, r.z - me.z); G.goal = { x: r.x, z: r.z, r: 1, car: 1, soft: 1 }; lost = d > 240 ? lost + dt : 0; G.note = `${hit} of 3 bumps`; }); r.flee.go = false; r.flee.at = true; G.goal = null; G.note = ''; await M.until(() => hypot(car.vx, car.vz) < 3 || hypot(r.x - me.x, r.z - me.z) > 60);
       }

@@ -1,9 +1,10 @@
 // Far away on the horizon: downtown Toronto with the CN Tower, and the towers around Square One, each in its true direction from Mount Pleasant.
 // Drawn several times taller than real life so you can make them out on a small screen.
+import { sheetOf, once } from './lean.js';
 import * as THREE from 'three';
 const A0 = 84, A1 = 134, W = 4096, H = 1024, R = 1360, K = 3.3;
 export function makeSkyline(U) {
-  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const c = sheetOf(W, H); const x = c.getContext('2d'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const X = a => (a - A0) / (A1 - A0) * W, B = H - 40; // red: how solid, green: lit windows, blue: light and dark faces
   const tower = (px, w, h, v = .5) => { w *= 2.1; h *= K; const y = B - h; x.fillStyle = `rgb(255,0,${v * 255 | 0})`; x.fillRect(px - w / 2, y, w, h + 40); x.fillStyle = `rgb(255,0,${min(255, v * 255 + 60) | 0})`; x.fillRect(px - w / 2, y, w * .35, h + 40); for (let k = y + 3; k < B - 2; k += 4) for (let q = px - w / 2 + 2; q < px + w / 2 - 1; q += 3.5) if (rnd() < .3) { x.fillStyle = `rgb(255,${120 + rnd() * 135 | 0},${v * 255 | 0})`; x.fillRect(q, k, 1.6, 1.8); } };
   const min = Math.min;
@@ -16,7 +17,7 @@ export function makeSkyline(U) {
   // Square One: a tight group of condos, with the two curvy ones
   for (let i = 0; i < 34; i++) { const u = (rnd() + rnd()) - 1, a = 124.8 + u * 5; tower(X(a), 11 + rnd() * 9, (26 + rnd() * 34) * (1.1 - Math.abs(u) * .6), .3 + rnd() * .45); }
   for (const [a, h, o] of [[127.2, 82 * K, 0], [128.1, 74 * K, 2]]) { const p = X(a); for (let y = 0; y < h + 40; y++) { const w = 32 + 9 * Math.sin(y * .017 + o); x.fillStyle = `rgb(255,${y % 5 === 0 && y > 40 ? 90 : 0},${y % 5 < 2 ? 190 : 110})`; x.fillRect(p - w / 2 + 3 * Math.sin(y * .017 + o), B - y + 40 - (0), w, 1); } }
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; const rad = Math.PI / 180, g = new THREE.BufferGeometry(), P = [], T = [], I = [], n = 40, tall = R * (A1 - A0) * rad / W * H, y0 = -tall * 40 / H - 3;
+  const t = once(new THREE.CanvasTexture(c)); t.anisotropy = 4; t.minFilter = THREE.LinearMipmapLinearFilter; const rad = Math.PI / 180, g = new THREE.BufferGeometry(), P = [], T = [], I = [], n = 40, tall = R * (A1 - A0) * rad / W * H, y0 = -tall * 40 / H - 3;
   for (let i = 0; i <= n; i++) { const a = (A0 + (A1 - A0) * i / n) * rad; for (const k of [0, 1]) { P.push(Math.sin(a) * R, y0 + tall * k, -Math.cos(a) * R); T.push(i / n, k); } if (i < n) I.push(i * 2, i * 2 + 2, i * 2 + 1, i * 2 + 1, i * 2 + 2, i * 2 + 3); }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I);
   const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, fog: false, stencilWrite: true, stencilFunc: THREE.NotEqualStencilFunc, stencilRef: 1, stencilFuncMask: 1, uniforms: { t: { value: t }, c: { value: new THREE.Color() }, z: { value: new THREE.Color() }, n: U.night }, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 v;uniform sampler2D t;uniform vec3 c,z;uniform float n;void main(){vec4 q=texture2D(t,v);vec3 k=mix(c,z,.2+.2*q.b)*(.86+.2*q.b);k=mix(z*.98,k,smoothstep(.03,.085,v.y));k+=vec3(1.,.72,.4)*q.g*n*.55;gl_FragColor=vec4(k,q.a*.9);}` });

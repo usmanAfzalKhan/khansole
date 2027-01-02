@@ -1,5 +1,6 @@
 // Ontario licence plates, drawn from the real thing: white, ONTARIO over the top, tall stamped letters with the crown in the middle, YOURS TO DISCOVER below.
 // Blue for cars (ABCD 123), black for pickups and work trucks (AB 12345), black for buses (123 4BA). Every number is from a series Ontario has not handed out, so none is anybody's.
+import { sheetOf, once } from './lean.js';
 import * as THREE from 'three';
 const G = { // the stamped letters as pen strokes in a 4 x 8 box; "!" keeps the corners sharp
   A: '!0,8 1.5,0 2.5,0 4,8|!.8,5.3 3.2,5.3', B: '!0,0 0,8|0,0 3.8,0 3.8,3.8 0,3.8|0,3.8 4,3.8 4,8 0,8', C: '4,2.2 4,0 0,0 0,8 4,8 4,5.8', D: '!0,0 0,8|0,0 4,0 4,8 0,8', E: '!4,0 0,0 0,8 4,8|!0,3.9 3.2,3.9', F: '!4,0 0,0 0,8|!0,3.9 3.2,3.9',
@@ -17,7 +18,7 @@ function plate(x, t, c) { // 256 x 128 = 30 x 15 cm
   crown(x, X1 - gap / 2, 69, .74, c);
 }
 const AB = 'ABCDEFHJKLMNPRSTVWXYZ', BLUE = '#1b4497', BLACK = '#17181a'; let tex = null;
-export function plateTex() { if (tex) return tex; const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); let s = 4711; const R = n => (s = s * 48271 % 2147483647) % n, l = () => AB[R(21)], d = () => R(10), pad = (v, n) => String(v).padStart(n, '0');
+export function plateTex() { if (tex) return tex; const c = sheetOf(2048, 1024); const x = c.getContext('2d'); let s = 4711; const R = n => (s = s * 48271 % 2147483647) % n, l = () => AB[R(21)], d = () => R(10), pad = (v, n) => String(v).padStart(n, '0');
   for (let i = 0; i < 64; i++) { let t, k = BLUE; if (i < 48) { const a = R(8); t = (a < 4 ? 'D' + 'NPRSTVWXYZ'[R(10)] : (a < 7 ? 'C' : 'B') + 'GU'[R(2)]) + l() + l() + ' ' + pad(1 + R(998), 3); } else if (i < 60) { k = BLACK; t = 'C' + 'FHJKLMNPRST'[R(11)] + ' ' + pad(10001 + R(89000), 5); } else { k = BLACK; t = 7 + pad(R(100), 2) + ' ' + d() + 'B' + 'XYZ'[R(3)]; } x.save(); x.translate(i % 8 * 256, (i >> 3) * 128); x.beginPath(); x.rect(0, 0, 256, 128); x.clip(); plate(x, t, k); x.restore(); }
   tex = new THREE.CanvasTexture(c); tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return tex; }
 // the piece on the car: a thin box whose outward face carries the picture (the colour slot holds the place on the picture, .3 says so)
