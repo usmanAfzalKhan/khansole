@@ -16,7 +16,7 @@ const ICON = {
 const B = {
   main: ['fist', 'Hit', 'x'], fire: ['fire', 'Shoot', 'H', 'fire'], jump: ['jump', 'Jump', 'a'], duck: ['duck', 'Duck', 'b'], guns: ['gun', 'Weapons', 'W', 'gun'], aim: ['aim', 'Aim', 'T'], reload: ['reload', 'Reload', 'reload'], nade: ['nade', 'Throw', 'throw'], zoom: ['scope', 'Zoom', 'Z'], call: ['car', 'My car', 'call'],
   gas: ['go', 'Go', 'H', 'gas'], brake: ['stop', 'Brake', 'H', 'brake'], drift: ['drift', 'Drift', 'H', 'hand'], boost: ['boost', 'Boost', 'H', 'boost'], horn: ['horn', 'Horn', 'horn'], out: ['out', 'Get out', 'car'], radio: ['radio', 'Radio', 'W', 'radio'], tunes: ['radio', 'Music', 'W', 'radio'], shoot: ['gun', 'Shoot', 'H', 'fire'],
-  thr: ['go', 'Power', 'H', 'gas'], slow: ['stop', 'Slow', 'H', 'brake'], chute: ['chute', 'Open', 'a'], hit: ['ball', 'Go', 'x'], quit: ['x', 'Stop', 'b'], skip: ['skip', 'Skip', 'a'],
+  thr: ['go', 'Power', 'H', 'gas'], slow: ['stop', 'Slow', 'H', 'brake'], chute: ['chute', 'Open', 'a'], hit: ['ball', 'Go', 'x'], quit: ['x', 'Stop', 'b'], skip: ['skip', 'Skip', 'a'], work: ['fist', 'Tap!', 'a'],
   pause: ['pause', '', 'menu'], phone: ['phone', '', 'phone'], view: ['view', '', 'r3'],
 };
 // where each one sits, in px from the bottom right corner of the safe area, and how big: [name, right, bottom, size]
@@ -25,7 +25,7 @@ const DECK = {
   gun: [['fire', 14, 14, 92], ['jump', 118, 12, 66], ['duck', 194, 12, 58], ['guns', 104, 90, 60], ['aim', 20, 118, 66], ['reload', 98, 160, 52], ['nade', 158, 154, 50], ['tunes', 176, 82, 52]],
   car: [['gas', 14, 14, 96], ['brake', 122, 12, 76], ['drift', 20, 122, 64], ['boost', 98, 100, 62], ['out', 26, 196, 54], ['radio', 90, 172, 52], ['horn', 208, 14, 52]],
   plane: [['thr', 14, 14, 96], ['slow', 122, 12, 76], ['out', 20, 122, 60]],
-  fall: [['chute', 14, 14, 104]], swim: [], row: [['out', 20, 20, 72]], game: [['hit', 14, 14, 108], ['quit', 24, 138, 54]], skip: [['skip', 14, 14, 84]], off: [],
+  fall: [['chute', 14, 14, 104]], swim: [], row: [['out', 20, 20, 72]], game: [['hit', 14, 14, 108], ['quit', 24, 138, 54]], skip: [['skip', 14, 14, 84]], work: [['work', 14, 14, 108]], off: [],
 };
 const TOP = ['pause', 'phone', 'view'], R = 52;
 
@@ -36,7 +36,7 @@ export function makeTouch(X) {
   const ask = document.createElement('button'); ask.id = 'ask'; ask.hidden = true; T.append(ask); const map = document.createElement('button'); map.id = 'tmap'; map.setAttribute('aria-label', 'Open the map'); T.append(map);
   const buzz = n => { try { navigator.vibrate?.(n); } catch { } };
   const where = () => {
-    if (G.state !== 'play' || G.phone || me.hp <= 0) return 'off'; if (G.mine && !X.D.on) return 'skip'; if (X.D.on || G.lock || G.fly?.big && G.fly.ramp) return 'off';
+    if (G.state !== 'play' || G.phone || me.hp <= 0) return 'off'; if (G.mine && !X.D.on) return G.how ? 'work' : 'skip'; if (X.D.on || G.lock || G.fly?.big && G.fly.ramp) return 'off';
     return me.fly ? 'plane' : me.fall ? 'fall' : G.bat ? 'game' : me.row ? 'row' : me.swim ? 'swim' : me.car ? 'car' : X.armed() ? 'gun' : 'foot';
   };
   const letGo = id => { const q = ids[id]; if (!q) return; delete ids[id]; q.el?.classList.remove('on'); if (q.s) { TI.mx = TI.my = TI.run = 0; st.classList.remove('on', 'run'); st.style.left = st.style.top = ''; nub.style.transform = ''; } if (q.h && !Object.values(ids).some(o => o.h === q.h)) TI[q.h] = 0; if (q.w) q.w.up(); };
@@ -65,7 +65,7 @@ export function makeTouch(X) {
     const on = new Set(DECK[ctx].map(q => q[0])); if (ctx === 'car' && X.armed()) on.add('shoot'); if (ctx === 'gun' && X.scope() && TI.aim) on.add('zoom'); const k = max(.86, min(1.3, min(innerWidth / 812, innerHeight / 375)));
     const L = [...DECK[ctx]]; if (on.has('shoot')) L.push(['shoot', 170, 98, 54]); if (on.has('zoom')) L.push(['zoom', 172, 82, 50]);
     for (const n in el) { const q = L.find(o => o[0] === n), top = TOP.includes(n); el[n].hidden = top ? ctx === 'off' || ctx === 'skip' : !q; if (q) { const s = el[n].style; s.right = `calc(max(8px, var(--sr)) + ${q[1] * k}px)`; s.bottom = `calc(max(6px, var(--sb)) + ${q[2] * k}px)`; s.width = s.height = q[3] * k + 'px'; } }
-    ask.style.right = `calc(max(8px, var(--sr)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, var(--sb)) + ${(ctx === 'foot' || ctx === 'gun' ? 142 : 96) * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
+    ask.style.right = `calc(max(8px, var(--sr)) + ${(ctx === 'car' ? 232 : ctx === 'swim' ? 30 : 176) * k}px)`; ask.style.bottom = `calc(max(6px, var(--sb)) + ${(ctx === 'foot' || ctx === 'gun' ? 142 : 96) * k}px)`; map.hidden = ctx === 'off' || ctx === 'skip' || ctx === 'work' || ctx === 'game'; st.hidden = ctx === 'off' || ctx === 'skip';
   };
   return {
     // a question on the screen ("Get in", "Talk") becomes a button you can press
@@ -73,7 +73,7 @@ export function makeTouch(X) {
     step(on) {
       T.hidden = !on; if (!on) { if (ctx !== '') { drop(); ctx = sig = ''; TI.aim = 0; } return; } const c = where(), s = c + X.armed() + X.scope() + TI.aim + innerWidth + 'x' + innerHeight;
       if (c !== ctx) { if (c === 'off' || c === 'skip' || (c === 'car') !== (ctx === 'car') || c === 'plane' || ctx === 'plane') drop(); if (c !== 'gun') TI.aim = 0; ctx = c; } if (s !== sig) { sig = s; lay(); } el.aim.classList.toggle('set', !!TI.aim); el.duck.classList.toggle('set', !!me.crouch);
-      ask.hidden = c === 'off' || c === 'skip' || performance.now() > askT; const f = !!G.focus; if (f !== face) { face = f; el.main.innerHTML = f ? `${ICON.use}<span>Use</span>` : `${ICON.fist}<span>Hit</span>`; } if (c === 'game') { const w = { kick: 'Kick', hoop: 'Shoot' }[G.bat.kind] || 'Hit'; if (w !== word) { word = w; el.hit.lastChild.textContent = w; } } const u = X.unread(); if (u !== unread) { unread = u; u ? el.phone.dataset.n = u > 9 ? '9+' : u : delete el.phone.dataset.n; }
+      ask.hidden = c === 'off' || c === 'skip' || c === 'work' || performance.now() > askT; const f = !!G.focus; if (f !== face) { face = f; el.main.innerHTML = f ? `${ICON.use}<span>Use</span>` : `${ICON.fist}<span>Hit</span>`; } if (c === 'game') { const w = { kick: 'Kick', hoop: 'Shoot' }[G.bat.kind] || 'Hit'; if (w !== word) { word = w; el.hit.lastChild.textContent = w; } } const u = X.unread(); if (u !== unread) { unread = u; u ? el.phone.dataset.n = u > 9 ? '9+' : u : delete el.phone.dataset.n; }
     },
   };
 }
