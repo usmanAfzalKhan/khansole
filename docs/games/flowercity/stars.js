@@ -1,5 +1,5 @@
 // The neighbour with the telescope: the thing on its legs, and what you see when you look through it.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { mergeGeometries } from '../../vendor/three/jsm/utils/BufferGeometryUtils.js';
 import { hillify, rel } from './hill.js';
 const { sin, cos, PI, min } = Math;

@@ -1,6 +1,6 @@
 // Shadows that cost a fraction: everything that stands still (houses, trees, fences, parked things) is kept in a saved
 // shadow picture, and each frame only the things that move are drawn on top of a copy of it.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const make = (R, z) => { const d = new THREE.DepthTexture(z, z, THREE.UnsignedIntType), m = new THREE.WebGLRenderTarget(z, z, { format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; m.depthTexture = d; R.initRenderTarget(m); Object.defineProperty(m, 'texture', { get: () => d }); return m; }; // only depth is kept, and the graphics chip compares against it by itself
 const { abs, min, round, hypot } = Math, WIDE = 78, SLACK = 9; // metres each way, and how far you go before the saved picture is made again
 export function makeShade(R, sun, UC) {

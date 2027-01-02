@@ -1,5 +1,5 @@
 // Drive-through car washes beside the gas stations. Drive in one end slowly, come out clean with the dents gone.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { merge, piece, propMat } from './world.js';
 import { hillify } from './hill.js';
 const { sin, cos, hypot, abs, min, max, random, PI } = Math;

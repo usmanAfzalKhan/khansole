@@ -1,5 +1,5 @@
 // What you see when you aim: your own hands and the gun, held in front of the camera.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { buildGuns } from './arms.js';
 const { sin, exp, min, max } = Math;
 export function makeHands(scene, cam) {

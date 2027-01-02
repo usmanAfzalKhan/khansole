@@ -1,6 +1,6 @@
 // Where the map stops: the road is closed. Two cruisers across it, cones and flares, a jam of parked cars on both sides,
 // an officer who tells you what happened, and drivers who have had enough. The rest of Brampton goes on behind it.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, round, floor, abs } = Math, pick = a => a[random() * a.length | 0];
 const hash = n => { const s = sin(n * 127.1) * 43758.5453; return s - floor(s); };
 export function makeEdge(X) {

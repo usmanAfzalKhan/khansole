@@ -1,7 +1,7 @@
 // Election signs on the lawns and corners, and paint on the walls: under the bridges and round the back of the plazas.
 // Every party, person and slogan is made up. The colours are the ones everybody knows from a Canadian lawn.
 import { sheetOf, once } from './lean.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { UC, H, decks, deckY } from './hill.js';
 const { sin, cos, atan2, hypot, PI, floor, abs, min, max } = Math, hs = n => { const q = sin(n * 127.1 + 11.7) * 43758.5453; return q - floor(q); };
 const RED = '#d71920', NAVY = '#14315c', OR = '#f37021', F = "'Arial Black',Arial,sans-serif", A = 'Arial,sans-serif';

@@ -1,5 +1,5 @@
 // Brampton Transit: the white and blue bus, the grey and red Züm bus, the glass shelter and the red Züm station. Colours and shapes come from 2026 street photos.
-import * as THREE from 'three'; import { plateBox } from './plates.js';
+import * as THREE from '../../vendor/three/three.module.min.js'; import { plateBox } from './plates.js';
 const { PI, sin, cos, abs } = Math;
 // letters drawn with thin bars: each is a list of strokes on a 0-1 square (y from 0 to 1, tails below)
 const LT = { z: [[0, 1, .8, 1], [.8, 1, 0, 0], [0, 0, .8, 0]], u: [[0, 1, 0, .2], [0, .2, .2, 0], [.2, 0, .8, 0], [.8, 1, .8, 0]], m: [[0, 0, 0, 1], [0, 1, 1.3, 1], [.65, 1, .65, 0], [1.3, 1, 1.3, 0]], B: [[0, 0, 0, 1.5], [0, 1.5, .7, 1.4], [.7, 1.4, .6, .8], [0, .8, .8, .7], [.8, .7, .7, 0], [.7, 0, 0, 0]], r: [[0, 0, 0, 1], [0, .8, .5, 1]], a: [[.7, 0, .7, 1], [.7, 1, 0, .9], [0, .9, 0, .1], [0, .1, .7, 0]], p: [[0, -.5, 0, 1], [0, 1, .7, .9], [.7, .9, .7, .1], [.7, .1, 0, 0]], t: [[.3, 1.4, .3, 0], [0, 1, .6, 1], [.3, 0, .6, 0]], o: [[0, 0, 0, 1], [0, 1, .7, 1], [.7, 1, .7, 0], [.7, 0, 0, 0]], n: [[0, 0, 0, 1], [0, 1, .7, .9], [.7, .9, .7, 0]], T: [[0, 1.5, 1, 1.5], [.5, 1.5, .5, 0]], s: [[.7, 1, 0, 1], [0, 1, 0, .5], [0, .5, .7, .5], [.7, .5, .7, 0], [.7, 0, 0, 0]], i: [[0, 0, 0, 1], [0, 1.3, 0, 1.45]] };

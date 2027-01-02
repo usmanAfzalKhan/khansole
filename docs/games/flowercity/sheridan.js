@@ -1,5 +1,5 @@
 // Sheridan College, Davis Campus, building by building from Street View (May 2026, Aug 2017) and the college's own pictures.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { pen, edges, mass } from './civic.js';
 const { hypot, max, min, round, atan2, PI } = Math;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);

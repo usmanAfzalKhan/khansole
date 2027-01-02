@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 // Where a street crosses a creek. Brampton's own way: a concrete wall with a post at each end and a blue steel rail on top (Maitland Street,
 // Mountainash Road and Queen Street West, May-June 2026); a grey steel guard rail over a small pipe (Ingleborough Drive, August 2022).
 // g: [1 wall with blue rail | 2 guard rail | 3 wall with grey rail, width of the paved strip beside the road (dm), line], the road is on the left.

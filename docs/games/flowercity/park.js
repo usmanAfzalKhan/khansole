@@ -1,6 +1,6 @@
 // Park regulars: uncles playing cards in the shade shelters from morning to evening, and aunties dancing on the grass.
 // Scenery like the kids: nothing in the game can hurt them, and they leave when there is trouble.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { merge, piece } from './world.js';
 import { mask, hex, SKIN } from './people.js';
 const { sin, cos, atan2, hypot, PI, random, min, max } = Math, pick = a => a[random() * a.length | 0];

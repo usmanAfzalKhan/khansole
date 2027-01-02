@@ -1,5 +1,5 @@
 // Looking over the handlebars: bars, gloved hands, mirrors and a small speed screen. One mesh for the bars, one for the arms, one for the screen.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, round, abs } = Math;
 export function makeBikeView(scene, cam) {
   const V = (x, y, z) => new THREE.Vector3(x, y, z), UPV = V(0, 1, 0);

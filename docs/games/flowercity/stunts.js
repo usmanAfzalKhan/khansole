@@ -1,5 +1,5 @@
 // Stunt ramps all over the map. Hit one fast: the world slows down, the song does not, and everybody who sees it loses their mind.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { H as ground, UC } from './hill.js';
 const { sin, cos, abs, min, max, hypot, PI, atan2, random } = Math;
 // where the take-off is and which way it points. Each spot was checked for a clear run-up and a clear landing
@@ -35,9 +35,13 @@ const AT = [[33, -870, 2.46, 'Pond hopper'], [-962, -2197, 5.76, 'Wet socks'], [
   [14550, -9345, 0.18, 'Left on read'], [16325, -6791, 1.32, 'Wedding season'], [7584, 6404, 0.27, 'Snow plow'], [9036, 2765, -2.28, 'Hot chips'], [16077, -4655, 0.32, 'Traffic report'], [14854, -8368, 1.85, 'Dhol drop'], [8747, 960, -0.69, 'Shawarma o\'clock'], [9952, 3764, 2.48, 'Gurdwara gravy'],
   [13915, -2921, 0.74, 'Lake shortcut'], [12953, -6042, 0.18, 'Warehouse wings'], [12606, -98, 0.79, '407 not paid'], [9100, 5043, 0.82, 'Airport Road air'], [13655, -11371, 0.31, 'Goreway go'], [14957, -9996, 1.7, 'Castlemore castle'], [10603, -6862, -2.38, 'Final notice'], [4893, -12763, 2.47, 'Overtime'],
   [8197, 5716, 0.7, 'Loonie launch'], [10286, -2179, -2.38, 'Cricket six'], [5341, -12037, -0.99, 'Tarmac tan'], [8985, 4143, -2.36, 'Sunday driver'], [7747, -3948, 1.05, 'One more lap'], [5150, 8411, -0.69, 'Mango season'], [9710, -17521, 0.79, 'Barely legal'], [12456, -867, 0.91, 'Full send'],
-  [8948, -855, 0.74, 'Uncle approved'], [9721, -16395, -0.74, 'Hydro bill'], [11174, -347, -1.94, 'Potluck punt'], [8689, -17399, -2.25, 'Brake check'], [4616, 9131, 1.0, 'Group chat hero'], [10317, -11950, -0.8, 'Last bus home']];
+  [8948, -855, 0.74, 'Uncle approved'], [9721, -16395, -0.74, 'Hydro bill'], [11174, -347, -1.94, 'Potluck punt'], [8689, -17399, -2.25, 'Brake check'], [4616, 9131, 1.0, 'Group chat hero'], [10317, -11950, -0.8, 'Last bus home'],
+  // the big one: down Commuter Drive from the square, over the whole GO station, onto the grass behind it
+  [246, 1161.7, 1.688, 'GO long', 1]];
 const L = 9, WD = 2.5, TOP = 2.7;
-export const RAMPS = AT.map(([x, z, yaw, n], i) => ({ i, x, z, yaw, n, s: sin(yaw), c: cos(yaw) }));
+export const RAMPS = AT.map(([x, z, yaw, n, mega]  , i) => ({ i, x, z, yaw, n, mega, s: sin(yaw), c: cos(yaw) }));
+// a ramp is only worth it where you get a flat run at it: none on the side of a hill, and no second copies of the same one
+for (let i = RAMPS.length - 1; i >= 0; i--) { const r = RAMPS[i], h = (f, o) => ground(r.x + r.s * f + r.c * o, r.z + r.c * f - r.s * o), a = h(0, 0); if (!r.mega && (/ \d$/.test(r.n) || r.n === 'Hydro line hello' || abs(h(-46, 0) - a) > 2.5 || abs(h(-23, 0) - a) > 1.6 || abs(h(0, 5) - h(0, -5)) > .9 || abs(h(-25, 5) - h(-25, -5)) > .9 || h(45, 0) - a > 3)) RAMPS.splice(i, 1); }
 const at = (r, f, o) => [r.x + r.s * f + r.c * o, r.z + r.c * f - r.s * o];
 const loc = (r, x, z) => { const dx = x - r.x, dz = z - r.z; return [dx * r.s + dz * r.c, dx * r.c - dz * r.s]; };
 const rise = f => TOP * (f / L) ** 1.35;

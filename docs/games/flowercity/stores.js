@@ -1,6 +1,6 @@
 // Big stores built wall by wall from photos of the real one, in place of the made-up front.
 // A wall: from, to (in the order of the building outline, so seen from outside it runs right to left), height, colour, how far it stands out, and what is on it.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { logoOf, drawLogo } from './logos.js';
 const { hypot, atan2, sin, cos, PI, max, round, floor } = Math;
 const NAVY = '#152c84', BLUE = '#2a74d8', GREY = '#b9bab8', GOLD = '#f0a53a', PICK = '#e2582c', TAN = '#b59d74', BEIGE = '#c2bbaa', SAND = '#b29a88', BLACK = '#232427', RED = '#a8203a', BRICK = '#96503d', CREAM = '#cfcabb', DARK = '#3a3c42', PALE = '#dde8e6';

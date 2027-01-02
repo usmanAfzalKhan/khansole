@@ -1,6 +1,6 @@
 // Peel schools as Street View shows them: a dark band along the roof, a tall gym with blank walls, plant on the roof, and a glazed entrance with the name over it.
 // Older ones (Mayfield, Chinguacousy, Brampton Centennial) are brown brick; newer ones (Harold M. Brathwaite, Castlebrooke) are striped block with red brick corners.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { pen, edges, mass } from './civic.js';
 import { segDist } from './world.js';
 const { sin, cos, PI, hypot, min, max, floor, atan2, round } = Math;

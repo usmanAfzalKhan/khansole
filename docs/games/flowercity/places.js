@@ -1,5 +1,5 @@
 // Walk-in shops, swimming and rowboats.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { clockTower, TOPY, TA } from './tower.js';
 import { gunShapes } from './arms.js';
 import { tunnel, AT, A as GA, WAY } from './go.js';

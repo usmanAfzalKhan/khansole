@@ -1,6 +1,6 @@
 // The church at Fairhill and Creditview, shaped after Street View: a stone front with a steeple towards the corner,
 // tall windows and a timber entrance on the Fairhill side, and a lower wing at the back.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { hypot, max, min, floor } = Math;
 export const CHURCH = 72;
 // each part: middle of its front end, direction, length, half width, eaves, ridge

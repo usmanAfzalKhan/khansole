@@ -1,5 +1,5 @@
 // Water: slow crossing waves, the sky and the far bank reflected in it, a soft path of sunlight. One calculation per dot, no extra pictures, and it goes calm with distance so it never sparkles.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 // The waves are worked out once: sixty waves of different lengths mostly going the way of the wind, added up into a picture that repeats.
 // Red and green are the slope, blue the height, alpha the net of foam. The card smooths it with distance by itself, so it never sparkles
 let WAVE = null; export function waves() { if (WAVE) return WAVE; const N = 256, H = new Float32Array(N * N), X = new Float32Array(N * N), Y = new Float32Array(N * N); let sd = 5; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, T = 6.2831853, sn = new Float32Array(N), cs = new Float32Array(N); for (let i = 0; i < N; i++) { sn[i] = Math.sin(i / N * T); cs[i] = Math.cos(i / N * T); }

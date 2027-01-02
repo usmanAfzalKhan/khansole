@@ -1,6 +1,6 @@
 // The transformer station at Chinguacousy and Williams, set out from the air (satellite 2026) and from the street (June 2026, August 2022, October 2020):
 // steel switchyards on gravel, four big transformers, brick and steel control houses, two tall lattice masts, a grey wall and a row of trees
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { hypot, atan2, max, round, ceil } = Math;
 // the picture from the air: half a metre to a point
 const at = (x, y) => [1894 + (x - 402) * .51, 601.6 + (y - 204) * .51];

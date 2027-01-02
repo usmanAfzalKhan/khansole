@@ -1,6 +1,6 @@
 // Mount Pleasant Village Square, laid out from Street View and the air photo: brick paving, the shallow pool with its fountains,
 // the round lawn, the old railway station joined to the glass library, the rusty train screens and the apartments across the road.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, atan2, hypot, PI, abs, floor } = Math;
 export const GONE = 9299, LIB = 37, APTS = [163, 1453];
 export const PLAZA = [[79.5, 1034], [92, 1031], [104, 1049], [116, 1046], [152, 1036], [173.5, 1036], [189.1, 1093.2], [207.6, 1161.2], [135.1, 1181.4], [124, 1182], [119, 1176.3], [115.3, 1164.5]];

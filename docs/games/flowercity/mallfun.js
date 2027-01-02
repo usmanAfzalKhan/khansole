@@ -1,5 +1,5 @@
 // What there is to do inside the malls: food, shopping, people who won't leave you alone, and a few jobs.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { LINES, FOLK, CLAW } from './mallfolk.js';
 import { makeRiot } from './riot.js';
 const { sin, cos, PI, hypot, atan2, random, floor, min, max, exp } = Math, pick = a => a[random() * a.length | 0];

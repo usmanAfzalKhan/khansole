@@ -1,6 +1,6 @@
 // Mount Pleasant GO: both entrances, the platforms, the station building and the tunnel under the tracks.
 // Shapes and places come from the 2026 OpenStreetMap outlines, looks from Street View (2022) and the 2026 satellite picture.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, sin, cos, min, max, abs, atan2, hypot, round, ceil } = Math;
 // u runs east along the platforms, v runs south from the edge of platform 1
 export const O = [333.9, 1161.2], A = .2763, AT = (u, v) => [O[0] + cos(A) * u + sin(A) * v, O[1] - sin(A) * u + cos(A) * v];

@@ -1,6 +1,6 @@
 // The planes at Brampton-Caledon Airport: get in, take off, fly over the whole map, land, or jump out with a parachute.
 // Heights here are metres above sea level, so the plane does not bob up and down with the hills below it.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { hillify, absDepth, RECT } from './hill.js';
 const { PI, sin, cos, abs, min, max, hypot, exp, atan2, asin, floor, round } = Math, clamp = (v, a, b) => v < a ? a : v > b ? b : v, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const HOME = [-4100, -8290], AX = V(1, 0, 0), AY = V(0, 1, 0), AZ = V(0, 0, 1);

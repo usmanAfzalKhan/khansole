@@ -1,5 +1,5 @@
 // Inside the Mount Pleasant clock tower: in through the door, up the stairs round the walls, then a ladder out to the top.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, sin, cos, min, max, abs, atan2, hypot, floor } = Math;
 export const TA = .2763, TOPY = 15.1;                     // which way the tower is turned, and how high the roof is
 const S = 2.6, W = 1.05, E = S - W, UPF = 1.9, N = 6, HT = 15.4; // half the room, stair width, start of a flight, rise per flight, flights

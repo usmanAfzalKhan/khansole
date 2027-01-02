@@ -1,7 +1,7 @@
 // People who flirt with you, and remember what you said last time. All of them are grown ups with jobs.
 // Every visit is the next scene: [what they open with, [your answer, what they say back] x3]. Answer 1 is sweet, 2 is cheeky, 3 is cold.
 const E = (who, girl, x, z, pose, look, shout, mem, scenes, good, bad, loop) => ({
-  who, at: () => ({ x, z }), when: S => !!S.look.girl !== girl, look, pose, shout,
+  who, at: () => ({ x, z }), when: S => girl && !S.look.girl, look, pose, shout,
   async talk(M, a, n) {
     const R = (M.SV.rom ??= {}), r = (R[who] ??= { s: 0 });
     if (r.last >= 0 && n && n <= scenes.length) await M.talk(who, mem[r.last]);

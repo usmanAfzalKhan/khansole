@@ -1,6 +1,6 @@
 // The big hydro towers and their lines, each one where it really stands (open map data). The steel is painted on see-through panels with soft edges,
 // so it melts away in the distance instead of flickering, and only what is near you is drawn.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { hillify, H } from './hill.js';
 import { wireMesh } from './wires.js';
 const { hypot, atan2, sin, cos, ceil, min, max } = Math;

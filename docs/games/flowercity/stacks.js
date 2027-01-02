@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 // The new blocks at Wanless Drive and Veterans Drive, from May and June 2026 street pictures: [x, z, floors].
 // Four floors: stacked homes with red or dark brick, tan panels, a flat roof and dark balconies on posts. Three floors: rows with a square brick bay on every home.
 export const STACKS = [

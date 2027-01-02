@@ -1,5 +1,5 @@
 // Gas stations: solid pavement under every canopy, pumps on concrete islands, and the brand's colour round the canopy's edge.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { abs, hypot, atan2, max, min, round, floor } = Math;
 const Q = [[-158, 2278], [1746, -120], [-599, -2515], [-2503, -91]];
 export const homeSquare = (x, z) => { let s = 0; for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4], c = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]); if (s && c * s < 0) return false; s = c; } return true; };

@@ -1,5 +1,5 @@
 // The black car a man really drives around Brampton: very long, a round jet mouth between two fat front wings, a low glass bubble set far back, and scalloped fins.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, max, min } = Math;
 export function batCar(tag, merge, lite) {
   const n = lite ? .6 : 1, K = '#0c0d10', K2 = '#15171b', G = [], t = (g, c, e = 0) => G.push(tag(g.index ? g.toNonIndexed() : g, c, e)), s = (v) => max(6, Math.round(v * n));

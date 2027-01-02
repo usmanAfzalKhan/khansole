@@ -1,5 +1,5 @@
 // The corner of Main and Queen, from Street View May 2026: the City Hall clock tower, Scotiabank's tall concrete columns, and TD's tan brick with narrow windows.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, atan2, hypot, round } = Math, box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export function mainStreet(k, bits, piece) {
   const put = (g, c, e = .11) => { g.deleteAttribute('uv'); bits.push(piece(g, c, e)); };

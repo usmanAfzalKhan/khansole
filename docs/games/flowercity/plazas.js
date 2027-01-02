@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 // How each plaza really looks, noted down from street level pictures: [x, z, how far it reaches, look, when the picture was taken].
 // wall: main colour. pier and foot: brick or stone between the shops and under the glass. roof: canopy (flat, hangs over), mansard (sloped shingles), gable, cap (plain edge).
 // tower: every so many shops a taller piece. awn: awning colour, or 'stripe'. band: colour of the strip the signs sit on.

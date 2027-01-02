@@ -1,5 +1,5 @@
 // Iron drains along the curb, round lids in the road, and whatever somebody dropped. No dark smears on the road: the player hated them.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { UC, H, decks, bumps } from './hill.js';
 const { sin, cos, atan2, hypot, PI, random, floor, abs, min, max } = Math, hs = n => { const q = sin(n * 91.7 + 3.1) * 43758.5453; return q - floor(q); };
 // one picture, eight by two: -, -, drain, -, -, leaves, -, round lid  |  cup, paper, chip bag, pizza box, flyer, can, bottle, bag

@@ -1,7 +1,7 @@
 // Boston-Mills Cemetery, where Boston Mills Road meets Chinguacousy by the Credit River. Built from real photos: the white arch on two cobblestone posts,
 // the one-room stone school of 1888 that later kept the dead through the winter, green shutters, cedars by the steps. People say they see a light in the school and children playing tag.
 // The stones carry no names, and everybody in the story is invented.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { hillify, landDepth } from './hill.js';
 const { PI, sin, cos, min, max, abs, hypot, atan2, random, exp } = Math, wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
 export const AT = { x: -8233, z: -9678, yaw: atan2(.79, .61) };

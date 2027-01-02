@@ -1,5 +1,5 @@
 // SilverCity at Trinity Common, from pictures of it (Tripadvisor, Apple Maps, 2026 listings): navy walls with stars and light lines, a round black canopy like a strip of film on two red columns, and the big silver letters with a star over them.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { pen, edges, mass } from './civic.js';
 import { letters, line, glass } from './sheridan.js';
 const { hypot, sin, cos, PI, max, min, round, atan2 } = Math;

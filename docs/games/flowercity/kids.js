@@ -1,6 +1,6 @@
 // Kids at the playgrounds and parents with strollers on the park paths. They are scenery on purpose:
 // nothing in the game can hurt them, and they head home as soon as there is any trouble.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { merge, piece, pack } from './world.js'; import { withHull, hullShadow } from './cars.js';
 import { randomLook, mask, hex } from './people.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, abs } = Math;

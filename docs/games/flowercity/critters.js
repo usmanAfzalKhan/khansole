@@ -1,6 +1,6 @@
 // The night crowd: skunks, raccoons and possums that wander the lawns once it is dark.
 // Each kind is one small body mesh and one leg mesh, drawn many at once, so a whole family costs almost nothing.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, sin, cos, min, max, abs, hypot, atan2, random, floor, exp } = Math, wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
 const C = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 // a soft tube through rings [z, y, half width, half height], coloured by fn(ring, angle: 0 is the top, PI the belly)

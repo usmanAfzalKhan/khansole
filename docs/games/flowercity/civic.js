@@ -1,6 +1,6 @@
 // The tall and famous buildings away from home, drawn from photos: City Hall (Dec 2024), the Rose Theatre (Jun 2018),
 // the city's West Tower (May 2026); and proper windows for every other office, hotel and parkade over two floors
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, hypot, floor, max, min, atan2, round } = Math;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export function pen(bits, piece, glow = .11) { // flat panels, gathered by colour

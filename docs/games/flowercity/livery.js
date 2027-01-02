@@ -1,7 +1,7 @@
 // Police paint jobs, drawn from photos of the real cars: Peel Regional Police (Brampton), OPP (Caledon), Halton (Georgetown).
 // One picture per service: both sides, the hood and the back. people.js wraps it round the car.
 import { sheetOf, once } from './lean.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const TAU = Math.PI * 2;
 const txt = (g, s, x, y, size, col, { w = 900, sx = 1, it = 0, font = 'Arial,Helvetica,sans-serif', line, lw = 0, al = 'center' } = {}) => { g.save(); g.translate(x, y); g.scale(sx, 1); g.font = `${it ? 'italic ' : ''}${w} ${size}px ${font}`; g.textAlign = al; g.textBaseline = 'middle'; if (line) { g.strokeStyle = line; g.lineWidth = lw; g.lineJoin = 'round'; g.strokeText(s, 0, 0); } g.fillStyle = col; g.fillText(s, 0, 0); g.restore(); };
 const poly = (g, P, c) => { g.fillStyle = c; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.fill(); };

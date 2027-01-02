@@ -1,5 +1,5 @@
 // Bramalea City Centre, inside. The halls, the stores and their places come from the mall's own map of June 2026.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { board, lettering } from './signs.js';
 const { PI, sin, cos, min, max, abs, hypot, floor, ceil, atan2 } = Math;
 const DW = 2.6;

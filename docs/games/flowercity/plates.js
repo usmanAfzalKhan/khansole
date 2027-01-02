@@ -1,7 +1,7 @@
 // Ontario licence plates, drawn from the real thing: white, ONTARIO over the top, tall stamped letters with the crown in the middle, YOURS TO DISCOVER below.
 // Blue for cars (ABCD 123), black for pickups and work trucks (AB 12345), black for buses (123 4BA). Every number is from a series Ontario has not handed out, so none is anybody's.
 import { sheetOf, once } from './lean.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const G = { // the stamped letters as pen strokes in a 4 x 8 box; "!" keeps the corners sharp
   A: '!0,8 1.5,0 2.5,0 4,8|!.8,5.3 3.2,5.3', B: '!0,0 0,8|0,0 3.8,0 3.8,3.8 0,3.8|0,3.8 4,3.8 4,8 0,8', C: '4,2.2 4,0 0,0 0,8 4,8 4,5.8', D: '!0,0 0,8|0,0 4,0 4,8 0,8', E: '!4,0 0,0 0,8 4,8|!0,3.9 3.2,3.9', F: '!4,0 0,0 0,8|!0,3.9 3.2,3.9',
   G: '4,2.2 4,0 0,0 0,8 4,8 4,4.4 2.3,4.4', H: '!0,0 0,8|!4,0 4,8|!0,3.9 4,3.9', J: '4,0 4,8 0,8 0,5.8', K: '!0,0 0,8|!4,0 .2,4.6|!1.3,3.3 4,8', L: '!0,0 0,8 4,8', M: '!0,8 0,0 2,5 4,0 4,8', N: '!0,8 0,0 4,8 4,0', P: '!0,0 0,8|0,0 4,0 4,4.4 0,4.4', R: '!0,0 0,8|0,0 4,0 4,4.2 0,4.2|!2,4.2 4,8',

@@ -1,5 +1,5 @@
 // When somebody who had nothing to do with it goes down, an ambulance comes for them: siren, two paramedics, a stretcher, and away.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, sin, cos, min, max, abs, hypot, atan2, random, exp } = Math, wrap = a => ((a + PI) % (2 * PI) + 2 * PI) % (2 * PI) - PI;
 export function makeRescue(X) {
   const { G, me, peds, scene, audio } = X, jobs = [], M = new THREE.Matrix4(), col = new THREE.Color();

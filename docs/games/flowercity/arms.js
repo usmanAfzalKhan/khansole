@@ -1,6 +1,6 @@
 // The guns you hold in first person. Each one is built from bevelled outlines, tubes and rounded boxes, and has a part that moves:
 // the magazine when you reload, the slide, the bolt, the pump or the cylinder when you fire. The muzzle points along +z here and is turned round at the end.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { PI, sin, cos } = Math;
 const N = g => { if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
 function prof(pts, w, bev = .006) { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); const g = new THREE.ExtrudeGeometry(s, { depth: Math.max(.001, w - bev * 2), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2 }); g.translate(0, 0, -(w - bev * 2) / 2); g.rotateY(-PI / 2); return N(g); }

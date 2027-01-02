@@ -1,6 +1,6 @@
 // The police stations, built from May and June 2026 street pictures: 22 Division on Hurontario, 23 Division on Lagerfeld, Halton Hills on Guelph Street.
 // Their cruisers in the lot, their name on the wall, and an officer outside who will talk to you.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { crest, haltonCrest } from './livery.js'; import { hillify } from './hill.js';
 const { sin, cos, hypot, PI, atan2, random } = Math, pick = a => a[random() * a.length | 0];
 export const STATIONS = [

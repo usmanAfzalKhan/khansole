@@ -1,6 +1,6 @@
 // Places of worship away from home. Shapes and colours of the well known ones come from photos: Triveni Mandir (2026), Ontario Khalsa Darbaar (May 2026),
 // Dasmesh Darbar (Jun 2022), the Islamic Centre and Mubarak Mosque (May 2022), St. Elias (Oct 2017), the Toronto Temple (May 2022). The rest are typical for their kind.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { pen, edges, mass, arch, area } from './civic.js';
 const { sin, cos, PI, hypot, floor, max, min, atan2, round } = Math;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r, R, h, m = 12) => new THREE.CylinderGeometry(r, R, h, m);

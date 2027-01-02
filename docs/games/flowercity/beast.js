@@ -1,5 +1,5 @@
 // The tall one: fur, long arms, a heavy brow. An animal nobody has a name for, never a person in a costume.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { UC, H } from './hill.js'; import { piece, plainG } from './world.js';
 const { sin, cos, sqrt, PI, max } = Math, FUR = ['#3b2716', '#4a3320', '#2f1f12', '#58402a', '#43301f'], SKIN = '#5d4b3e';
 let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; }, UP = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), D = new THREE.Vector3(), E = new THREE.Vector3();

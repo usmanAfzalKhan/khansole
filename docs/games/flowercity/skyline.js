@@ -1,7 +1,7 @@
 // Far away on the horizon: downtown Toronto with the CN Tower, and the towers around Square One, each in its true direction from Mount Pleasant.
 // Drawn several times taller than real life so you can make them out on a small screen.
 import { sheetOf, once } from './lean.js';
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const A0 = 84, A1 = 134, W = 4096, H = 1024, R = 1360, K = 3.3;
 export function makeSkyline(U) {
   const c = sheetOf(W, H); const x = c.getContext('2d'); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;

@@ -1,6 +1,6 @@
 // Chinguacousy Park as it stands (satellite 2026, Street View May 2026): the blue Terry Fox track, the red and teal playground,
 // the splash pad, the red barn of the petting zoo, the skate park, the skating trail and the paddle boats
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, hypot, atan2 } = Math;
 export const TRAIL = [[8423, -4190], [8431, -4181], [8439, -4165], [8444, -4152], [8444, -4148], [8442, -4144], [8439, -4142], [8432, -4143], [8426, -4146], [8423, -4153], [8423, -4169], [8421, -4175], [8412, -4178], [8407, -4186], [8392, -4188], [8388, -4197], [8386, -4199], [8379, -4199], [8371, -4194], [8365, -4194], [8360, -4201], [8359, -4215], [8365, -4220], [8384, -4216], [8401, -4208]];
 export function chinguacousy(key, F, bits, piece, K, col) {

@@ -1,5 +1,5 @@
 // Soccer goals and lines, and basketball hoops, on the fields and courts all over the city (the fields themselves are from the map)
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, hypot, atan2, min } = Math, box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
 export function fields(a, F, bits, piece, K, b) {
   if (!b) return; const Q = (u, v) => [b.cx + b.x * u - b.z * v, b.cz + b.z * u + b.x * v];

@@ -1,5 +1,5 @@
 // Football fields and running tracks away from Chinguacousy Park. David Suzuki Stadium: purple track, green turf, six floodlights, school buses in the lot (satellite 2026, Street View June 2026).
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, hypot, atan2 } = Math;
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (r, h, m = 8, R = r) => new THREE.CylinderGeometry(r, R, h, m);
 export function gridiron(a, F, bits, piece, K, col, key) {

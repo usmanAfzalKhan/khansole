@@ -1,6 +1,6 @@
 // Brampton Civic Hospital, from Street View on every side of it (May 2026 on Peter Robertson, May 2022 and Oct 2018-19 in the grounds) and pictures of it.
 // Everything is laid out along the building: u runs north-east along it, v runs out towards Bovaird.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { pen, edges, mass } from './civic.js';
 import { letters, line } from './sheridan.js';
 const { hypot, max, min, round, atan2, PI } = Math;

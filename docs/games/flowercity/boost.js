@@ -1,5 +1,5 @@
 // The booster: soft hot flames out of the real exhaust pipes, a warm glow on the road. Nothing jumps from frame to frame, so nothing flickers
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, exp, min, max } = Math;
 // where the pipes end: [side, height, front or back]
 const PIPES = { bike: [[.2, .56, -.78]], cruiser: [[.17, .34, -.92], [-.17, .34, -.92]], dirt: [[.16, .92, -.74]], scooter: [[.16, .36, -.8]], quad: [[.2, .44, -.72]], sport: [[.5, .33, 0], [-.5, .33, 0]], rick: [[.3, .36, -1.34]] };

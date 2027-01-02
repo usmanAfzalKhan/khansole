@@ -1,6 +1,6 @@
 // Overhead wires that never shimmer. A real wire is thinner than one dot of the screen once it is far away, and then it breaks up and crawls.
 // These always turn to face you, never get thinner than a dot, and grow fainter instead.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { hillify } from './hill.js';
 const U = { H: { value: 700 } }; let M = null;
 const mat = () => M ||= hillify(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: U,

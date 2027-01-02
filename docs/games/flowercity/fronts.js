@@ -1,6 +1,6 @@
 // Store fronts for every plaza: the entrance tower of a big store, or piers, a sign band and glass for a small one.
 // Behind the glass there is a room, but it is not built: the glass itself works out what you would see inside, so it costs next to nothing.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { board } from './signs.js'; import { lookAt } from './plazas.js';
 const { min, max, sin, cos, floor, abs, hypot, PI } = Math, hash = n => { const s = sin(n * 127.1 + 3.7) * 43758.5453; return s - floor(s); };
 const KINDS = [[/fast_food|cafe|bakery|ice|deli/, 0], [/restaurant|pub|bar|cinema|food_court/, 1], [/cloth|shoe|fashion|tailor|boutique|second_hand|jewel|sport|bag/, 2], [/bank|money|office|clinic|dentist|doctor|optic|travel|post|insur|estate|lawyer|telecom|mobile|copy|veter|physio|massage|dry_clean|laundry/, 3], [/hair|beauty|cosmet|tattoo|nail|perfum/, 4], [/super|conven|green|butcher|grocer|frozen|pharm|variety|alcohol|wine|cannabis|nutrition|department|whole|pet|station|book|toy|gift|craft|party|chem/, 5], [/furni|bed|interior|kitchen|house|carpet|floor|bath|paint|hardware|doityour|applian|electron|comput|garden|trade/, 6]];

@@ -1,5 +1,5 @@
 // People worth meeting: a man in a black costume, a mehndi artist, a very small queen, four friends and one bill, and a passenger who raps.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 import { UC, H } from './hill.js';
 const { sin, cos, atan2, hypot, PI, random, min, max, round } = Math;
 const person = (M, n, x, z, l, o) => { const p = M.free(x, z), a = M.actor(n, p.x, p.z, l, o); a.keep = true; return a; };

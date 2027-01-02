@@ -1,5 +1,5 @@
 // Every surface picture in the game is drawn here when it loads: grass, asphalt, concrete, cracks, leaves and bark.
-import * as THREE from 'three';
+import * as THREE from '../../vendor/three/three.module.min.js';
 const { sin, cos, PI, floor, min, max, abs, hypot } = Math;
 let sd = 7; const R = () => { sd = sd * 1664525 + 1013904223 >>> 0; return sd / 4294967296; };
 const cv = n => { const c = document.createElement('canvas'); c.width = c.height = n; return [c, c.getContext('2d', { willReadFrequently: true })]; };
