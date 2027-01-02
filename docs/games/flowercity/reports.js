@@ -1,6 +1,7 @@
 // The city follows your story. Finish a mission and the radio breaks in with what people think happened, a banner shows the headline,
 // and the hosts keep talking about it after. Nobody on the radio knows your name, and nobody gets it completely right.
 // id: [{ on: 'flag=value' (only if true), h: headline, k: picture, n: [report], t: [host, show] }]
+import { MORE } from './news2.js';
 const W = 'Newsreader Dale', B = 'Uncle Balwinder', V = 'Vince', G = 'Gord', D = 'Big Delroy', S = 'Auntie Savi', J = 'DJ Gurjot', K = 'Kiran', L = 'MC Lowkey', N = 'Night Driver Dev', Z = 'Zee', R = 'Rocko', C = 'Chaudhry Sahab', H = 'Chad Brockman', M = 'Mom Brockman';
 const nonna = 'Caller Nonna', doug = 'Caller Doug', dave = 'Caller Dave', amrit = 'Caller Amrit', jas = 'Caller Jaspreet', deb = 'Caller Debbie', jer = 'Caller Jerome', tyr = 'Caller Tyrell', priya = 'Caller Priya', ravi = 'Caller Ravi', mike = 'Caller Mike';
 export const REPORTS = {
@@ -67,7 +68,9 @@ export const REPORTS = {
     { h: 'ONE PAGE, THREE PARTIES, SOME BUTTER', k: 'vote', n: ['This is the news. All three parties were caught agreeing, in writing, not to fix student aid before the election. An eighteen year old read it out loud.', 'It is the first thing all three have agreed on in eleven years.'], t: [Z, [[Z, 'She read it in front of EVERYBODY! Did you see Trevor\'s face?'], [R, 'He heard her, bro. For the first time in his LIFE, he heard somebody.'], [Z, 'And her dad yelling, that\'s my daughter! Bro, I cried. I was on the toilet, and I cried.'], [R, 'We share a WALL, Zee. I know.', 'airhorn']]] }],
 };
 
-export const reportFor = (id, F = {}) => (REPORTS[/^\[brother/.test(id) ? 'brother' : id] || []).find(q => !q.on || (([k, v]) => String(F[k]) === v)(q.on.split('=')));
+// a=b, a (any value), !a (never happened), joined with &
+const fits = (on, F) => !on || on.split('&').every(c => { const no = c[0] === '!', [k, v] = (no ? c.slice(1) : c).split('='); return (v === undefined ? !!F[k] : String(F[k]) === v || v === '1' && F[k] === true) !== no; });
+export const reportFor = (id0, F = {}) => { const id = /^\[brother/.test(id0) ? 'brother' : id0, L = [...(MORE[id] || []), ...(REPORTS[id] || [])], q = L.find(q => fits(q.on, F)); return q && q.t === null ? { ...q, t: (REPORTS[id] || []).find(p => p.t)?.t } : q; };
 export const script = q => q.n.map(l => Array.isArray(l) ? l : [W, l]);
 const END = [
   { on: 'campusend=1', h: 'STUDENTS WIN. THERE WILL BE A REAL EXAM', k: 'paper', n: ['This is the news. The students at Maple Crown College have won. They asked for justice, and they got homework.', 'The exam will be written again, by hand, in silence. One student asked what a pencil does.'], t: [L, [[L, 'They protested for two weeks, they WON, and the prize is an EXAM!'], [jer, 'That\'s like winning a fight and the trophy is another fight.'], [L, 'Don\'t play with my future, bro! Play with my PRESENT! My present is free till four!', 'airhorn']]] },

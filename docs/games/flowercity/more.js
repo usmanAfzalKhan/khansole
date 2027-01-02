@@ -207,7 +207,7 @@ export const more = [
         const p = M.free(end.x + sin(end.yaw) * 13 + cos(end.yaw) * 3.4, end.z + cos(end.yaw) * 13 - sin(end.yaw) * 3.4), g = M.actor('Crash guy', p.x, p.z, { parts: ['hair', 'jacket'], top: '#3a5a86', hair: '#17110d', sk: 3, fem: false }); g.keep = true; await M.until(() => hypot(car.vx, car.vz) < 3); await M.meet(g, 'Talk to the guy who crashed', ['Already? I didn\'t even call anybody! I JUST hit him!', ['You', 'We felt it']]);
         const q = await M.say('Crash guy', 'How much to move my car?', ['Four hundred. Cash', 'Nothing. You had a bad day', 'It\'s already on the hook, bro']);
         await M.lines(g, [['Four HUNDRED? The car is worth three!', ['You', 'Then I\'ll take the car and you owe me one']], ['Nothing? ...What\'s the catch? This is Brampton. What\'s the CATCH?', ['You', 'No catch'], 'I\'m gonna cry. A tow truck driver was nice to me. Nobody\'s gonna believe this.'], ['WHAT? When did you... I was sitting IN it!', ['You', 'You weren\'t using it']]][q]);
-        M.pay([200, 40, 130][q], 'The tow'); M.rep('street', q === 1 ? 3 : 1);
+        M.flag('tow', q + 1); M.pay([200, 40, 130][q], 'The tow'); M.rep('street', q === 1 ? 3 : 1);
       } finally { Object.assign(car, old); }
     },
     after: () => [['Manny', 'Best driver I ever had. Two days off, no benefits, and you buy your own coffee. Think about it.']],

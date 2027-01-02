@@ -497,7 +497,7 @@ export const L = { // everybody here\'s made up
 // where the story happens: downtown, the courthouse on Hurontario, Trinity Common, and the roads between
 const YARD = [30, 1322], BANK = [5354, -160], COURT = [7994, 2700], TRINITY = [4961, -4758], FOOD = { 'Pizza Pizza': [3283, -2338], Osmow: [6145, -971] }, shopP = (M, n) => { const s = M.W.shops.find(s => s.name.startsWith(n)); return M.kerb(s.x, s.z); }, sq = M => M.W.square;
 const friend = (M, n, x, z) => { const p = M.free(x, z), a = M.actor(n, p.x, p.z, L[n]); a.keep = true; return a; };
-const gang = (M, x, z, kinds, r = 9, o = {}) => kinds.map((k, i) => { const t = i / kinds.length * 6.28 + .4; return M.fight.foe(k, x + Math.cos(t) * r * (.6 + i % 3 * .3), z + Math.sin(t) * r * (.6 + i % 3 * .3), {}, o); });
+const gang = (M, x, z, kinds, r = 9, o = {}) => { const men = gang0(M, x, z, kinds, r, o); M.fight.rides(x, z, men); return men; }, gang0 = (M, x, z, kinds, r, o) => kinds.map((k, i) => { const t = i / kinds.length * 6.28 + .4; return M.fight.foe(k, x + Math.cos(t) * r * (.6 + i % 3 * .3), z + Math.sin(t) * r * (.6 + i % 3 * .3), {}, o); });
 const trucks = (M, n, crew = ['goon', 'goon'], k = 'truck') => Array.from({ length: n }, (_, i) => M.fight.raider(k in M.cars ? k : Object.keys(M.cars)[0], M.fight.behind(70 + i * 30), { crew, hp: 90 }));
 const armed = (M, ...g) => { for (const k of g) M.fight.give(k); };
 const near2 = (M, p, r) => M.until(() => M.dist(M.me, p) < r);
@@ -541,7 +541,7 @@ export const story = [
       const q = f ? f[0] : p; await M.pickUp('Pick up the radio they dropped', q.x, q.z, 'Take the Viper radio'); M.flag('radio');
       await M.call(['Vic', 'Hey. Whoever\'s got my radio. This is Vic Marlowe. ...Hold on. I know your name. You\'re the kid with the shop. There was a shoebox in the trunk of that Civic, and that box is mine too. It\'s gone, so I figure you got it. Till I get it back, every truck I own is looking for you.'], ['Zaid', 'What box? Rehan\'s SHOES? {sus}So now he thinks WE robbed HIM? He\'s gonna kill us over size tens?'], ['Zaid', 'Okay. We take your car from now on, till I get mine back. And bro? Thanks for coming. Nobody else picked up.'], ['Kabir', 'Zaid told me everything. Are you hurt? Good. Where will you go next? I want to know where you are, please.']);
     },
-    after: () => [['Mama', 'Beta, where are you? I heard fireworks. If you\'re near the fireworks, come home. If you aren\'t near them, bring milk.', 'v'], ['Zaid', 'Don\'t tell your mom']],
+    after: M => [M.has('randy') ? ['Mama', 'Beta, where are you? It is late, and it is very quiet outside. I don\'t like it. Come home, and bring milk.', 'v'] : ['Mama', 'Beta, where are you? I heard fireworks. If you\'re near the fireworks, come home. If you aren\'t near them, bring milk.', 'v'], ['Zaid', 'Don\'t tell your mom']],
   },
   {
     at: () => [765, 235],
@@ -670,7 +670,7 @@ export const story = [
       const k = shopP(M, 'Popeyes'), p = M.free(k.x + 8, k.z - 6); await M.go('One left. Drive past the Popeyes', p.x, p.z, { r: 40 }); M.radio('Hamza', 'Tell me it\'s empty.'); M.radio('Hamza', '...Bro?');
       const w = M.actor('Viper guy', p.x, p.z, { parts: ['cap', 'jacket'], top: '#26303f', sk: 1, wide: 1.2 }); w.keep = true; await M.meet(w, 'Viper is here. Go say hello', ['Hey! It\'s him. The guy said two o\'clock, black jacket.', ['You', 'Which guy?'], 'The sneaker guy. Funny dude. Owes us money. ...Was I not supposed to say that?']);
       const r = await deal(M, 'Viper guy', { ask: 140, line: '$140 and we never saw you. We go in, we get a sandwich.', yes: 'Spicy or classic, boys?', soft: ['What does he get for this?', ['Hundred bucks off his tab, each time.', ['You', 'A hundred. That\'s it?'], 'I know, right? I\'d have asked for two.'], .5], tough: ['You know how the GO lot went', 4, 'We were just leaving. We were NEVER here. Boys! Car!'], goods: { watch: 'Deal. Sandwiches for everybody.', sneaks: 'Did he... did you get these from HIM? That\'s so messed up. Yes, deal.' }, fight: 'You picked a bad day' });
-      M.gone(w); if (r === 'fight') { armed(M, 'smg'); await brawl(M, p.x, p.z, ['goon', 'rusher', 'flank', 'goon'], 'Clear the parking lot', 'Two o\'clock! He\'s EARLY!', 'Viper guy'); }
+      M.gone(w); if (r === 'fight') { M.flag('whofight'); armed(M, 'smg'); await brawl(M, p.x, p.z, ['goon', 'rusher', 'flank', 'goon'], 'Clear the parking lot', 'Two o\'clock! He\'s EARLY!', 'Viper guy'); }
       await M.call(['Hamza', 'So it\'s Rehan.'], ['You', 'Yeah.'], ['Hamza', 'He helped me move, bro. He carried the fridge. By himself.'], ['Hamza', 'I don\'t wanna talk about it. I\'m gonna go play something with no people in it.']);
     },
     after: () => [['Rehan', 'yo how did it go today'], ['Rehan', 'you good?'], ['Rehan', '...you know']],
