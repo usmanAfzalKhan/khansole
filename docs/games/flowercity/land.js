@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { inPlaza } from './square.js';
 import { H, decks, bumps, deckY, railY, setLids, setWalls, setTrack, landDepth, absDepth } from './hill.js';
-const { sin, cos, PI, hypot, atan2, atan, abs, min, max, floor, ceil, round, random } = Math;
+let D0 = null, D0n = -1; const { sin, cos, PI, hypot, atan2, atan, abs, min, max, floor, ceil, round, random } = Math;
 export async function loadFences(url) { return new Int16Array(await (await fetch(url)).arrayBuffer()); }
 
 export function makeLand(X) {
@@ -84,7 +84,7 @@ export function makeFences(F, X) {
   for (let i = 0; i < F.length; i += 5) { const a = [F[i] / 10, F[i + 1] / 10], b = [F[i + 2] / 10, F[i + 3] / 10], k = brick(a, b); if (k < 2) put(a, b, k ? 7 : F[i + 4], i); }
   // the rest of the city: the same map, handed over square by square
   function* add(E, x, z, T, cs) { x *= 10; z *= 10; for (let i = 0; i < E.length; i += 5) { const a = [(x += E[i]) / 10, (z += E[i + 1]) / 10], b = [(x += E[i + 2]) / 10, (z += E[i + 3]) / 10]; put(a, b, E[i + 4], i, T, cs, 4); if (i % 100 === 95) yield; } }
-  function onDeck(p) { return decks.some(d => { if (d.k !== 0) return false; const f = (p[0] - d.ax) * d.ux + (p[1] - d.az) * d.uz, s = (p[0] - d.ax) * -d.uz + (p[1] - d.az) * d.ux; return f > -14 && f < d.l + 14 && abs(s) < d.w / 2 + 2; }); }
+  function onDeck(p) { if (D0n !== decks.length) { D0n = decks.length; D0 = decks.filter(d => d.k === 0); } return D0.some(d => { if (abs(p[0] - d.x) > d.r + 30 || abs(p[1] - d.z) > d.r + 30) return false; const f = (p[0] - d.ax) * d.ux + (p[1] - d.az) * d.uz, s = (p[0] - d.ax) * -d.uz + (p[1] - d.az) * d.ux; return f > -14 && f < d.l + 14 && abs(s) < d.w / 2 + 2; }); }
   const four = (W, p, q, r, h, c, S) => { const s = [[-r, -r], [r, -r], [r, r], [-r, r]].map(([u, v]) => [p[0] + u, p[1] + v]); for (let i = 0; i < 4; i++) W.wall(s[(i + 1) % 4], s[i], 0, h, c, S); };
   function* build(c) { // solid boards in one mesh, wire in another, posts in a third that only shows up close
     if (!c.f || !c.f.length) return null; const W = new Walls(), D = new Walls(), LP = [], LN = [], LU = [], IP = [], IN = [], IU = []; let k = 0; for (const p of c.f) { p.r = []; if (p.off) continue; const wood = p.t === 0 || p.t === 3 || p.t === 7, S = [p.sd, p.h, p.t === 7 ? 6 : 1, 0]; if (p.t === 6) { const i = IP.length / 3, u = hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) * 2; for (const [q, y, s, t] of [[p.a, 0, 0, 0], [p.b, 0, u, 0], [p.b, p.h, u, 1], [p.a, 0, 0, 0], [p.b, p.h, u, 1], [p.a, p.h, 0, 1]]) { IP.push(q[0], y, q[1]); IN.push(0, 1, 0); IU.push(s, t); } p.r.push([3, i, 6]); if (++k % 60 === 0) yield; continue; } if (wood || p.t > 3) { const i = W.p.length / 3; if (wood) W.wall(p.a, p.b, 0, p.h, p.t === 7 ? 7 : 8, S, true); else for (const y of p.t === 5 ? [.12, .5, .86] : [.2, .58, .96]) W.wall(p.a, p.b, y, y + (p.t === 5 ? .1 : .13), p.t === 5 ? 10 : 8, S, true); p.r.push([0, i, W.p.length / 3 - i]); } else { const i = LP.length / 3, u = hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) * 5, v = p.h * 5; for (const [q, y, s, t] of [[p.a, 0, 0, 0], [p.b, 0, u, 0], [p.b, p.h, u, v], [p.a, 0, 0, 0], [p.b, p.h, u, v], [p.a, p.h, 0, v]]) { LP.push(q[0], y, q[1]); LN.push(0, 1, 0); LU.push(s, t); } p.r.push([1, i, 6]); }

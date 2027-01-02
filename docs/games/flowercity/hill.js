@@ -42,7 +42,7 @@ export function S(x, z, o) {
 }
 export function bump(x, z) { for (const b of bumps) { const dx = x - b.x, dz = z - b.z; if (abs(dx) > 9 || abs(dz) > 9) continue; const f = abs(dx * b.s + dz * b.c), q = abs(dx * b.c - dz * b.s); if (q > 4.4 || f > b.l) continue; return b.t ? b.h * min(1, (b.l - f) / 1.1) : b.h * (1 - (f / b.l) ** 2); } return 0; }
 export const rel = (x, z, o) => S(x, z, o) - UC.value;
-export const onRail = (x, z) => decks.some(d => { if (d.k !== 4 || abs(x - d.x) > d.r || abs(z - d.z) > d.r) return false; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; return f > 0 && f < d.l && abs((x - d.ax) * -d.uz + (z - d.az) * d.ux) < d.w / 2; });
+let rails = null, railN = -1; export const onRail = (x, z) => (railN === decks.length ? rails : (railN = decks.length, rails = decks.filter(d => d.k === 4))).some(d => { if ( abs(x - d.x) > d.r || abs(z - d.z) > d.r) return false; const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; return f > 0 && f < d.l && abs((x - d.ax) * -d.uz + (z - d.az) * d.ux) < d.w / 2; });
 // how high the rails are; the track crosses a dipped road on its own bridge
 export function railY(x, z) {  for (const d of decks) if ((d.k === 1 || d.k === 4) && abs(x - d.x) < d.r && abs(z - d.z) < d.r) { const f = (x - d.ax) * d.ux + (z - d.az) * d.uz; if (f > 0 && f < d.l) return lv(d, f); } return H(x, z); }
 

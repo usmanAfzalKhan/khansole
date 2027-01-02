@@ -79,7 +79,7 @@ export function worship(b, bits, piece, roads) {
   P.end();
 
   function triveni() { // Brampton Triveni Mandir as finished in 2026: white, three faces to the corner, three painted reliefs, ribbed shikharas
-    const W = '#f1eee5', W2 = '#fbf9f2'; mass(bits, piece, p, 0, H, W); mass(bits, piece, p, H, H + .7, W2);
+    const dir = [.99, -.14]; /* the three faces look at the corner of Chinguacousy and Daviselm, not at the closest little street */ const W = '#f1eee5', W2 = '#fbf9f2'; mass(bits, piece, p, 0, H, W); mass(bits, piece, p, H, H + .7, W2);
     const faces = E.filter(e => e.l > 7 && e.nx * dir[0] + e.nz * dir[1] > .25).sort((a, c) => (c.nx * dir[0] + c.nz * dir[1]) - (a.nx * dir[0] + a.nz * dir[1])).slice(0, 3), big = faces[0] || front;
     for (const e of E) { P.quad(e.a, e.b, 0, .8, e.nx, e.nz, .06, '#a9a396'); if (e !== big && e.l > 3) { const m = max(1, floor(e.l / 3.6)), s = e.l / m; for (let i = 0; i < m; i++) { const q = e.at((i + .5) * s); P.quad(e.at((i + .5) * s - .75), e.at((i + .5) * s + .75), 1.3, 3.3, e.nx, e.nz, .08, '#39618c'); arch(bits, piece, q[0], 4.3, q[1], 1.9, 2.8, e.nx, e.nz, .05, W2); arch(bits, piece, q[0], 4.4, q[1], 1.5, 2.4, e.nx, e.nz, .1, '#3f6c9c'); } } for (let u = .4; u < e.l; u += .95) { const q = e.at(u); put(new THREE.SphereGeometry(.4, 7, 4, 0, PI * 2, 0, PI / 2), q[0] - e.nx * .3, H + .7, q[1] - e.nz * .3, W2); } }
     const F = (e, u, y, d, g, c, em = .16) => { const q = e.at(u); g.deleteAttribute('uv'); bits.push(piece(g.rotateY(atan2(e.nx, e.nz)).translate(q[0] + e.nx * d, y, q[1] + e.nz * d), c, em)); }, ball = (x, y, r, sx = 1, sy = 1) => new THREE.SphereGeometry(r, 10, 7).scale(sx, sy, .4).translate(x, y, 0), bar = (x, y, w, h, a = 0) => box(w, h, .16).rotateZ(a).translate(x, y, 0);
