@@ -543,6 +543,14 @@ function areaAt(re, x, z) { return W.areas.filter(a => (a.k === 2 || a.k === 12)
 
 /* ---------- one step of the world ---------- */
 let hourOf = 0;
+// while two people talk they stand still and look at each other: the gun goes away, nothing else may turn you, and a passer-by does not walk off mid-sentence
+function faceTalk(dt) {
+  const n = D.on && !me.car && !me.fly && !me.row && !G.bat ? D.npc : null; if (!n) { D.held = null; return; } const h = D.held; fight.arm.out = 0; me.run = false; me.dash = 0;
+  if (!h || h.n !== n) { D.held = { n, x: me.x, z: me.z, a: n.x, b: n.z, yaw: me.yaw }; } else {
+    if (hypot(me.x - h.x, me.z - h.z) < .6) { me.x = h.x; me.z = h.z; } else { h.x = me.x; h.z = me.z; } if (n.follow || peds.includes(n)) { if (hypot(n.x - h.a, n.z - h.b) < .6) { n.x = h.a; n.z = h.b; } else { h.a = n.x; h.b = n.z; } }
+    if (dist(n, me) > .3) h.yaw += wrap(atan2(n.x - me.x, n.z - me.z) - h.yaw) * min(1, dt * 9); me.yaw = h.yaw;
+  }
+}
 function sim(dt) { if (run) makeRoom(dt);
   if (G.state !== 'play') return; G.t += dt; G.hour = (G.hour + dt / 62) % 24; if (G.timer !== null && !D.on) { G.timer -= dt; if (G.timer < 0) { G.timer = shift ? 0 : -1; } }
   if (D.on && !D.q && !D.mine && (D.left -= dt) <= 0) shutTalk();
@@ -551,7 +559,7 @@ function sim(dt) { if (run) makeRoom(dt);
   stands?.step(dt); if (G.room?.mall && I.fire > .4) spots.fun()?.riot.hit(); if (G.room?.tun === 1 && I.fire > .4) hood?.shot(); if (G.room || me.swim || me.row) I.fire = I.aim = 0; if (G.bat) G.bat.kind ? games.step(dt) : stepBat(dt); else if (me.row) spots.row(dt); else if (planes?.on) { I.fire = I.aim = 0; } else if (me.car) stepCar(dt); else { if (car.sunk || car.tow) wade(dt); stepFoot(dt); audio.engine(false, 0, 0, 0); if (hypot(car.vx, car.vz) > .1) { car.vx = car.vz = 0; } }
   stepPeds(dt); yard.step(dt); park.step(dt); edge.step(dt); police.step(dt); stepCars(dt); planes?.step(dt); fight.step(dt); rag.step(dt); street.step(dt); life?.step(dt); score?.step(dt); trouble?.step(dt); big?.step(dt); roses?.step(dt); folk?.step(dt); posters?.step(dt); grit?.step(dt); votes.girl = !!SV.look.girl; patrol(dt); yolk ??= makeYolk({ me, car, G, fight, audio, rumble, toast }); yolk.step(dt); hood ??= makeHood({ G, me, W: () => W, fight, spots, radio, look: o => G.mkLook(o), at: TUN, busy: () => D.on || run, YAW: () => C.yaw, audio, SV, news: k => newsNote(k), rumble, sit: () => life?.kin('gun') }); hood.step(dt); wash?.step(dt); listen(); crash.step(dt); rescue.step(dt); critters.step(dt); haunt.step(dt); stepRadio(dt); stepRide(dt); skid(dt); squad(dt); stepBoard(dt); phone.step(dt); stepSub(dt); stepCall(dt); if ((hintT -= dt) < 0) { hintT = 1; if (!run) hint(); } stepEggs(); nav(dt); me.pt += G.bat ? 0 : dt;
   for (let i = actors.length - 1; i >= 0; i--) { const a = actors[i]; if (a.team === 'pal') continue; if (a.board) { a.pt += dt; continue; } if (!G.bat || a !== (G.bat.bowler || G.bat.keep)) a.pt += dt; if (a.leave) { if (a.goAt === undefined) { /* off they go: a way that is free, and never through you */ const back = atan2(a.x - me.x, a.z - me.z); a.goAt = back; for (const o of [0, .6, -.6, 1.2, -1.2, 1.7, -1.7]) { const g = back + o; if (![2, 4, 7].some(q => W.inBld(a.x + sin(g) * q, a.z + cos(g) * q) || W.inWater(a.x + sin(g) * q, a.z + cos(g) * q))) { a.goAt = g; break; } } } { const tn = wrap(a.goAt - a.yaw); a.yaw += clamp(tn, -dt * 5, dt * 5); if (abs(tn) > .7) { a.am = 0; continue; } } a.leave -= dt; a.am = .7; a.ph = (a.ph || 0) + dt * 7; const o = { x: a.x + sin(a.yaw) * dt * 1.4, z: a.z + cos(a.yaw) * dt * 1.4 }; W.push(o, .4); a.x = o.x; a.z = o.z; if (a.leave <= 0) actors.splice(i, 1); continue; } if (a.follow && !a.hide) walkTo(a, me, 2, dt); else if (!a.keep && !a.talking && !(a.pose > 15) && dist(a, me) < 7 && !G.bat) a.yaw += wrap(atan2(me.x - a.x, me.z - a.z) - a.yaw) * dt * 4; if (a.talking) a.am = 0; }
-  stepDog(dt); stepTrain(dt); stepSkip(dt); G.focus = focus();
+  faceTalk(dt); stepDog(dt); stepTrain(dt); stepSkip(dt); G.focus = focus();
   for (const s of suns) if (!s.got && hypot(s.x - me.x, s.z - me.z) < (me.car ? 3 : 1.6)) { s.got = true; SV.sun.push(s.name); audio.play('pick'); banner(`Sunflower ${SV.sun.length} of ${suns.length}`, s.name); pay(10); }
   if (G.wp && !run && hypot(G.wp.x - me.x, G.wp.z - me.z) < (me.car ? 14 : 5)) { G.wp = null; }
   G.rule?.(dt); const w = waits; waits = []; for (const q of w) { let r = false; try { q.each?.(dt); r = q.f(); } catch (e) { q.rej(e); continue; } if (G.timer !== null && G.timer <= 0 && !shift && r !== true) { G.timer = null; q.rej({ fail: G.late || 'You ran out of time' }); continue; } if (r) q.res(r); else waits.push(q); }
